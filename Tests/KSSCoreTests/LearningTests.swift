@@ -168,6 +168,14 @@ private func sample(_ raw: String, _ final: String, edited: Bool = true, daysAgo
         #expect(p.weeks.reduce(0) { $0 + $1.pages } == 3)
     }
 
+    @Test func automaticFixesAreNotCountedAsTheUsersWork() {
+        let s = LearningSample(raw: "Muller und Anan", shown: "Müller und Anan", final: "Müller und Anna", edited: true,
+                               date: now, autoFixes: [AutoFix(from: "Muller", to: "Müller")])
+        let p = LearningProfile.build(samples: [s], overrides: .init(), now: now)
+        #expect(p.totals.manualEdits == 1 && p.totals.autoFixes == 1)
+        #expect(p.rules.contains { $0.from == "Muller" }, "the rule still learns from the raw reading")
+    }
+
     @Test func similarityAndDistance() {
         #expect(Learning.similarity("Muller", "Müller") > 0.5)
         #expect(Learning.editDistance("Muller", "Müller") == 1)

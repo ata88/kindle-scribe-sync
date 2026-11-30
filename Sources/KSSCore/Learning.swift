@@ -189,6 +189,8 @@ public struct LearningTotals: Hashable, Sendable {
 /// A page as input for learning.
 public struct LearningSample: Sendable {
     public var raw: String
+    /// What the user was shown (the reading with learned fixes); nil: the raw reading.
+    public var shown: String?
     public var final: String
     public var edited: Bool
     /// When the page was read (weekly statistics).
@@ -198,9 +200,9 @@ public struct LearningSample: Sendable {
     public var autoFixes: [AutoFix]
     public var source: String
 
-    public init(raw: String, final: String, edited: Bool, date: Date? = nil, correctedAt: Date? = nil,
+    public init(raw: String, shown: String? = nil, final: String, edited: Bool, date: Date? = nil, correctedAt: Date? = nil,
                 autoFixes: [AutoFix] = [], source: String = "") {
-        self.raw = raw; self.final = final; self.edited = edited; self.date = date; self.correctedAt = correctedAt
+        self.raw = raw; self.shown = shown; self.final = final; self.edited = edited; self.date = date; self.correctedAt = correctedAt
         self.autoFixes = autoFixes; self.source = source
     }
 }
@@ -310,7 +312,13 @@ public struct LearningProfile: Sendable {
         for s in samples {
             let obs = s.edited ? Learning.observe(raw: s.raw, final: s.final) : nil
             let words = Learning.wordCount(s.final)
-            let edits = obs?.wordEdits ?? 0
+            // what the user still had to change by hand – automatic fixes are not their work
+            let edits: Int
+            if s.edited, let shown = s.shown, shown != s.raw {
+                edits = Learning.observe(raw: shown, final: s.final).wordEdits
+            } else {
+                edits = obs?.wordEdits ?? 0
+            }
             let autos = s.autoFixes.reduce(0) { $0 + $1.count }
             for f in s.autoFixes where f.kind == .word { applied[LearnedRule.id(f.from, f.to), default: 0] += f.count }
             p.totals.pages += 1
@@ -773,7 +781,7 @@ extension Learning {
         notebooks.flatMap { nb in
             nb.pages.compactMap { p -> LearningSample? in
                 guard p.status == .recognized, let ocr = p.ocrText else { return nil }
-                return LearningSample(raw: p.rawText ?? ocr, final: p.text, edited: p.userText != nil,
+                return LearningSample(raw: p.rawText ?? ocr, shown: ocr, final: p.text, edited: p.userText != nil,
                                       date: p.recognizedAt, correctedAt: p.correctedAt, autoFixes: p.autoFixes ?? [],
                                       source: nb.pages.count > 1 ? "\(nb.title) · \(p.index + 1)" : nb.title)
             }
