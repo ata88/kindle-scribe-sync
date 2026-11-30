@@ -57,6 +57,8 @@ public struct PageRecord: Codable, Hashable, Sendable, Identifiable {
     public var rawText: String?
     /// Learned corrections applied to this reading.
     public var autoFixes: [AutoFix]?
+    /// When the user last saved a correction of this page.
+    public var correctedAt: Date?
 
     public var id: Int { index }
 

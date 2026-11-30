@@ -406,6 +406,7 @@ public actor SyncEngine {
     public func saveCorrection(notebookID: String, pageIndex: Int, text: String) async throws {
         guard var nb = store.notebook(notebookID), let pi = nb.pages.firstIndex(where: { $0.index == pageIndex }) else { return }
         nb.pages[pi].userText = (text == nb.pages[pi].ocrText) ? nil : text
+        nb.pages[pi].correctedAt = Date()
         try store.save(nb)
         onChange(nb)
         log.log(.sync, L("„%@“ Seite %ld: Korrektur gespeichert", nb.title, pageIndex + 1))
@@ -515,6 +516,7 @@ public actor SyncEngine {
             if let raw = p.rawText { text = Learning.restoreStyle(fix, in: text, raw: raw) }
         }
         p.userText = text == p.ocrText ? nil : text
+        p.correctedAt = Date()
         p.autoFixes = p.autoFixes?.filter { $0 != fix }
         if p.autoFixes?.isEmpty == true { p.autoFixes = nil }
         nb.pages[pi] = p
@@ -551,6 +553,7 @@ public actor SyncEngine {
                 for c in changes { text = Learning.replaceWord(in: text, c.from, with: c.to).0 }
                 guard text != nb.pages[i].text else { continue }
                 nb.pages[i].userText = text == nb.pages[i].ocrText ? nil : text
+                nb.pages[i].correctedAt = Date()
                 changed = true
                 pagesChanged += 1
             }

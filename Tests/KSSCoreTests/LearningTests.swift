@@ -84,6 +84,19 @@ private func sample(_ raw: String, _ final: String, edited: Bool = true, daysAgo
         #expect(off.rules.map(\.from) == ["KS"], "learning off: only hand-made rules")
     }
 
+    @Test func caseOnlyRuleDoesNotCountCorrectWords() {
+        #expect(Learning.replaceWord(in: "Anna und anna", "anna", with: "Anna") == ("Anna und Anna", 1))
+    }
+
+    @Test func correctionAfterStartOverCountsEvenOnAnOldPage() {
+        var o = LearningOverrides()
+        o.since = now.addingTimeInterval(-86_400)
+        var s = sample("Muller kommt", "Müller kommt", daysAgo: 20, now: now)
+        #expect(LearningProfile.build(samples: [s], overrides: o, now: now).rules.isEmpty)
+        s.correctedAt = now
+        #expect(LearningProfile.build(samples: [s], overrides: o, now: now).rules.count == 1)
+    }
+
     @Test func capitalizedAtSentenceStart() {
         #expect(Learning.replaceWord(in: "Dei Sonne. Und dei Wolken", "dei", with: "die").0 == "Die Sonne. Und die Wolken")
         #expect(Learning.replaceWord(in: "Treffen [[Grafik 1]]", "Grafik", with: "Grafiken").1 == 0)

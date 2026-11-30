@@ -191,12 +191,16 @@ public struct LearningSample: Sendable {
     public var raw: String
     public var final: String
     public var edited: Bool
+    /// When the page was read (weekly statistics).
     public var date: Date?
+    /// When the user last corrected it (for "start over"); nil: same as `date`.
+    public var correctedAt: Date?
     public var autoFixes: [AutoFix]
     public var source: String
 
-    public init(raw: String, final: String, edited: Bool, date: Date? = nil, autoFixes: [AutoFix] = [], source: String = "") {
-        self.raw = raw; self.final = final; self.edited = edited; self.date = date
+    public init(raw: String, final: String, edited: Bool, date: Date? = nil, correctedAt: Date? = nil,
+                autoFixes: [AutoFix] = [], source: String = "") {
+        self.raw = raw; self.final = final; self.edited = edited; self.date = date; self.correctedAt = correctedAt
         self.autoFixes = autoFixes; self.source = source
     }
 }
@@ -322,7 +326,7 @@ public struct LearningProfile: Sendable {
                 w.pages += 1; w.words += words; w.manualEdits += edits; w.autoFixes += autos
                 weeks[start] = w
             }
-            guard let obs, overrides.learn, (overrides.since.map { (s.date ?? .distantPast) >= $0 } ?? true) else { continue }
+            guard let obs, overrides.learn, (overrides.since.map { (s.correctedAt ?? s.date ?? .distantPast) >= $0 } ?? true) else { continue }
             for sub in obs.substitutions {
                 let key = LearnedRule.id(sub.from, sub.to)
                 var entry = pairs[key] ?? (sub.from, sub.to, Acc())
@@ -545,7 +549,7 @@ public enum Learning {
         guard !from.isEmpty, text.contains(from) || text.contains(capitalizedFirst(from)) else { return (text, 0) }
         var variants = [(from, to)]
         let cf = capitalizedFirst(from)
-        if cf != from { variants.append((cf, capitalizedFirst(to))) }
+        if cf != from && cf != capitalizedFirst(to) { variants.append((cf, capitalizedFirst(to))) }
         var result = text
         var total = 0
         for (f, t) in variants {
@@ -770,7 +774,7 @@ extension Learning {
             nb.pages.compactMap { p -> LearningSample? in
                 guard p.status == .recognized, let ocr = p.ocrText else { return nil }
                 return LearningSample(raw: p.rawText ?? ocr, final: p.text, edited: p.userText != nil,
-                                      date: p.recognizedAt, autoFixes: p.autoFixes ?? [],
+                                      date: p.recognizedAt, correctedAt: p.correctedAt, autoFixes: p.autoFixes ?? [],
                                       source: nb.pages.count > 1 ? "\(nb.title) · \(p.index + 1)" : nb.title)
             }
         }
