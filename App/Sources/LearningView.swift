@@ -259,6 +259,7 @@ struct StatTile: View {
                 Text(caption).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxHeight: .infinity, alignment: .topLeading)   // tiles in a row are equally tall
         }
     }
 }
@@ -408,7 +409,7 @@ struct LearningRulesView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(L("Korrekturregeln")).font(.title2.weight(.bold))
                 Text(L("Was die KI falsch gelesen hat und was richtig ist. Aktive Regeln korrigieren neue Seiten automatisch; die übrigen bekommt die KI als Hinweis."))
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.callout).foregroundStyle(.secondary).lineLimit(4)
                 HStack(spacing: 8) {
                     TextField(L("Gelesen"), text: $from).textFieldStyle(.roundedBorder).frame(maxWidth: 180)
                     Image(systemName: "arrow.right").foregroundStyle(.secondary)
@@ -544,7 +545,7 @@ struct LearningVocabularyView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(L("Wörterbuch")).font(.title2.weight(.bold))
                 Text(L("Namen und Begriffe, die du der KI erst beibringen musstest. Sie bekommt die Liste beim Lesen jeder Seite – und ähnlich gelesene Wörter werden dir als Korrektur vorgeschlagen. Die Rechtschreibprüfung markiert sie nicht mehr."))
-                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(.callout).foregroundStyle(.secondary).lineLimit(4)
                 HStack(spacing: 8) {
                     TextField(L("Wort oder Name"), text: $word).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
                         .onSubmit(add)
@@ -650,7 +651,7 @@ struct LearningStyleView: View {
                 Text(L("Deine Handschrift"))
             } footer: {
                 Text(L("Buchstaben, die die KI bei dir öfter verwechselt. Ab zwei Fällen achtet sie beim Lesen gezielt darauf."))
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
         }
         .listStyle(.inset)

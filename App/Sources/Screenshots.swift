@@ -120,6 +120,8 @@ enum Screenshots {
                                        isPresented: .constant(true)).environmentObject(model).tint(Theme.accent),
                    size: NSSize(width: 360, height: 330), dir, "14-learned-popover")
         }
+        render(LearningChartCard(weeks: model.learning.weeks).environmentObject(model).tint(Theme.accent),
+               size: NSSize(width: 720, height: 340), dir, "16-learning-chart")
         render(PropagationBanner(propagation: Propagation(notebookID: "demo-kickoff", page: 0,
                                                           changes: [.init(from: "Muller", to: "Müller", pages: 3)], pages: 3))
                 .environmentObject(model).tint(Theme.accent), size: NSSize(width: 680, height: 110), dir, "15-propagation")
