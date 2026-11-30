@@ -124,4 +124,10 @@ import Testing
         let s = "  Hallo  Welt\n\n- [ ] Punkt\t x "
         #expect(Merge.tokenize(s).joined() == s)
     }
+
+    @Test func userAppendedInTheAppAndMoreWasWrittenOnThePaper() {
+        let r = Merge.threeWay(base: "Termin mit Müller", ours: "Termin mit Müller um 9",
+                               theirs: "Termin mit Müller\n\nDanach Sport")
+        #expect(r == "Termin mit Müller um 9\n\nDanach Sport")
+    }
 }

@@ -139,11 +139,20 @@ public enum Merge {
             let versionT = apply(groupT, base: base, lo: lo, hi: hi)
             if groupT.isEmpty { out.append(contentsOf: versionA) }
             else if groupA.isEmpty { out.append(contentsOf: versionT) }
+            else if lo == hi { out.append(contentsOf: bothAdded(ours: versionA, theirs: versionT)) }
             else { out.append(contentsOf: resolve(ours: versionA, theirs: versionT)) }
             pos = hi
         }
         out.append(contentsOf: base[pos...])
         return out
+    }
+
+    /// Both sides only added text at the same spot – e.g. the user appended a word in the app
+    /// and wrote more on the paper: keep both, the user's addition first.
+    static func bothAdded(ours a: [String], theirs t: [String]) -> [String] {
+        if a == t || t.starts(with: a) { return t }
+        if a.starts(with: t) { return a }
+        return a + t
     }
 
     /// Both sides changed the same spot. The user's words win – but whatever the new

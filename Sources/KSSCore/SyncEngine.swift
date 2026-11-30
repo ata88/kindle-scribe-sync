@@ -65,6 +65,7 @@ public actor SyncEngine {
     private let onProgress: @Sendable (SyncProgress) -> Void
     private let onChange: @Sendable (NotebookRecord) -> Void
     private let onPartialText: @Sendable (String, Int, String) -> Void
+    private let learning: LearningStore?
     private var running = false
 
     public init(store: LibraryStore, source: NotebookSource, recognizer: PageRecognizer, images: ImageTools,
@@ -72,11 +73,13 @@ public actor SyncEngine {
                 recognitionAllowed: @escaping @Sendable () -> (Bool, String) = { (true, "") },
                 onProgress: @escaping @Sendable (SyncProgress) -> Void = { _ in },
                 onChange: @escaping @Sendable (NotebookRecord) -> Void = { _ in },
-                onPartialText: @escaping @Sendable (String, Int, String) -> Void = { _, _, _ in }) {
+                onPartialText: @escaping @Sendable (String, Int, String) -> Void = { _, _, _ in },
+                learning: LearningStore? = nil) {
         self.store = store; self.source = source; self.recognizer = recognizer; self.images = images
         self.notes = notes; self.log = log; self.settings = settings
         self.recognitionAllowed = recognitionAllowed; self.onProgress = onProgress; self.onChange = onChange
         self.onPartialText = onPartialText
+        self.learning = learning
     }
 
     public func update(settings: SyncSettings) { self.settings = settings }
@@ -266,12 +269,18 @@ public actor SyncEngine {
         }
         var done = 0
         var notebooks = Set<String>()
+        // what was learned from corrections so far: hints for the model, fixes for its reading
+        let profile = learning?.profile(library: store)
+        if let profile, profile.activeRuleCount > 0 || !profile.vocabulary.isEmpty {
+            log.log(.model, L("Gelerntes wird genutzt: %ld Regeln aktiv, %ld Wörter im Wörterbuch",
+                              profile.activeRuleCount, profile.vocabulary.count))
+        }
         do {
             for (n, (nbID, idx)) in queue.enumerated() {
                 try Task.checkCancellation()
                 guard var nb = store.notebook(nbID), let pi = nb.pages.firstIndex(where: { $0.index == idx }) else { continue }
                 onProgress(SyncProgress(phase: .recognizing, detail: nb.title, done: n, total: queue.count, notebookID: nbID, pageIndex: idx))
-                let ok = await recognize(&nb, pageIndex: pi)
+                let ok = await recognize(&nb, pageIndex: pi, profile: profile)
                 if ok { done += 1 } else { report.errors.append(L("„%@“ Seite %ld nicht erkannt", nb.title, idx + 1)) }
                 if !nb.pages.contains(where: { $0.status == .pending }) {
                     nb.status = nb.pages.contains { $0.status == .failed } ? .partial : .done
@@ -291,7 +300,7 @@ public actor SyncEngine {
         return (done, 0, notebooks)
     }
 
-    private func recognize(_ nb: inout NotebookRecord, pageIndex pi: Int) async -> Bool {
+    private func recognize(_ nb: inout NotebookRecord, pageIndex pi: Int, profile: LearningProfile? = nil) async -> Bool {
         var page = nb.pages[pi]
         guard let png = store.readImage(page.imageFile) else {
             page.status = .failed; page.error = L("Seitenbild fehlt"); nb.pages[pi] = page
@@ -302,11 +311,25 @@ public actor SyncEngine {
         // differs from the old one only by what was written since, and the corrections merge cleanly
         let earlier = page.ocrText
         let ctx = RecognitionContext(notebookTitle: nb.title, pageNumber: page.index + 1, pageCount: nb.pages.count,
-                                     previousPageTail: previousTail, earlierText: earlier)
+                                     previousPageTail: previousTail, earlierText: earlier,
+                                     personalHints: profile?.promptHints() ?? "")
         do {
             let nbID = nb.id, pageIdx = page.index, partial = onPartialText
             var result = try await recognizer.recognize(png: png, context: ctx) { text in partial(nbID, pageIdx, text) }
             result.markdown = Merge.separateGluedContinuation(result.markdown, earlier: [page.ocrText, page.userText])
+            // learned corrections: the raw reading is kept, so learning keeps seeing the model's mistakes
+            page.rawText = nil
+            page.autoFixes = nil
+            if let profile, profile.overrides.autoApply {
+                let fixed = profile.apply(result.markdown)
+                if !fixed.fixes.isEmpty {
+                    page.rawText = result.markdown
+                    page.autoFixes = fixed.fixes
+                    result.markdown = fixed.text
+                    log.log(.model, L("„%@“ Seite %ld: %ld gelernte Korrektur(en) angewendet", nb.title, page.index + 1,
+                                      fixed.fixes.reduce(0) { $0 + $1.count }))
+                }
+            }
             // keep manual corrections: merge them onto the new reading
             if let user = page.userText, let base = page.ocrText {
                 // same blank-line rules as everywhere else (one blank line, none at the ends)
@@ -440,6 +463,108 @@ public actor SyncEngine {
             }
         }
         return repaired
+    }
+
+    // MARK: learning
+
+    /// Apply what was learned to pages already read (and undo fixes of rules switched off since).
+    /// Pages the user corrected are left alone. Returns (pages changed, fixes now in place).
+    @discardableResult
+    public func applyLearning(dryRun: Bool = false) async throws -> (pages: Int, fixes: Int) {
+        guard let learning else { return (0, 0) }
+        let profile = learning.profile(library: store)
+        var pages = 0, fixes = 0
+        for var nb in store.all() {
+            var changed = false
+            for i in nb.pages.indices {
+                let p = nb.pages[i]
+                guard p.status == .recognized, p.userText == nil, let ocr = p.ocrText else { continue }
+                let raw = p.rawText ?? ocr
+                let applied: (text: String, fixes: [AutoFix]) = profile.overrides.autoApply ? profile.apply(raw) : (raw, [])
+                guard applied.text != ocr else { continue }
+                pages += 1
+                fixes += applied.fixes.reduce(0) { $0 + $1.count }
+                guard !dryRun else { continue }
+                nb.pages[i].ocrText = applied.text
+                nb.pages[i].rawText = applied.fixes.isEmpty ? nil : raw
+                nb.pages[i].autoFixes = applied.fixes.isEmpty ? nil : applied.fixes
+                changed = true
+            }
+            if changed {
+                try store.save(nb)
+                onChange(nb)
+                var report = SyncReport()
+                _ = try await publishIfNeeded(nb.id, report: &report)
+            }
+        }
+        if !dryRun && pages > 0 { log.log(.sync, L("Gelerntes auf %ld vorhandene Seite(n) angewendet", pages)) }
+        return (pages, fixes)
+    }
+
+    /// Undo one learned correction on a page. The page then counts as corrected back to the
+    /// reading – evidence against the rule.
+    public func revertAutoFix(notebookID: String, pageIndex: Int, fix: AutoFix) async throws {
+        guard var nb = store.notebook(notebookID), let pi = nb.pages.firstIndex(where: { $0.index == pageIndex }) else { return }
+        var p = nb.pages[pi]
+        var text = p.text
+        switch fix.kind {
+        case .word:
+            text = Learning.replaceWord(in: text, fix.to, with: fix.from).0
+        case .style:
+            // the raw reading's lines of that kind come back where the text still matches
+            if let raw = p.rawText { text = Learning.restoreStyle(fix, in: text, raw: raw) }
+        }
+        p.userText = text == p.ocrText ? nil : text
+        p.autoFixes = p.autoFixes?.filter { $0 != fix }
+        if p.autoFixes?.isEmpty == true { p.autoFixes = nil }
+        nb.pages[pi] = p
+        try store.save(nb)
+        onChange(nb)
+        log.log(.sync, L("„%@“ Seite %ld: gelernte Korrektur „%@“ → „%@“ rückgängig gemacht", nb.title, pageIndex + 1,
+                         fix.from, fix.to))
+        var report = SyncReport()
+        _ = try await publishIfNeeded(notebookID, report: &report)
+    }
+
+    /// Pages (other than the given one) that contain `from` as a word.
+    public func pages(containing from: String, except: (String, Int)?) -> [(notebookID: String, pageIndex: Int, count: Int)] {
+        var out: [(String, Int, Int)] = []
+        for nb in store.all() {
+            for p in nb.pages where p.status == .recognized {
+                if let e = except, e.0 == nb.id, e.1 == p.index { continue }
+                let n = Learning.replaceWord(in: p.text, from, with: from).1
+                if n > 0 { out.append((nb.id, p.index, n)) }
+            }
+        }
+        return out
+    }
+
+    /// Correct the same misreading on other pages too. Returns the number of pages changed.
+    @discardableResult
+    public func replaceEverywhere(_ changes: [(from: String, to: String)], except: (String, Int)?) async throws -> Int {
+        var pagesChanged = 0
+        for var nb in store.all() {
+            var changed = false
+            for i in nb.pages.indices where nb.pages[i].status == .recognized {
+                if let e = except, e.0 == nb.id, e.1 == nb.pages[i].index { continue }
+                var text = nb.pages[i].text
+                for c in changes { text = Learning.replaceWord(in: text, c.from, with: c.to).0 }
+                guard text != nb.pages[i].text else { continue }
+                nb.pages[i].userText = text == nb.pages[i].ocrText ? nil : text
+                changed = true
+                pagesChanged += 1
+            }
+            if changed {
+                try store.save(nb)
+                onChange(nb)
+                var report = SyncReport()
+                _ = try await publishIfNeeded(nb.id, report: &report)
+            }
+        }
+        if pagesChanged > 0 {
+            log.log(.sync, L("Korrektur auf %ld weiteren Seite(n) übernommen", pagesChanged))
+        }
+        return pagesChanged
     }
 
     /// Discard the recognition of one page and read it again on the next pass.

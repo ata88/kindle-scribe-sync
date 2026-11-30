@@ -22,6 +22,7 @@ enum Screenshots {
         let model = AppModel.shared
         makeDemoLibrary(model.store)
         model.reloadNotebooks()
+        model.refreshLearning()
         model.selectedNotebookID = "demo-kickoff"
         model.sidebar = .all
         await pause(1.5)
@@ -76,6 +77,19 @@ enum Screenshots {
             model.sidebar = .kindleLibrary
             await pause(1.5)
             capture(main, dir, "12-kindle-library-\(suffix)")
+            model.learningCategory = .overview
+            model.sidebar = .learning
+            await pause(1.8)
+            capture(main, dir, "13-learning-\(suffix)")
+            if suffix == "light" {
+                print("learning: \(model.learning.rules.count) rules, \(model.learning.vocabulary.count) words, \(model.learning.totals.autoFixes) auto fixes")
+                for (c, name) in [(LearningCategory.rules, "13b-learning-rules"), (.vocabulary, "13c-learning-vocabulary"),
+                                  (.style, "13d-learning-style")] {
+                    model.learningCategory = c
+                    await pause(1.2)
+                    capture(main, dir, name)
+                }
+            }
             model.sidebar = .all
         }
         NSApp.appearance = NSAppearance(named: .aqua)
@@ -101,6 +115,14 @@ enum Screenshots {
         render(MenuBarPanel().environmentObject(model).tint(Theme.accent), size: NSSize(width: 330, height: 520), dir, "8-menubar")
         render(ActivityPanel().environmentObject(model).tint(Theme.accent), size: NSSize(width: 340, height: 360), dir, "9-activity")
         render(OnboardingView().environmentObject(model).tint(Theme.accent), size: NSSize(width: 900, height: 820), dir, "10-onboarding")
+        if let nb = model.notebook("demo-journal"), let p = nb.pages.last {
+            render(LearnedFixesPopover(notebook: nb, page: p, suggestions: [WordSuggestion(word: "Kubernetis", replacement: "Kubernetes")],
+                                       isPresented: .constant(true)).environmentObject(model).tint(Theme.accent),
+                   size: NSSize(width: 360, height: 330), dir, "14-learned-popover")
+        }
+        render(PropagationBanner(propagation: Propagation(notebookID: "demo-kickoff", page: 0,
+                                                          changes: [.init(from: "Muller", to: "Müller", pages: 3)], pages: 3))
+                .environmentObject(model).tint(Theme.accent), size: NSSize(width: 680, height: 110), dir, "15-propagation")
         print("screenshots written to \(dir.path)")
 
         // stress: what users do all day – open/close the original, switch notebooks and appearance
@@ -123,7 +145,8 @@ enum Screenshots {
                 model.showInspector.toggle()
                 await pause(0.25)
                 if i % 7 == 0 { NSApp.appearance = NSAppearance(named: i % 14 == 0 ? .darkAqua : .aqua) }
-                if i % 9 == 0 { model.sidebar = i % 18 == 0 ? .tasks : .all }
+                if i % 9 == 0 { model.sidebar = [SidebarItem.tasks, .all, .learning][(i / 9) % 3] }
+                if i % 13 == 0 { model.learningCategory = LearningCategory.allCases[(i / 13) % 4] }
                 model.scrollTarget = i % 2
                 await pause(0.15)
             }
@@ -237,5 +260,45 @@ enum Screenshots {
                                      ocrText: "# Einkaufsliste\n\n- [ ] Milch\n- [ ] Brot\n- [x] Äpfel\n- [ ] Kaffee",
                                      status: .recognized, model: "Qwen 3.5 · 9B", recognizedAt: Date())]
         try? store.save(shopping)
+
+        // a diary corrected over ten weeks: first by hand, then more and more by learned rules
+        let truth = "Treffen mit Müller und Anna im Büro\n\nKubernetes Cluster für das Süd-Team planen\n\n- [ ] Angebot an Schwarzenegger GmbH\n- [ ] Lärche bestellen, Dach prüfen"
+        let errors = [("Müller", "Muller"), ("Anna", "Anan"), ("Büro", "Buro"), ("Kubernetes", "Kubanetes"),
+                      ("Süd", "Sud"), ("Schwarzenegger", "Schwarzeneger"), ("Dach", "Doch")]
+        var journal = NotebookRecord(id: "demo-journal", title: "Wochennotizen", folderPath: ["Arbeit"], modificationTime: "1",
+                                     status: .done, syncedAt: Date().addingTimeInterval(-2 * 86_400))
+        let journalPNG = page(["Wochennotizen", "Treffen mit Müller"])
+        for w in 0..<10 {
+            var raw = truth
+            for (t, e) in errors { raw = raw.replacingOccurrences(of: t, with: e) }
+            var p = PageRecord(index: w, imageHash: "j\(w)",
+                               imageFile: (try? store.writeImage(journalPNG, notebookID: journal.id, name: String(format: "page-%04d.png", w + 1))) ?? "",
+                               status: .recognized, model: "Qwen 3.5 · 9B",
+                               recognizedAt: Date().addingTimeInterval(-Double(9 - w) * 7 * 86_400 - 3600))
+            if w < 4 {
+                p.ocrText = raw
+                p.userText = truth
+            } else {
+                var ocr = raw
+                var fixes: [AutoFix] = []
+                for (t, e) in errors.prefix(min(errors.count - 1, w)) {
+                    ocr = ocr.replacingOccurrences(of: e, with: t)
+                    fixes.append(AutoFix(from: e, to: t))
+                }
+                p.ocrText = ocr
+                p.rawText = raw
+                p.autoFixes = fixes
+                p.userText = ocr == truth ? nil : truth
+            }
+            journal.pages.append(p)
+        }
+        try? store.save(journal)
+
+        // the kickoff page got one learned fix
+        if var k = store.notebook("demo-kickoff"), let text = k.pages[0].ocrText {
+            k.pages[0].rawText = text.replacingOccurrences(of: "Müller", with: "Muller")
+            k.pages[0].autoFixes = [AutoFix(from: "Muller", to: "Müller")]
+            try? store.save(k)
+        }
     }
 }
