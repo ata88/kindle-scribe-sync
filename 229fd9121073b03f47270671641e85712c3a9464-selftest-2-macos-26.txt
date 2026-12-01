@@ -1,0 +1,188 @@
+commit 229fd9121073b03f47270671641e85712c3a9464 job app run 46613751681
+ProductName:		macOS
+ProductVersion:		26.7.2
+BuildVersion:		25G332
+Xcode 26.6
+Build version 17F113
+
+== errors ==
+
+== tail ==
+== bundle
+ 59M	build/Build/Products/Release/Scribe Sync.app
+2.8M	build/Build/Products/Release/Scribe Sync.app/Contents/Frameworks
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/Info.plist
+ 52M	build/Build/Products/Release/Scribe Sync.app/Contents/MacOS
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/PkgInfo
+4.8M	build/Build/Products/Release/Scribe Sync.app/Contents/Resources
+== MacOS
+total 105672
+drwxr-xr-x  3 runner  staff        96 Dec  1 09:22 .
+drwxr-xr-x  7 runner  staff       224 Dec  1 09:22 ..
+-rwxr-xr-x  1 runner  staff  54102264 Dec  1 09:22 Scribe Sync
+== Frameworks
+libswiftCompatibilitySpan.dylib
+Sparkle.framework
+== Resources (bundles/metallib)
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/de.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/en.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-transformers_Hub.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-crypto_Crypto.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle
+== metallib anywhere
+-rw-r--r--  1 runner  staff  4695872 Dec  1 09:22 build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib
+== self-test
+2026-12-01 09:23:31.011 Scribe Sync[23738:65179] NSSpellServer findMisspelledWordInString timed out, index is 0
+PASS notes-applescript-compiles
+PASS pixel-hash-stable – 8a8296d1f5b8fe087e8e5a5dc232049b
+PASS pixel-size – 1240x1754
+PASS figure-crop – crop 368x421 box NormRect(x0: 0.5774193548387097, y0: 0.5347776510832383, x1: 0.8741935483870967, y1: 0.7748004561003421)
+PASS flatten-white-background
+PASS notes-html-figure
+PASS dictionary-Haus – de: true
+PASS dictionary-Hasu – de: false
+PASS dictionary-Rat – de: true
+PASS dictionary-Buro – de: false
+PASS dictionary-Kubanetes – de: false
+PASS dictionary-fur – de: false
+PASS dictionary-house – en: true
+SELFTEST OK
+exit=0
+== send to kindle self-test
+PASS stk-request-signature
+PASS stk-request-complete
+== notes self-test
+PASS notes-created – x-coredata://3555AEBD-CB8A-4E9D-9A6B-C4AECDB94A64/ICNote/p7
+PASS notes-images-new – images 2, empty 0, in order true
+INFO before update: name=Scribe Sync Selbsttestlookup error -1700 Can’t make length of «class body» of «class note» id "x-coredata://3555AEBD-CB8A-4E9D-9A6B-C4AECDB94A64/ICNote/p7" of application "Notes" into type Unicode text. target=x-coredata://3555AEBD-CB8A-4E9D-9A6B-C4AECDB94A64/ICFolder/p4 targetName=Scribe Sync Selbsttest findNote=ok inFolder=true
+PASS notes-updated-in-place – x-coredata://3555AEBD-CB8A-4E9D-9A6B-C4AECDB94A64/ICNote/p7
+PASS notes-images-updated – images 2, empty 0, in order true
+NOTES SELFTEST OK
+exit=0
+== screenshots
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+screen (0.0, 60.0, 1024.0, 677.0) default window (22.0, 74.0, 980.0, 652.0)
+capturing 1-reader-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-light (screencapture)
+capturing 2-reader-inspector-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-light (screencapture)
+capturing 2b-reader-inspector-page2 …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2b-reader-inspector-page2 (screencapture)
+inspector page after picking page 2: 2
+capturing 3-figures-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-light (screencapture)
+capturing 4-pending-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-light (screencapture)
+capturing 5-tasks-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-light (screencapture)
+capturing 11-send-to-kindle-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-light (screencapture)
+capturing 12a-kindle-library-signin …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12a-kindle-library-signin (screencapture)
+capturing 12-kindle-library-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-light (screencapture)
+capturing 13-learning-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-light (screencapture)
+learning: 7 rules, 0 words, 34 auto fixes
+capturing 13b-learning-rules …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13b-learning-rules (screencapture)
+capturing 13c-learning-vocabulary …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13c-learning-vocabulary (screencapture)
+capturing 13d-learning-style …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13d-learning-style (screencapture)
+capturing 1-reader-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-dark (screencapture)
+capturing 2-reader-inspector-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-dark (screencapture)
+capturing 3-figures-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-dark (screencapture)
+capturing 4-pending-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-dark (screencapture)
+capturing 5-tasks-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-dark (screencapture)
+capturing 11-send-to-kindle-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-dark (screencapture)
+capturing 12-kindle-library-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-dark (screencapture)
+capturing 13-learning-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-dark (screencapture)
+capturing 6-diagnostics …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 6-diagnostics (screencapture)
+saved 7-settings-general
+saved 7-settings-sync
+saved 7-settings-recognition
+saved 7-settings-notes
+saved 7-settings-amazon
+saved 7-settings-updates
+saved 8-menubar
+saved 9-activity
+saved 10-onboarding
+saved 14-learned-popover
+saved 16-learning-chart
+saved 15-propagation
+screenshots written to /Users/runner/work/_temp/shots
+stress round 0
+stress round 25
+stress round 50
+stress round 75
+stress round 100
+stress round 125
+stress done
+exit=0
+total 6072
+-rw-r--r--@ 1 runner  staff  139814 Dec  1 09:24 1-reader-dark.png
+-rw-r--r--@ 1 runner  staff  144291 Dec  1 09:24 1-reader-light.png
+-rw-r--r--  1 runner  staff   82580 Dec  1 09:25 10-onboarding.png
+-rw-r--r--@ 1 runner  staff  123811 Dec  1 09:24 11-send-to-kindle-dark.png
+-rw-r--r--@ 1 runner  staff  124418 Dec  1 09:24 11-send-to-kindle-light.png
+-rw-r--r--@ 1 runner  staff   95206 Dec  1 09:24 12-kindle-library-dark.png
+-rw-r--r--@ 1 runner  staff   96001 Dec  1 09:24 12-kindle-library-light.png
+-rw-r--r--@ 1 runner  staff   98237 Dec  1 09:24 12a-kindle-library-signin.png
+-rw-r--r--@ 1 runner  staff  124932 Dec  1 09:24 13-learning-dark.png
+-rw-r--r--@ 1 runner  staff  126577 Dec  1 09:24 13-learning-light.png
+-rw-r--r--@ 1 runner  staff  138869 Dec  1 09:24 13b-learning-rules.png
+-rw-r--r--@ 1 runner  staff   97900 Dec  1 09:24 13c-learning-vocabulary.png
+-rw-r--r--@ 1 runner  staff   89616 Dec  1 09:24 13d-learning-style.png
+-rw-r--r--  1 runner  staff   32223 Dec  1 09:25 14-learned-popover.png
+-rw-r--r--  1 runner  staff   28611 Dec  1 09:25 15-propagation.png
+-rw-r--r--  1 runner  staff   24549 Dec  1 09:25 16-learning-chart.png
+-rw-r--r--@ 1 runner  staff  129860 Dec  1 09:24 2-reader-inspector-dark.png
+-rw-r--r--@ 1 runner  staff  136813 Dec  1 09:24 2-reader-inspector-light.png
+-rw-r--r--@ 1 runner  staff  133310 Dec  1 09:24 2b-reader-inspector-page2.png
+-rw-r--r--@ 1 runner  staff  121409 Dec  1 09:24 3-figures-dark.png
+-rw-r--r--@ 1 runner  staff  133094 Dec  1 09:24 3-figures-light.png
+-rw-r--r--@ 1 runner  staff  116857 Dec  1 09:24 4-pending-dark.png
+-rw-r--r--@ 1 runner  staff  116428 Dec  1 09:24 4-pending-light.png
+-rw-r--r--@ 1 runner  staff  121799 Dec  1 09:24 5-tasks-dark.png
+-rw-r--r--@ 1 runner  staff  120902 Dec  1 09:24 5-tasks-light.png
+-rw-r--r--@ 1 runner  staff   82958 Dec  1 09:25 6-diagnostics.png
+-rw-r--r--  1 runner  staff   21724 Dec  1 09:25 7-settings-amazon.png
+-rw-r--r--  1 runner  staff   28572 Dec  1 09:25 7-settings-general.png
+-rw-r--r--  1 runner  staff   35693 Dec  1 09:25 7-settings-notes.png
+-rw-r--r--  1 runner  staff   46826 Dec  1 09:25 7-settings-recognition.png
+-rw-r--r--  1 runner  staff   45589 Dec  1 09:25 7-settings-sync.png
+-rw-r--r--  1 runner  staff   28120 Dec  1 09:25 7-settings-updates.png
+-rw-r--r--  1 runner  staff   41530 Dec  1 09:25 8-menubar.png
+-rw-r--r--  1 runner  staff   16501 Dec  1 09:25 9-activity.png
