@@ -12,7 +12,8 @@ permissions:
   contents: write
 jobs:
   release:
-    runs-on: macos-latest
+    # same image as CI: mlx-swift needs Xcode 26.4+, and macos-latest jobs sat unassigned for hours
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       SPARKLE_VERSION: "2.10.1"
