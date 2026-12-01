@@ -72,7 +72,8 @@ enum SelfTest {
         let kw = KnownWords.shared
         let dict: [(String, String, Bool)] = [
             ("Haus", "Das ist ein Haus am See", true), ("Hasu", "Das ist ein Hasu am See", false),
-            ("Rat", "Er gab mir einen guten Rat", true), ("Muller", "Termin mit Muller am Montag", false),
+            ("Rat", "Er gab mir einen guten Rat", true), ("Buro", "Treffen im Buro am Montag", false),
+            ("Kubanetes", "Das Kubanetes Cluster läuft wieder", false),
             ("fur", "Termin fur Anna am Montag um zehn", false), ("house", "This is a house by the lake", true),
         ]
         for (w, ctx, expected) in dict {
