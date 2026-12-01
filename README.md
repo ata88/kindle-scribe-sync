@@ -55,12 +55,15 @@ Schreibst du auf dem Scribe später weiter auf derselben Seite, liest die KI die
 
 Jede gespeicherte Korrektur vergleicht die App mit dem, was die KI gelesen hat. Daraus entstehen:
 
-- **Korrekturregeln:** Ein Wort, das du zweimal gleich korrigiert hast, wird in neuen Seiten sofort korrigiert, solange du dasselbe Wort nicht anderswo so gelassen hast. Zahlen, Uhrzeiten und umformulierte Sätze werden nie zur Regel.
-- **Wörterbuch:** Namen und Begriffe, die du eintippen musstest, bekommt die KI beim Lesen als Hinweis. Ähnlich gelesene Wörter schlägt die App zur Korrektur vor.
+- **Korrekturregeln:** Gelernt wird nur, was du beim Sichern selbst geändert hast, nicht was beim Zusammenführen einer ergänzten Seite entsteht.
+  - Ein falsch gelesenes Wort, das du bei zwei Gelegenheiten gleich korrigiert hast, wird in neuen Seiten sofort korrigiert, solange du dasselbe Wort nicht anderswo so gelassen hast.
+  - Ist das gelesene Wort selbst ein gültiges Wort (z. B. „Rad“ → „Rat“), wird es nie automatisch geändert. Die App schlägt es nur vor, wo die Nachbarwörter passen. Das prüft die Rechtschreibprüfung von macOS.
+  - Zahlen, Uhrzeiten und umformulierte Sätze werden nie zur Regel.
+- **Wörterbuch:** Namen und Begriffe, die du eintippen musstest und die kein Wörterbuch kennt, bekommt die KI beim Lesen als Hinweis. Ähnlich gelesene Wörter schlägt die App zur Korrektur vor.
 - **Handschrift:** Buchstaben, die die KI bei dir verwechselt, zum Beispiel u/ü, werden ihr genannt.
 - **Vorlieben:** Ab dem dritten Mal übernimmt die App zum Beispiel Aufzählung → Checkbox.
 
-Automatisch korrigierte Seiten tragen die Marke *gelernt*. Darüber lässt sich jede Korrektur einzeln zurücknehmen. Korrigierst du ein Wort, das auch auf anderen Seiten falsch steht, bietet die App *Überall korrigieren* an.
+Automatisch korrigierte Seiten tragen die Marke *gelernt*. Darüber lässt sich jede Korrektur einzeln zurücknehmen. Wird eine Regel aktiv, sagt die App das sofort. Eine falsch gelernte Regel lässt sich mit *Vergessen* samt Belegen löschen. Korrigierst du ein Wort, das auch auf anderen Seiten falsch steht, bietet die App *Überall korrigieren* an.
 
 Im Bereich *Lernen* der Seitenleiste findest du:
 - die Statistik mit Wochenverlauf;

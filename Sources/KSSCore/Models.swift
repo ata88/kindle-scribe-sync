@@ -59,6 +59,11 @@ public struct PageRecord: Codable, Hashable, Sendable, Identifiable {
     public var autoFixes: [AutoFix]?
     /// When the user last saved a correction of this page.
     public var correctedAt: Date?
+    /// The user's word corrections on this page, logged when saved – what learning learns from.
+    /// nil on pages corrected before the log existed.
+    public var edits: [CorrectionEdit]?
+    /// Learned fixes the user undid on this page (evidence against the rule).
+    public var rejectedFixes: [AutoFix]?
 
     public var id: Int { index }
 

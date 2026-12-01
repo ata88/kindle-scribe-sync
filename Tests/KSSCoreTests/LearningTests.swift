@@ -173,7 +173,7 @@ private func sample(_ raw: String, _ final: String, edited: Bool = true, daysAgo
                                date: now, autoFixes: [AutoFix(from: "Muller", to: "Müller")])
         let p = LearningProfile.build(samples: [s], overrides: .init(), now: now)
         #expect(p.totals.manualEdits == 1 && p.totals.autoFixes == 1)
-        #expect(p.rules.contains { $0.from == "Muller" }, "the rule still learns from the raw reading")
+        #expect(p.rules.map(\.from) == ["Anan"], "only what the user changed is evidence – not the accepted automatic fix")
     }
 
     @Test func similarityAndDistance() {
@@ -290,5 +290,165 @@ private func sample(_ raw: String, _ final: String, edited: Bool = true, daysAgo
         let p = try #require(h.store.notebook("a")?.pages[0])
         #expect(p.text == "Termin mit Müller um 9\n\nDanach Sport")
         #expect(p.rawText == "Termin mit Muller\n\nDanach Sport")
+    }
+}
+
+/// The reported case: the last word corrected, later a new entry after a blank line – the model
+/// glued it onto the corrected word, and learning picked the glue up as a "correction".
+@Suite struct GluedNewEntryTests {
+    @Test(arguments: [
+        ("Einkauf\n\nTermin mit Anan# Neuer Eintrag\nBrot holen", "Einkauf\n\nTermin mit Anna.\n\n# Neuer Eintrag\nBrot holen"),
+        ("Einkauf\n\nTermin mit AnanNeuer Eintrag\nBrot holen", "Einkauf\n\nTermin mit Anna.\n\nNeuer Eintrag\nBrot holen"),
+        ("Einkauf\n\nTermin mit Anan Neuer Eintrag\nBrot holen", "Einkauf\n\nTermin mit Anna.\n\nNeuer Eintrag\nBrot holen"),
+        ("Einkauf\n\nTermin mit Anan - Brot holen", "Einkauf\n\nTermin mit Anna.\n\n- Brot holen"),
+    ])
+    func newEntryStaysSeparateAndTeachesNothingWrong(reading: String, expected: String) async throws {
+        let h = try Harness()
+        let learning = LearningStore(root: h.dir)
+        h.recognizer.outputs["v1"] = "<text>Einkauf\n\nTermin mit Anan</text><grafiken>[]</grafiken>"
+        h.recognizer.outputs["v2"] = "<text>\(reading)</text><grafiken>[]</grafiken>"
+        h.source.set("a", .init(title: "T", folder: [], mtime: 1, pages: [page("v1")]))
+        let engine = h.engine(learning: learning)
+        _ = try await engine.run()
+        try await engine.saveCorrection(notebookID: "a", pageIndex: 0, text: "Einkauf\n\nTermin mit Anna.")
+        h.source.mutate("a") { $0.pages = [page("v2")]; $0.mtime = 2 }
+        _ = try await engine.run()
+        #expect(h.store.notebook("a")?.pages[0].text == expected)
+        #expect(learning.profile(library: h.store).rules.map { "\($0.from)→\($0.to)" } == ["Anan→Anna"])
+    }
+
+    @Test func shortLastLineDoesNotLoseTheNewText() async throws {
+        let h = try Harness()
+        h.recognizer.outputs["v1"] = "<text>Einkauf\n\nOk</text><grafiken>[]</grafiken>"
+        h.recognizer.outputs["v2"] = "<text>Einkauf\n\nOkNeuer Eintrag</text><grafiken>[]</grafiken>"
+        h.source.set("a", .init(title: "T", folder: [], mtime: 1, pages: [page("v1")]))
+        let engine = h.engine()
+        _ = try await engine.run()
+        try await engine.saveCorrection(notebookID: "a", pageIndex: 0, text: "Einkauf\n\nOK")
+        h.source.mutate("a") { $0.pages = [page("v2")]; $0.mtime = 2 }
+        _ = try await engine.run()
+        #expect(h.store.notebook("a")?.pages[0].text == "Einkauf\n\nOK\n\nNeuer Eintrag")
+    }
+
+    @Test func sameLineWrittenOnIsNotSplit() {
+        // a word added to the last line, a longer reading, a new sentence on the same line
+        #expect(Merge.separateGluedContinuation("Milch kaufen und Brot", earlier: ["Milch kaufen"]) == "Milch kaufen und Brot")
+        #expect(Merge.separateGluedContinuation("Termin mit Anna Müller", earlier: ["Termin mit Anna"]) == "Termin mit Anna Müller")
+        #expect(Merge.separateGluedContinuation("Einkaufsliste", earlier: ["Einkauf"]) == "Einkaufsliste")
+    }
+
+    @Test func glueAndMarkupNeverBecomeRules() {
+        #expect(Learning.substitutions(from: "Termin mit Anan#", to: "Termin mit Anna.").isEmpty)
+        #expect(Learning.substitutions(from: "mit AnanNeuer Eintrag", to: "mit Anna Neuer Eintrag").map(\.from).isEmpty)
+        #expect(Learning.substitutions(from: "das iPhone", to: "das iPad").count == 1, "a capital early in a word is fine")
+    }
+}
+
+@Suite struct ValidWordTests {
+    let now = Date(timeIntervalSince1970: 1_790_000_000)
+    /// A tiny dictionary: "Rad", "Rat", "geben", "einen" … are words; "Muller" is not.
+    let dictionary: Set<String> = ["Rad", "Rat", "einen", "guten", "geben", "fahren", "Müller", "kommt", "Anruf"]
+    var known: (String, String) -> Bool { { w, _ in dictionary.contains(w) } }
+
+    func s(_ raw: String, _ final: String) -> LearningSample {
+        LearningSample(raw: raw, final: final, edited: true, date: now)
+    }
+
+    @Test func validWordIsOnlySuggestedInContext() {
+        let p = LearningProfile.build(samples: [s("einen guten Rad geben", "einen guten Rat geben"),
+                                                s("Er wollte einen Rad geben", "Er wollte einen Rat geben")],
+                                      overrides: .init(), now: now, knownWord: known)
+        let r = try! #require(p.rules.first)
+        #expect(r.from == "Rad" && r.state == .suggest && r.fromIsWord)
+        #expect(p.apply("Rad fahren und einen Rad geben").fixes.isEmpty, "never applied on its own")
+        // suggested only where a neighbouring word matches
+        #expect(p.ruleSuggestions(in: "Wir wollen Rad fahren").isEmpty)
+        #expect(p.ruleSuggestions(in: "Kannst du mir einen Rad geben?").map(\.replacement) == ["Rat"])
+        // the model hears it only with its context, never as "Rad is Rat"
+        let hints = p.promptHints()
+        #expect(!hints.contains("„Rad“ ist „Rat“"))
+        #expect(hints.contains("„guten Rad geben“ war „guten Rat geben“") || hints.contains("„einen Rad geben“ war „einen Rat geben“"))
+    }
+
+    @Test func misreadingThatIsNoWordStillBecomesARule() {
+        let p = LearningProfile.build(samples: [s("Muller kommt", "Müller kommt"), s("Anruf Muller", "Anruf Müller")],
+                                      overrides: .init(), now: now, knownWord: known)
+        #expect(p.rules.first?.state == .active)
+        #expect(p.apply("Muller").text == "Müller")
+    }
+
+    @Test func vocabularyOnlyHoldsWhatNoDictionaryKnows() {
+        let p = LearningProfile.build(samples: [s("Kubanetes und Rad", "Kubernetes und Rat")],
+                                      overrides: .init(), now: now, knownWord: known)
+        #expect(p.vocabulary.map(\.word) == ["Kubernetes"])
+    }
+
+    @Test func userCanStillForceAValidWordRule() {
+        var o = LearningOverrides()
+        o.forced = [LearnedRule.id("Rad", "Rat")]
+        let p = LearningProfile.build(samples: [s("einen Rad geben", "einen Rat geben")], overrides: o, now: now, knownWord: known)
+        #expect(p.apply("ein Rad").text == "ein Rat")
+    }
+}
+
+@Suite struct CorrectionLogTests {
+    let now = Date(timeIntervalSince1970: 1_790_000_000)
+
+    @Test func twiceOnOnePageIsOneOccasion() {
+        let p = LearningProfile.build(samples: [
+            LearningSample(raw: "Muller und Muller", final: "Müller und Müller", edited: true, date: now),
+        ], overrides: .init(), now: now)
+        #expect(p.rules.first?.count == 1 && p.rules.first?.state == .learning)
+    }
+
+    @Test func tickingABoxIsNoProofreading() {
+        let p = LearningProfile.build(samples: [
+            LearningSample(raw: "Muller kommt", final: "Müller kommt", edited: true, date: now),
+            LearningSample(raw: "Anruf Muller", final: "Anruf Müller", edited: true, date: now),
+            LearningSample(raw: "- [ ] Muller anrufen", final: "- [x] Muller anrufen", edited: true, date: now),
+        ], overrides: .init(), now: now)
+        #expect(p.rules.first?.kept == 0 && p.rules.first?.state == .active)
+    }
+
+    @Test func recordEdits() {
+        let t0 = Date()
+        // a correction, corrected again (A → B → C), and changed back
+        var r = Learning.recordEdits([], before: "Termin mit Anan", after: "Termin mit Anne", autoFixes: [], date: t0)
+        #expect(r.edits.map { "\($0.from)→\($0.to)" } == ["Anan→Anne"])
+        #expect(r.edits.first?.before == "mit" && r.edits.first?.after == "")
+        r = Learning.recordEdits(r.edits, before: "Termin mit Anne", after: "Termin mit Anna", autoFixes: [], date: t0)
+        #expect(r.edits.map { "\($0.from)→\($0.to)" } == ["Anan→Anna"])
+        r = Learning.recordEdits(r.edits, before: "Termin mit Anna", after: "Termin mit Anan", autoFixes: [], date: t0)
+        #expect(r.edits.isEmpty)
+        // undoing an automatic fix by hand is a rejection, not a "Müller → Muller" correction
+        let fix = AutoFix(from: "Muller", to: "Müller")
+        r = Learning.recordEdits([], before: "Brief an Müller", after: "Brief an Muller", autoFixes: [fix], date: t0)
+        #expect(r.edits.isEmpty && r.rejected == [fix])
+    }
+
+    @Test func forgetRuleRemovesItsEvidence() async throws {
+        let h = try Harness()
+        let learning = LearningStore(root: h.dir)
+        for (id, text) in [("a", "Treffen mit Muller"), ("b", "Muller anrufen")] {
+            h.recognizer.outputs[id] = "<text>\(text)</text><grafiken>[]</grafiken>"
+            h.source.set(id, .init(title: id, folder: [], mtime: 1, pages: [page(id)]))
+        }
+        let engine = h.engine(learning: learning)
+        _ = try await engine.run()
+        try await engine.saveCorrection(notebookID: "a", pageIndex: 0, text: "Treffen mit Müller")
+        try await engine.saveCorrection(notebookID: "b", pageIndex: 0, text: "Müller anrufen")
+        #expect(learning.profile(library: h.store).rules.first?.state == .active)
+        try await engine.forgetRule(from: "Muller", to: "Müller")
+        #expect(learning.profile(library: h.store).rules.isEmpty)
+        #expect(h.store.notebook("a")?.pages[0].text == "Treffen mit Müller", "the user's text stays as corrected")
+    }
+
+    @Test func pagesCorrectedBeforeTheLogExistedStillTeach() {
+        // no log: derived from what the user was shown and kept – with all filters
+        let p = LearningProfile.build(samples: [
+            LearningSample(raw: "Termin mit Anan# Neuer Eintrag", final: "Termin mit Anna. Neuer Eintrag", edited: true, date: now),
+            LearningSample(raw: "Muller kommt", final: "Müller kommt", edited: true, date: now),
+        ], overrides: .init(), now: now)
+        #expect(p.rules.map(\.from) == ["Muller"])
     }
 }

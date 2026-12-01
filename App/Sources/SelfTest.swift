@@ -68,7 +68,19 @@ enum SelfTest {
         let html = NotesRenderer.render(nb, figureURL: { _, _ in URL(fileURLWithPath: "/tmp/fig 1.png") }).html
         check("notes-html-figure", html.contains("<img src=\"file:///tmp/fig%201.png\" />"))
 
-        // 4. optional: real recognition with a small model of the same family
+        // 4. dictionary check used by learning (valid word vs. misreading, in the context's language)
+        let kw = KnownWords.shared
+        let dict: [(String, String, Bool)] = [
+            ("Haus", "Das ist ein Haus am See", true), ("Hasu", "Das ist ein Hasu am See", false),
+            ("Rat", "Er gab mir einen guten Rat", true), ("Muller", "Termin mit Muller am Montag", false),
+            ("fur", "Termin fur Anna am Montag um zehn", false), ("house", "This is a house by the lake", true),
+        ]
+        for (w, ctx, expected) in dict {
+            let got = kw.isKnown(w, context: ctx)
+            check("dictionary-\(w)", got == expected, "\(KnownWords.language(of: ctx)): \(got)")
+        }
+
+        // 5. optional: real recognition with a small model of the same family
         if CommandLine.arguments.contains("--self-test-recognition") {
             failures += await recognitionTest(page: page)
         }
