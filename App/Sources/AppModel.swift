@@ -14,6 +14,7 @@ enum SidebarItem: Hashable {
     case all, recent, tasks, review
     case folder(String)
     case sendToKindle, kindleLibrary
+    case learning
 
     var title: String {
         switch self {
@@ -24,6 +25,7 @@ enum SidebarItem: Hashable {
         case .folder(let path): return path.components(separatedBy: "/").last ?? path
         case .sendToKindle: return L("An Kindle senden")
         case .kindleLibrary: return L("Kindle-Bibliothek")
+        case .learning: return L("Lernen")
         }
     }
 
@@ -36,6 +38,7 @@ enum SidebarItem: Hashable {
         case .folder: return "folder"
         case .sendToKindle: return "paperplane"
         case .kindleLibrary: return "books.vertical.circle"
+        case .learning: return "brain.head.profile"
         }
     }
 }
@@ -66,6 +69,7 @@ final class AppModel: ObservableObject {
     let kindleLibrary: KindleLibraryService
     let updater = UpdaterController()
     let store: LibraryStore
+    let learningStore: LearningStore
     let power = PowerManager()
     let notifier = Notifier()
     private let scheduler = SyncScheduler()
@@ -125,6 +129,7 @@ final class AppModel: ObservableObject {
         } else {
             store = try! LibraryStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("ScribeSync"))
         }
+        learningStore = LearningStore(root: store.root)
         log.observe { [weak self] event in
             Task { @MainActor in
                 guard let self else { return }
@@ -148,6 +153,7 @@ final class AppModel: ObservableObject {
         started = true
         recentEvents = log.events
         reloadNotebooks()
+        refreshLearning()
         if selectedNotebookID == nil { selectedNotebookID = notebooks.first?.id }
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         log.log(.app, L("Scribe Sync %@ gestartet · %ld GB RAM · %@", v, ModelCatalog.physicalRAMGB, power.state.description))
@@ -250,6 +256,13 @@ final class AppModel: ObservableObject {
         var isDelete: Bool { if case .delete = self { return true } else { return false } }
     }
     @Published var selectedLibraryItem: String?
+
+    // learning from corrections
+    @Published private(set) var learning: LearningProfile = .empty
+    @Published var learningCategory: LearningCategory? = .overview
+    /// After a correction: the same misreading on other pages, offered to fix there too.
+    @Published var propagation: Propagation?
+    private var learningTask: Task<Void, Never>?
     @Published var libraryAction: LibraryAction?
     @Published var libraryError: String?
 
@@ -283,7 +296,7 @@ final class AppModel: ObservableObject {
         }
         var list: [NotebookRecord]
         switch sidebar ?? .all {
-        case .all, .tasks, .sendToKindle, .kindleLibrary: list = byDate
+        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning: list = byDate
         case .recent:
             let cutoff = Date().addingTimeInterval(-14 * 86_400)
             list = byDate.filter { ($0.syncedAt ?? .distantPast) > cutoff }
@@ -370,7 +383,8 @@ final class AppModel: ObservableObject {
             recognitionAllowed: { [modelID = info.id] in AppModel.recognitionPolicy(modelID: modelID) },
             onProgress: { p in Task { @MainActor in AppModel.shared.progress = p } },
             onChange: { nb in Task { @MainActor in AppModel.shared.updateNotebook(nb) } },
-            onPartialText: { id, page, text in Task { @MainActor in AppModel.shared.publishPreview(id, page, text) } })
+            onPartialText: { id, page, text in Task { @MainActor in AppModel.shared.publishPreview(id, page, text) } },
+            learning: learningStore)
     }
 
     private struct OfflineSource: NotebookSource {
@@ -416,6 +430,7 @@ final class AppModel: ObservableObject {
                 lastSyncResult = summary(report)
                 if !report.errors.isEmpty { lastError = report.errors.first }
                 reloadNotebooks()
+                refreshLearning()
                 afterSync(recognizedBefore: recognizedBefore)
                 return
             } catch let e as AmazonError {
@@ -474,25 +489,195 @@ final class AppModel: ObservableObject {
 
     func notebook(_ id: String?) -> NotebookRecord? { notebooks.first { $0.id == id } }
 
-    func saveCorrection(notebookID: String, page: Int, text: String) async {
+    /// `offerElsewhere`: look for the corrected misreading on other pages (not for undo or ticking a box).
+    func saveCorrection(notebookID: String, page: Int, text: String, offerElsewhere: Bool = true) async {
+        let before = notebook(notebookID)?.pages.first(where: { $0.index == page })?.text
+        let engine = makeEngine(offline: true)
         do {
-            try await makeEngine(offline: true).saveCorrection(notebookID: notebookID, pageIndex: page, text: text)
+            try await engine.saveCorrection(notebookID: notebookID, pageIndex: page, text: text)
         } catch {
             lastError = error.localizedDescription
         }
         reloadNotebooks()
+        refreshLearning()
         if settings.spotlight { SpotlightIndex.index(notebooks) }
+        if offerElsewhere, let before { await offerPropagation(engine, notebookID: notebookID, page: page, before: before, after: text) }
     }
 
     func revertCorrection(notebookID: String, page: Int) async {
         guard let ocr = notebook(notebookID)?.pages.first(where: { $0.index == page })?.ocrText else { return }
-        await saveCorrection(notebookID: notebookID, page: page, text: ocr)
+        await saveCorrection(notebookID: notebookID, page: page, text: ocr, offerElsewhere: false)
+    }
+
+    // MARK: learning
+
+    func refreshLearning() {
+        learningTask?.cancel()
+        let store = self.store, learningStore = self.learningStore
+        learningTask = Task {
+            let profile = await Task.detached(priority: .utility) { learningStore.profile(library: store) }.value
+            guard !Task.isCancelled else { return }
+            learning = profile
+        }
+    }
+
+    func updateLearning(_ change: @escaping (inout LearningOverrides) -> Void) {
+        do { try learningStore.update(change) } catch { lastError = error.localizedDescription }
+        learning.overrides = learningStore.load()   // switches react at once; the rest follows
+        refreshLearning()
+    }
+
+    func exportLearning() {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = L("Scribe Sync – Gelerntes") + ".json"
+        panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let e = JSONEncoder()
+        e.outputFormatting = [.prettyPrinted, .sortedKeys]
+        e.dateEncodingStrategy = .iso8601
+        do {
+            try e.encode(LearningOverrides.exported(from: learning)).write(to: url, options: .atomic)
+            log.log(.app, L("Gelerntes exportiert: %@", url.lastPathComponent))
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    func importLearning() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.json]
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        let d = JSONDecoder()
+        d.dateDecodingStrategy = .iso8601
+        do {
+            let other = try d.decode(LearningOverrides.self, from: Data(contentsOf: url))
+            updateLearning { $0.merge(other) }
+            log.log(.app, L("Gelerntes importiert: %ld Regeln, %ld Wörter", other.manualRules.count, other.words.count))
+        } catch {
+            lastError = L("Datei konnte nicht gelesen werden: %@", error.localizedDescription)
+        }
+    }
+
+    /// The corrected pages with their scans, as a fine-tuning set (JSONL in the chat format mlx-vlm reads).
+    func exportTrainingData() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = L("Exportieren")
+        guard panel.runModal() == .OK, let base = panel.url else { return }
+        let dir = base.appendingPathComponent("Scribe Sync Training", isDirectory: true)
+        let images = dir.appendingPathComponent("images", isDirectory: true)
+        var lines: [String] = []
+        do {
+            try FileManager.default.createDirectory(at: images, withIntermediateDirectories: true)
+            for nb in notebooks {
+                for p in nb.pages where p.status == .recognized && p.userText != nil {
+                    let name = LibraryStore.safeID(nb.id) + String(format: "-%04d.png", p.index + 1)
+                    let target = images.appendingPathComponent(name)
+                    try? FileManager.default.removeItem(at: target)
+                    try FileManager.default.copyItem(at: store.url(for: p.imageFile), to: target)
+                    let boxes = p.figures.map { f in
+                        "{\"id\": \(f.id), \"box\": [\(Int(f.box.x0 * 1000)), \(Int(f.box.y0 * 1000)), \(Int(f.box.x1 * 1000)), \(Int(f.box.y1 * 1000))]}"
+                    }
+                    let answer = "<text>\n\(p.text)\n</text>\n<grafiken>\n[\(boxes.joined(separator: ", "))]\n</grafiken>"
+                    let ctx = RecognitionContext(notebookTitle: nb.title, pageNumber: p.index + 1, pageCount: nb.pages.count)
+                    let userContent: [[String: String]] = [["type": "image"], ["type": "text", "text": RecognitionPrompt.user(ctx)]]
+                    let messages: [[String: Any]] = [
+                        ["role": "system", "content": RecognitionPrompt.system],
+                        ["role": "user", "content": userContent],
+                        ["role": "assistant", "content": answer],
+                    ]
+                    let entry: [String: Any] = ["images": ["images/" + name], "messages": messages]
+                    let data = try JSONSerialization.data(withJSONObject: entry, options: [.sortedKeys, .withoutEscapingSlashes])
+                    lines.append(String(decoding: data, as: UTF8.self))
+                }
+            }
+            try (lines.joined(separator: "\n") + "\n").write(to: dir.appendingPathComponent("train.jsonl"), atomically: true, encoding: .utf8)
+            let readme = L("Trainingsdaten aus Scribe Sync: %ld korrigierte Seiten mit Originalbild.", lines.count) + "\n\n"
+                + L("train.jsonl enthält pro Zeile ein Beispiel im Chat-Format (Bild, Anweisung, richtige Antwort). Damit lässt sich ein eigenes Modell feinabstimmen, z. B. mit mlx-vlm (LoRA) auf einem Mac mit Apple Silicon.") + "\n"
+            try readme.write(to: dir.appendingPathComponent("LIESMICH.txt"), atomically: true, encoding: .utf8)
+            log.log(.app, L("Trainingsdaten exportiert: %ld Seiten", lines.count))
+            NSWorkspace.shared.activateFileViewerSelecting([dir])
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    private func offerPropagation(_ engine: SyncEngine, notebookID: String, page: Int, before: String, after: String) async {
+        guard learningStore.load().learn else { return }
+        var seen = Set<String>()
+        var changes: [Propagation.Change] = []
+        var pages = Set<String>()
+        for sub in Learning.substitutions(from: before, to: after) where sub.from.count >= 3 && seen.insert(sub.from).inserted {
+            let hits = await engine.pages(containing: sub.from, except: (notebookID, page))
+            guard !hits.isEmpty else { continue }
+            changes.append(.init(from: sub.from, to: sub.to, pages: hits.count))
+            hits.forEach { pages.insert("\($0.notebookID)#\($0.pageIndex)") }
+        }
+        propagation = changes.isEmpty ? nil : Propagation(notebookID: notebookID, page: page, changes: Array(changes.prefix(4)),
+                                                          pages: pages.count)
+    }
+
+    func applyPropagation() {
+        guard let p = propagation else { return }
+        propagation = nil
+        Task {
+            do {
+                try await makeEngine(offline: true).replaceEverywhere(p.changes.map { ($0.from, $0.to) }, except: (p.notebookID, p.page))
+            } catch {
+                lastError = error.localizedDescription
+            }
+            reloadNotebooks()
+            refreshLearning()
+        }
+    }
+
+    /// Undo a learned correction on one page; `never` also switches the rule off.
+    func revertAutoFix(notebookID: String, page: Int, fix: AutoFix, never: Bool) async {
+        if never { updateLearning { $0.disabled.insert(Self.ruleID(fix)) } }
+        do {
+            try await makeEngine(offline: true).revertAutoFix(notebookID: notebookID, pageIndex: page, fix: fix)
+        } catch {
+            lastError = error.localizedDescription
+        }
+        reloadNotebooks()
+        refreshLearning()
+    }
+
+    static func ruleID(_ fix: AutoFix) -> String {
+        fix.kind == .word ? LearnedRule.id(fix.from, fix.to)
+            : (fix.from == "**" ? "style:dropBold" : "style:\(fix.from)>\(fix.to)")
+    }
+
+    /// A word on a page replaced by its vocabulary match.
+    func acceptSuggestion(notebookID: String, page: Int, word: String, replacement: String) async {
+        guard let p = notebook(notebookID)?.pages.first(where: { $0.index == page }) else { return }
+        let text = Learning.replaceWord(in: p.text, word, with: replacement).0
+        await saveCorrection(notebookID: notebookID, page: page, text: text)
+    }
+
+    func learningPreview() async -> (pages: Int, fixes: Int) {
+        (try? await makeEngine(offline: true).applyLearning(dryRun: true)) ?? (0, 0)
+    }
+
+    func applyLearningToLibrary() {
+        Task {
+            do {
+                let r = try await makeEngine(offline: true).applyLearning()
+                log.log(.sync, L("%ld Seite(n) mit Gelerntem aktualisiert (%ld Korrekturen)", r.pages, r.fixes))
+            } catch {
+                lastError = error.localizedDescription
+            }
+            reloadNotebooks()
+            refreshLearning()
+        }
     }
 
     func setTask(_ item: TaskItem, done: Bool) {
         guard let page = notebook(item.notebookID)?.pages.first(where: { $0.index == item.pageIndex }) else { return }
         let text = Tasks.toggled(page.text, line: item.line, done: done)
-        Task { await saveCorrection(notebookID: item.notebookID, page: item.pageIndex, text: text) }
+        Task { await saveCorrection(notebookID: item.notebookID, page: item.pageIndex, text: text, offerElsewhere: false) }
     }
 
     func rerecognize(notebookID: String, page: Int) {

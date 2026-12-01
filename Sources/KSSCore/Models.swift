@@ -52,6 +52,13 @@ public struct PageRecord: Codable, Hashable, Sendable, Identifiable {
     public var recognizedAt: Date?
     /// Failed automatic recognition attempts since the page last changed.
     public var attempts: Int?
+    /// The model's reading before learned corrections were applied (nil: none were applied,
+    /// `ocrText` is the reading itself). Learning compares this with what the user keeps.
+    public var rawText: String?
+    /// Learned corrections applied to this reading.
+    public var autoFixes: [AutoFix]?
+    /// When the user last saved a correction of this page.
+    public var correctedAt: Date?
 
     public var id: Int { index }
 

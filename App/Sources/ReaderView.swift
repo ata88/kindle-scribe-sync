@@ -42,6 +42,13 @@ struct ReaderView: View {
             }
             .onChange(of: model.scrollTarget) { _, _ in jump(proxy) }
         }
+        .overlay(alignment: .bottom) {
+            if let p = model.propagation {
+                PropagationBanner(propagation: p)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: model.propagation)
         .navigationTitle(notebook.title)
         .navigationSubtitle(notebook.folderPath.joined(separator: " › "))
         .toolbar {
@@ -120,6 +127,8 @@ struct PageSection: View {
     @State private var draft = ""
     @State private var editorHeight: CGFloat = 160
     @State private var misspelled: Set<String> = []
+    @State private var suggestions: [WordSuggestion] = []
+    @State private var showLearned = false
     @State private var hovering = false
 
 
@@ -134,8 +143,12 @@ struct PageSection: View {
         .padding(.vertical, 6)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .task(id: page.text) {
-            misspelled = page.status == .recognized ? await SpellService.misspelled(in: page.text) : []
+        .task(id: "\(page.text)|\(model.learning.vocabulary.count)") {
+            guard page.status == .recognized else { misspelled = []; suggestions = []; return }
+            // words from the personal vocabulary are not spelling mistakes
+            let personal = Set(model.learning.vocabulary.map { $0.word.lowercased() })
+            misspelled = await SpellService.misspelled(in: page.text).subtracting(personal)
+            suggestions = Self.suggestions(in: page.text, misspelled: misspelled, profile: model.learning)
         }
     }
 
@@ -149,6 +162,18 @@ struct PageSection: View {
                     .foregroundStyle(.tertiary)
             }
             if page.isCorrected { Pill(text: L("korrigiert"), systemImage: "pencil.line", tint: .blue) }
+            if !editing, learnedCount > 0 || !suggestions.isEmpty {
+                Button { showLearned.toggle() } label: {
+                    Pill(text: learnedCount > 0 ? L("%ld gelernt", learnedCount) : (suggestions.count == 1 ? L("1 Vorschlag") : L("%ld Vorschläge", suggestions.count)),
+                         systemImage: "brain.head.profile", tint: Theme.accent)
+                }
+                .buttonStyle(.plain)
+                .help(L("Automatisch korrigiert oder vorgeschlagen – aus deinen früheren Korrekturen gelernt"))
+                .popover(isPresented: $showLearned, arrowEdge: .bottom) {
+                    LearnedFixesPopover(notebook: notebook, page: page, suggestions: suggestions, isPresented: $showLearned)
+                        .environmentObject(model)
+                }
+            }
             if !misspelled.isEmpty && !editing {
                 Pill(text: misspelled.count == 1 ? L("1 Hinweis") : L("%ld Hinweise", misspelled.count),
                      systemImage: "textformat.abc.dottedunderline", tint: .red)
@@ -189,6 +214,22 @@ struct PageSection: View {
             }
         }
         .frame(minHeight: 24)
+    }
+
+    private var learnedCount: Int { (page.autoFixes ?? []).reduce(0) { $0 + $1.count } }
+
+    /// Unknown words that are probably a misreading of a word from the personal vocabulary.
+    static func suggestions(in text: String, misspelled: Set<String>, profile: LearningProfile) -> [WordSuggestion] {
+        guard !misspelled.isEmpty, !profile.vocabulary.isEmpty else { return [] }
+        var seen = Set<String>()
+        var out: [WordSuggestion] = []
+        for raw in text.split(whereSeparator: { $0.isWhitespace }) {
+            let w = raw.trimmingCharacters(in: CharacterSet.punctuationCharacters.union(.symbols))
+            guard misspelled.contains(w.lowercased()), seen.insert(w).inserted,
+                  let r = profile.suggestion(for: w) else { continue }
+            out.append(WordSuggestion(word: w, replacement: r))
+        }
+        return Array(out.prefix(8))
     }
 
     private func iconButton(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {

@@ -16,9 +16,9 @@ struct Harness {
         store = try LibraryStore(root: dir)
     }
 
-    func engine(allowed: Bool = true) -> SyncEngine {
+    func engine(allowed: Bool = true, learning: LearningStore? = nil) -> SyncEngine {
         SyncEngine(store: store, source: source, recognizer: recognizer, images: FakeImages(), notes: notes, log: log,
-                   recognitionAllowed: { (allowed, "Akkubetrieb") })
+                   recognitionAllowed: { (allowed, "Akkubetrieb") }, learning: learning)
     }
 }
 

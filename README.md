@@ -4,6 +4,7 @@ Eine native Mac-App, die deine **Kindle-Scribe-Notizbücher automatisch** auf de
 
 - **Eigene App mit drei Spalten wie Mail und Notizen:** intelligente Listen (Alle, Zuletzt geändert, Aufgaben, Zu prüfen), deine Scribe-Ordner und eine ruhige Leseansicht mit dem Originalscan als Inspektor.
 - **Korrigieren wie in Word:** Rechtschreibfehler sind rot unterstrichelt, unsichere Stellen gelb markiert. Ein Doppelklick bearbeitet die Seite. Korrekturen gehen nach Apple Notes und bleiben erhalten, wenn du die Seite später auf dem Scribe ergänzt.
+- **Lernt aus deinen Korrekturen:** Was du zweimal gleich korrigierst, wird künftig automatisch richtig gemacht. Die KI kennt deine Namen und Begriffe und weiß, welche Buchstaben sie bei dir verwechselt. Alles ist nachvollziehbar und lässt sich zurücknehmen.
 - **Apple Notes:** Jedes Notizbuch ist genau *eine* Notiz, die bei Änderungen aktualisiert wird – über iCloud auch auf dem iPhone.
 - **Skizzen** werden als echtes Bild des jeweiligen Seitenbereichs eingebettet, an ihrer ursprünglichen Position.
 - **Aufgaben:** Checkboxen aus allen Notizbüchern an einem Ort, direkt abhakbar.
@@ -49,6 +50,24 @@ Updates kommen danach automatisch: Die App fragt nach, zeigt, was neu ist, und i
 Ein Doppelklick auf eine Seite öffnet sie zum Bearbeiten, **⌘S** (oder ⌘↩) sichert. Die Notiz in Apple Notes wird sofort aktualisiert. Unter dem Menü *…* einer Seite lassen sich Korrekturen auch wieder zurücksetzen.
 
 Schreibst du auf dem Scribe später weiter auf derselben Seite, liest die KI die Seite neu. Deine Korrekturen werden dabei per Drei-Wege-Abgleich auf Wortebene übernommen. Nur Wörter, die du korrigiert hast und die sich gleichzeitig im neuen Text geändert haben, behalten deine Fassung.
+
+### Lernen aus Korrekturen
+
+Jede gespeicherte Korrektur vergleicht die App mit dem, was die KI gelesen hat. Daraus entstehen:
+
+- **Korrekturregeln:** Ein Wort, das du zweimal gleich korrigiert hast, wird in neuen Seiten sofort korrigiert, solange du dasselbe Wort nicht anderswo so gelassen hast. Zahlen, Uhrzeiten und umformulierte Sätze werden nie zur Regel.
+- **Wörterbuch:** Namen und Begriffe, die du eintippen musstest, bekommt die KI beim Lesen als Hinweis. Ähnlich gelesene Wörter schlägt die App zur Korrektur vor.
+- **Handschrift:** Buchstaben, die die KI bei dir verwechselt, zum Beispiel u/ü, werden ihr genannt.
+- **Vorlieben:** Ab dem dritten Mal übernimmt die App zum Beispiel Aufzählung → Checkbox.
+
+Automatisch korrigierte Seiten tragen die Marke *gelernt*. Darüber lässt sich jede Korrektur einzeln zurücknehmen. Korrigierst du ein Wort, das auch auf anderen Seiten falsch steht, bietet die App *Überall korrigieren* an.
+
+Im Bereich *Lernen* der Seitenleiste findest du:
+- die Statistik mit Wochenverlauf;
+- alle Regeln, das Wörterbuch und die Vorlieben (zum Bearbeiten);
+- *Auf vorhandene Seiten anwenden*;
+- Export und Import für einen anderen Mac;
+- den Export von Trainingsdaten zum Feinabstimmen eines eigenen Modells.
 
 Bitte nicht direkt in Apple Notes korrigieren: Die Notiz wird bei der nächsten Änderung neu geschrieben.
 

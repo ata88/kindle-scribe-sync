@@ -19,11 +19,13 @@ public struct RecognitionContext: Sendable {
     public var previousPageTail: String
     /// Text of this page from an earlier pass (the page was extended since).
     public var earlierText: String?
+    /// What was learned from the user's corrections (vocabulary, known misreadings).
+    public var personalHints: String
 
     public init(notebookTitle: String, pageNumber: Int, pageCount: Int, previousPageTail: String = "",
-                earlierText: String? = nil) {
+                earlierText: String? = nil, personalHints: String = "") {
         self.notebookTitle = notebookTitle; self.pageNumber = pageNumber; self.pageCount = pageCount
-        self.previousPageTail = previousPageTail; self.earlierText = earlierText
+        self.previousPageTail = previousPageTail; self.earlierText = earlierText; self.personalHints = personalHints
     }
 }
 
@@ -110,6 +112,7 @@ public enum RecognitionPrompt {
             </vorherige_seite>
             """
         }
+        if !ctx.personalHints.isEmpty { s += "\n\n" + ctx.personalHints }
         return s + "\n\nTranskribiere diese Seite."
     }
 

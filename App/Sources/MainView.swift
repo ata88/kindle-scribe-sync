@@ -16,6 +16,7 @@ struct MainView: View {
                 case .tasks: TaskListView()
                 case .sendToKindle: SendHistoryView(stk: model.sendToKindle)
                 case .kindleLibrary: KindleLibraryListView(lib: model.kindleLibrary)
+                case .learning: LearningCategoryList()
                 default: NotebookListView()
                 }
             }
@@ -72,6 +73,7 @@ struct SidebarView: View {
                 row(.recent, count: nil)
                 row(.tasks, count: model.openTaskCount)
                 row(.review, count: model.reviewCount)
+                row(.learning, count: nil)
             }
             Section("Kindle") {
                 row(.sendToKindle, count: model.sendToKindle.jobs.filter { $0.state != .sent }.count)
@@ -448,6 +450,8 @@ struct DetailRoot: View {
             SendToKindleView(stk: model.sendToKindle)
         } else if model.sidebar == .kindleLibrary {
             KindleLibraryDetailView(lib: model.kindleLibrary)
+        } else if model.sidebar == .learning {
+            LearningDetailView()
         } else if needsSetup || model.notebooks.isEmpty {
             OnboardingView()
         } else if let nb = model.notebook(model.selectedNotebookID) {
