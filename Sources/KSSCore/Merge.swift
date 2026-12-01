@@ -18,22 +18,66 @@ public enum Merge {
         return merge(base: b, ours: ha, theirs: ht).joined()
     }
 
-    /// The model sometimes writes new text straight after the text it was shown, without a
-    /// space or line break ("…prüfen.Neuer Block"). New writing below old text is a new line on
-    /// the paper: put the blank line back where the earlier text ends.
+    /// The model sometimes writes new text straight onto the end of a line it was shown
+    /// ("…Anan# Neuer Eintrag", "OkNeuer Eintrag"). New writing is a new line on the paper:
+    /// where a line of the new reading is a complete line of the earlier text plus something
+    /// that clearly starts a new block, the two are put on separate lines with a blank line.
     public static func separateGluedContinuation(_ text: String, earlier: [String?]) -> String {
-        for e in earlier.compactMap({ $0 }) {
-            guard let last = e.components(separatedBy: "\n").map({ $0.trimmingCharacters(in: .whitespaces) })
-                .last(where: { !$0.isEmpty }), last.count >= 8,
-                  let r = text.range(of: last, options: .backwards) else { continue }
-            guard r.upperBound < text.endIndex else { continue }
-            let next = text[r.upperBound]
-            // glued: a letter or digit directly after the old last line (punctuation/space is fine)
-            guard next.isLetter || next.isNumber else { continue }
-            if let lastChar = last.last, (lastChar.isLetter || lastChar.isNumber) && next.isLowercase { continue }  // a word was just read longer
-            return String(text[..<r.upperBound]) + "\n\n" + String(text[r.upperBound...])
+        let earlierTexts = earlier.compactMap { $0 }
+        let known = Set(earlierTexts.flatMap { $0.components(separatedBy: "\n") }
+            .map { $0.trimmingCharacters(in: .whitespaces) }.filter { $0.count >= 2 })
+        guard !known.isEmpty else { return text }
+        let lastLines = Set(earlierTexts.compactMap { t in
+            t.components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.last { !$0.isEmpty }
+        })
+        let lines = text.components(separatedBy: "\n")
+        var out: [String] = []
+        for (i, line) in lines.enumerated() {
+            let t = line.trimmingCharacters(in: .whitespaces)
+            guard !known.contains(t),
+                  let b = known.filter({ t.count > $0.count && t.hasPrefix($0) }).max(by: { $0.count < $1.count }) else {
+                out.append(line); continue
+            }
+            let rest = String(t.dropFirst(b.count))
+            let newLinesFollow = lines[(i + 1)...].contains { l in
+                let x = l.trimmingCharacters(in: .whitespaces)
+                return !x.isEmpty && !known.contains(x)
+            }
+            if isGlue(line: b, rest: rest, wasLastLine: lastLines.contains(b), newLinesFollow: newLinesFollow) {
+                let indent = String(line.prefix { $0 == " " || $0 == "\t" })
+                out.append(indent + b)
+                out.append("")
+                out.append(rest.trimmingCharacters(in: .whitespaces))
+            } else {
+                out.append(line)
+            }
         }
-        return text
+        return out.joined(separator: "\n")
+    }
+
+    /// Whether `rest` after a complete earlier line `line` is a new block glued on.
+    static func isGlue(line: String, rest: String, wasLastLine: Bool, newLinesFollow: Bool) -> Bool {
+        guard let first = rest.first else { return false }
+        let trimmed = rest.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return false }
+        if startsBlock(trimmed) { return true }                  // "# Titel", "- Punkt", "1. …", "> …"
+        let lastChar = line.last ?? " "
+        if first.isWhitespace {
+            // separated by a space only: a new block if more new lines follow it (a new entry was
+            // written) – a word added at the end of the same line stays where it is
+            guard let c = trimmed.first, c.isUppercase || c.isNumber else { return false }
+            // "Anna" + " Müller" or "prüfen." + " Weiter" may be the same line written on; the last
+            // sentence line with a whole new entry of several lines after it is not
+            return wasLastLine && newLinesFollow && line.split(separator: " ").count >= 2
+        }
+        // directly attached
+        if first.isUppercase || first.isNumber { return lastChar.isLowercase || ".!?:;,)".contains(lastChar) }
+        if ".!?:".contains(lastChar) && first.isLetter { return true }
+        return false
+    }
+
+    static func startsBlock(_ s: String) -> Bool {
+        s.range(of: #"^(#{1,6}\s|[-*•]\s|\d+[.)]\s|>\s?|\[[ xX]\]\s)"#, options: .regularExpression) != nil
     }
 
     /// Repair for pages hit by the old merge: lines at the end of the model's reading that the

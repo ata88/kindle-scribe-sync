@@ -220,9 +220,12 @@ struct PageSection: View {
 
     /// Unknown words that are probably a misreading of a word from the personal vocabulary.
     static func suggestions(in text: String, misspelled: Set<String>, profile: LearningProfile) -> [WordSuggestion] {
-        guard !misspelled.isEmpty, !profile.vocabulary.isEmpty else { return [] }
         var seen = Set<String>()
-        var out: [WordSuggestion] = []
+        // learned corrections that are only suggested (valid words in a matching context, misreadings seen once)
+        var out: [WordSuggestion] = profile.ruleSuggestions(in: text).compactMap { s in
+            seen.insert(s.word).inserted ? WordSuggestion(word: s.word, replacement: s.replacement) : nil
+        }
+        guard !misspelled.isEmpty, !profile.vocabulary.isEmpty else { return out }
         for raw in text.split(whereSeparator: { $0.isWhitespace }) {
             let w = raw.trimmingCharacters(in: CharacterSet.punctuationCharacters.union(.symbols))
             guard misspelled.contains(w.lowercased()), seen.insert(w).inserted,

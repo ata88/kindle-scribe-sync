@@ -2,16 +2,25 @@ import Foundation
 
 // Learning from the user's corrections.
 //
-// Every corrected page is a pair: what the model read (`raw`) and what the user kept (`final`).
-// From all pairs together the profile derives
-//   * correction rules   – "Muller" was corrected to "Müller" 3 times, never kept: fix it right away
-//   * a vocabulary       – names and terms the user had to type because the model did not know them
+// Evidence is what the user *did*, recorded when they did it:
+//   * every saved correction is logged on the page as word edits (`PageRecord.edits`). Diffing the
+//     model's reading against the final text later would also "learn" whatever a merge or a glued
+//     reading changed – that is not the user's work and must never become a rule;
+//   * an automatic fix the user undid is logged as a rejection (`PageRecord.rejectedFixes`).
+//
+// From that the profile derives
+//   * correction rules   – "Muller" corrected to "Müller" on two occasions, never kept: fix it right away
+//   * a vocabulary       – names and terms the user had to type that no dictionary knows
 //   * style preferences  – e.g. lists always turned into checkboxes, underlines never bold
 //   * handwriting traits – letters the model mixes up in this hand (u/ü, a/o …)
 //   * statistics         – how much still needs correcting, week by week
 //
-// The profile is rebuilt from the library each time (pure function, no counters to drift):
-// undoing a correction or switching a rule off is reflected immediately.
+// A correction of one valid word into another ("Rad" → "Rat") depends on the context: "Rad"
+// may well be meant elsewhere. Such a rule is never applied automatically and never given to
+// the model as a general rule – it is only suggested where the context matches, and hinted to
+// the model together with its context.
+//
+// The profile is rebuilt from the library each time (pure function, no counters to drift).
 
 // MARK: - stored on a page
 
@@ -25,6 +34,26 @@ public struct AutoFix: Codable, Hashable, Sendable {
 
     public init(from: String, to: String, kind: Kind = .word, count: Int = 1) {
         self.from = from; self.to = to; self.kind = kind; self.count = count
+    }
+}
+
+/// One word-level correction the user made on a page.
+public struct CorrectionEdit: Codable, Hashable, Sendable {
+    public var from: String
+    public var to: String
+    /// The neighbouring words in the line (the context of a valid-word correction).
+    public var before: String
+    public var after: String
+    /// The corrected line (shortened), to show where it was learned.
+    public var line: String
+    public var date: Date?
+    /// Edits made in one go on many pages ("correct everywhere") count as one occasion.
+    public var occasion: String?
+
+    public init(from: String, to: String, before: String = "", after: String = "", line: String = "",
+                date: Date? = nil, occasion: String? = nil) {
+        self.from = from; self.to = to; self.before = before; self.after = after; self.line = line
+        self.date = date; self.occasion = occasion
     }
 }
 
@@ -101,6 +130,8 @@ public enum RuleState: String, Codable, Sendable {
     case off
     /// Added or forced by the user: always applied.
     case manual
+    /// A valid word corrected into another one: depends on the context – only suggested there.
+    case suggest
 
     public var applies: Bool { self == .active || self == .manual }
 }
@@ -108,12 +139,20 @@ public enum RuleState: String, Codable, Sendable {
 public struct LearnedRule: Hashable, Sendable, Identifiable {
     public var from: String
     public var to: String
-    /// How often the user made this correction (occurrences on corrected pages).
+    /// On how many occasions the user made this correction (pages / "correct everywhere" runs).
     public var count: Int
-    /// How often the same reading was left as it was on corrected pages (counter-evidence).
+    /// How often the same reading was left as it was on pages the user worked on (counter-evidence).
     public var kept: Int
+    /// How often an automatic fix by this rule was undone.
+    public var rejected: Int = 0
     /// How often it was applied automatically (still in place).
     public var applied: Int
+    /// The reading is a valid word itself (so it may be meant elsewhere).
+    public var fromIsWord: Bool = false
+    /// Neighbouring words seen with the correction (lower-cased) – where a suggestion fits.
+    public var neighbors: Set<String> = []
+    /// "einen Rad geben" → "einen Rat geben": the correction in its context.
+    public var contexts: [String] = []
     public var state: RuleState
     public var lastSeen: Date?
     /// A line where the correction was made, and where (notebook, page).
@@ -198,12 +237,20 @@ public struct LearningSample: Sendable {
     /// When the user last corrected it (for "start over"); nil: same as `date`.
     public var correctedAt: Date?
     public var autoFixes: [AutoFix]
+    /// The user's logged word corrections. nil: a page corrected before the log existed –
+    /// derived once from what the user was shown and what they kept.
+    public var edits: [CorrectionEdit]?
+    /// Automatic fixes the user undid.
+    public var rejected: [AutoFix]
     public var source: String
+    /// Identity of the page (an occasion of a correction).
+    public var key: String
 
     public init(raw: String, shown: String? = nil, final: String, edited: Bool, date: Date? = nil, correctedAt: Date? = nil,
-                autoFixes: [AutoFix] = [], source: String = "") {
+                autoFixes: [AutoFix] = [], edits: [CorrectionEdit]? = nil, rejected: [AutoFix] = [], source: String = "",
+                key: String = UUID().uuidString) {
         self.raw = raw; self.shown = shown; self.final = final; self.edited = edited; self.date = date; self.correctedAt = correctedAt
-        self.autoFixes = autoFixes; self.source = source
+        self.autoFixes = autoFixes; self.edits = edits; self.rejected = rejected; self.source = source; self.key = key
     }
 }
 
@@ -262,6 +309,20 @@ public struct LearningProfile: Sendable {
         return best?.0
     }
 
+    /// Corrections worth suggesting in a text: valid-word corrections where a neighbouring word
+    /// matches the context they were made in, and misreadings seen once (not yet automatic).
+    public func ruleSuggestions(in text: String) -> [(word: String, replacement: String)] {
+        var out: [(String, String)] = []
+        for r in rules where r.state == .suggest || (r.state == .learning && r.rejected == 0 && !r.fromIsWord) {
+            for occ in Learning.occurrences(of: r.from, in: text) {
+                if r.state == .suggest && !(r.neighbors.contains(occ.before) || r.neighbors.contains(occ.after)) { continue }
+                out.append((occ.word, occ.word == r.from ? r.to : Learning.capitalizedFirst(r.to)))
+                break
+            }
+        }
+        return out
+    }
+
     // MARK: prompt
 
     /// Short personal notes for the model. Empty when there is nothing (or hints are off).
@@ -273,11 +334,19 @@ public struct LearningProfile: Sendable {
         if !words.isEmpty {
             parts.append("- Namen und Begriffe, die in diesen Notizen vorkommen: " + words.joined(separator: ", "))
         }
-        let misreadings = rules.filter { $0.state != .off && $0.count > $0.kept && $0.from.count >= 2 }
+        // only misreadings that are no word themselves – "Rad" may be meant, "Muller" never is
+        let misreadings = rules.filter { [.active, .learning, .manual].contains($0.state) && !$0.fromIsWord
+            && $0.rejected == 0 && ($0.state == .manual || $0.count > $0.kept) && $0.from.count >= 2 }
             .sorted { $0.count > $1.count }.prefix(maxRules)
             .map { "„\($0.from)“ ist „\($0.to)“" }
         if !misreadings.isEmpty {
             parts.append("- Früher falsch gelesen (richtig ist jeweils das Zweite): " + misreadings.joined(separator: "; "))
+        }
+        let inContext = rules.filter { $0.state == .suggest && $0.rejected == 0 }.sorted { $0.count > $1.count }
+            .flatMap { $0.contexts.prefix(2) }.prefix(10)
+        if !inContext.isEmpty {
+            parts.append("- Nur in diesem Zusammenhang korrigiert (anderswo kann das gelesene Wort richtig sein): "
+                         + inContext.joined(separator: "; "))
         }
         let traits = confusions.filter { $0.count >= 2 }.prefix(5).map { "„\($0.meant)“ (nicht „\($0.read)“)" }
         if !traits.isEmpty {
@@ -290,17 +359,28 @@ public struct LearningProfile: Sendable {
 
     // MARK: build
 
-    public static func build(samples: [LearningSample], overrides: LearningOverrides, now: Date = Date()) -> LearningProfile {
+    /// `knownWord(word, context)`: whether a dictionary knows the word in the language of the
+    /// context (the app asks the macOS spell checker). nil: treat every reading as a misreading.
+    public static func build(samples: [LearningSample], overrides: LearningOverrides, now: Date = Date(),
+                             knownWord: ((String, String) -> Bool)? = nil) -> LearningProfile {
         var p = LearningProfile()
         p.overrides = overrides
 
-        struct Acc { var count = 0; var lastSeen: Date?; var example = ""; var source = "" }
+        struct Acc {
+            var occasions: Set<String> = []
+            var lastSeen: Date?
+            var example = ""
+            var source = ""
+            var neighbors: Set<String> = []
+            var contexts: [String] = []
+        }
         var pairs: [String: (from: String, to: String, acc: Acc)] = [:]
-        var unchanged: [String: Int] = [:]
-        var lineChanges: [String: Int] = [:]     // "bullet>check"
-        var lineKept: [LineKind: Int] = [:]
-        var boldDropped = 0, boldKept = 0
-        var introduced: [String: Int] = [:]
+        var reviewedFinals: [String] = []
+        var rejections: [String: Int] = [:]
+        var lineChanges: [String: Set<String>] = [:]     // "bullet>check" → pages
+        var lineKept: [LineKind: Set<String>] = [:]
+        var boldDropped = Set<String>(), boldKept = Set<String>()
+        var typed: [String: (pages: Set<String>, context: String)] = [:]
         var applied: [String: Int] = [:]
 
         var weeks: [Date: WeekStat] = [:]
@@ -310,22 +390,18 @@ public struct LearningProfile: Sendable {
         var recent = (words: 0, edits: 0), earlier = (words: 0, edits: 0)
 
         for s in samples {
-            let obs = s.edited ? Learning.observe(raw: s.raw, final: s.final) : nil
+            let shown = s.shown ?? s.raw
+            // what the user changed by hand – automatic fixes are not their work
+            let work = s.edited ? Learning.observe(raw: shown, final: s.final) : nil
+            let edits = work?.wordEdits ?? 0
             let words = Learning.wordCount(s.final)
-            // what the user still had to change by hand – automatic fixes are not their work
-            let edits: Int
-            if s.edited, let shown = s.shown, shown != s.raw {
-                edits = Learning.observe(raw: shown, final: s.final).wordEdits
-            } else {
-                edits = obs?.wordEdits ?? 0
-            }
             let autos = s.autoFixes.reduce(0) { $0 + $1.count }
             for f in s.autoFixes where f.kind == .word { applied[LearnedRule.id(f.from, f.to), default: 0] += f.count }
             p.totals.pages += 1
             p.totals.words += words
             p.totals.manualEdits += edits
             p.totals.autoFixes += autos
-            if s.edited && edits > 0 { p.totals.correctedPages += 1 }
+            if edits > 0 { p.totals.correctedPages += 1 }
             if let d = s.date {
                 if d >= recentStart { recent.words += words; recent.edits += edits }
                 else if d >= earlierStart { earlier.words += words; earlier.edits += edits }
@@ -334,78 +410,113 @@ public struct LearningProfile: Sendable {
                 w.pages += 1; w.words += words; w.manualEdits += edits; w.autoFixes += autos
                 weeks[start] = w
             }
-            guard let obs, overrides.learn, (overrides.since.map { (s.correctedAt ?? s.date ?? .distantPast) >= $0 } ?? true) else { continue }
-            for sub in obs.substitutions {
-                let key = LearnedRule.id(sub.from, sub.to)
-                var entry = pairs[key] ?? (sub.from, sub.to, Acc())
-                entry.acc.count += 1
-                if entry.acc.lastSeen == nil || (s.date ?? .distantPast) >= (entry.acc.lastSeen ?? .distantPast) {
-                    entry.acc.lastSeen = s.date
-                    entry.acc.example = sub.context
+            guard overrides.learn, (overrides.since.map { (s.correctedAt ?? s.date ?? .distantPast) >= $0 } ?? true) else { continue }
+            for f in s.rejected { rejections[f.kind == .word ? LearnedRule.id(f.from, f.to) : Learning.styleID(f), default: 0] += 1 }
+            // a page counts as looked at when the user changed words or lines on it (ticking a box is not proofreading)
+            guard let work, work.wordEdits > 0 || !work.lineChanges.isEmpty || work.boldDropped > 0 || !s.rejected.isEmpty else { continue }
+            reviewedFinals.append(s.final)
+
+            let log = s.edits ?? Learning.derivedEdits(shown: shown, final: s.final, date: s.correctedAt ?? s.date)
+            var seenHere = Set<String>()
+            for e in log where seenHere.insert(LearnedRule.id(e.from, e.to)).inserted {
+                let key = LearnedRule.id(e.from, e.to)
+                var entry = pairs[key] ?? (e.from, e.to, Acc())
+                entry.acc.occasions.insert(e.occasion ?? s.key)
+                let when = e.date ?? s.correctedAt ?? s.date
+                if entry.acc.lastSeen == nil || (when ?? .distantPast) >= (entry.acc.lastSeen ?? .distantPast) {
+                    entry.acc.lastSeen = when
+                    entry.acc.example = e.line
                     entry.acc.source = s.source
                 }
+                for n in [e.before, e.after] where !n.isEmpty { entry.acc.neighbors.insert(n.lowercased()) }
+                if entry.acc.contexts.count < 3, !e.before.isEmpty || !e.after.isEmpty {
+                    let phrase = { (w: String) in [e.before, w, e.after].filter { !$0.isEmpty }.joined(separator: " ") }
+                    let c = "„\(phrase(e.from))“ war „\(phrase(e.to))“"
+                    if !entry.acc.contexts.contains(c) { entry.acc.contexts.append(c) }
+                }
                 pairs[key] = entry
+                // words the user had to type (not just moved around)
+                let fromWords = Set(Learning.words(e.from).map(Learning.core))
+                for w in Learning.words(e.to).map(Learning.core) where w.count >= 3 && w.contains(where: \.isLetter)
+                    && !fromWords.contains(w) && !Learning.stopwords.contains(w.lowercased()) {
+                    var t = typed[w] ?? ([], e.line)
+                    t.pages.insert(e.occasion ?? s.key)
+                    typed[w] = t
+                }
             }
-            for (k, v) in obs.unchanged { unchanged[k, default: 0] += v }
-            for c in obs.lineChanges { lineChanges["\(c.0.rawValue)>\(c.1.rawValue)", default: 0] += 1 }
-            for (k, v) in obs.lineKept { lineKept[k, default: 0] += v }
-            boldDropped += obs.boldDropped; boldKept += obs.boldKept
-            for w in Set(obs.introduced) { introduced[w, default: 0] += 1 }
+            for c in Set(work.lineChanges.map { "\($0.0.rawValue)>\($0.1.rawValue)" }) { lineChanges[c, default: []].insert(s.key) }
+            for k in work.lineKept.keys { lineKept[k, default: []].insert(s.key) }
+            if work.boldDropped > 0 { boldDropped.insert(s.key) } else if work.boldKept > 0 { boldKept.insert(s.key) }
         }
 
-        // rules: corrections of the same reading to something else count against each other
+        // rules
         var byFrom: [String: Int] = [:]
-        for (_, e) in pairs { byFrom[e.from, default: 0] += e.acc.count }
+        for (_, e) in pairs { byFrom[e.from, default: 0] += e.acc.occasions.count }
+        func keptCount(_ from: String) -> Int {
+            reviewedFinals.reduce(0) { $0 + Learning.replaceWord(in: $1, from, with: from).1 }
+        }
+        func isWord(_ from: String, _ context: String) -> Bool {
+            guard let knownWord else { return false }
+            let ws = Learning.words(from).map(Learning.core).filter { !$0.isEmpty }
+            return !ws.isEmpty && ws.allSatisfy { knownWord($0, context.isEmpty ? from : context) }
+        }
         var rules: [LearnedRule] = pairs.values.map { e in
-            let kept = unchanged[e.from, default: 0] + (byFrom[e.from, default: 0] - e.acc.count)
-            return LearnedRule(from: e.from, to: e.to, count: e.acc.count, kept: kept,
-                               applied: applied[LearnedRule.id(e.from, e.to), default: 0], state: .learning,
+            let count = e.acc.occasions.count
+            let kept = keptCount(e.from) + (byFrom[e.from, default: 0] - count)
+            return LearnedRule(from: e.from, to: e.to, count: count, kept: kept,
+                               rejected: rejections[LearnedRule.id(e.from, e.to), default: 0],
+                               applied: applied[LearnedRule.id(e.from, e.to), default: 0],
+                               fromIsWord: isWord(e.from, e.acc.example), neighbors: e.acc.neighbors,
+                               contexts: e.acc.contexts, state: .learning,
                                lastSeen: e.acc.lastSeen, example: e.acc.example, source: e.acc.source)
         }
         for m in overrides.manualRules where !rules.contains(where: { $0.from == m.from && $0.to == m.to }) {
-            rules.append(LearnedRule(from: m.from, to: m.to, count: 0, kept: unchanged[m.from, default: 0],
-                                     applied: applied[LearnedRule.id(m.from, m.to), default: 0], state: .manual,
-                                     lastSeen: nil, example: "", source: ""))
+            rules.append(LearnedRule(from: m.from, to: m.to, count: 0, kept: keptCount(m.from),
+                                     rejected: rejections[LearnedRule.id(m.from, m.to), default: 0],
+                                     applied: applied[LearnedRule.id(m.from, m.to), default: 0],
+                                     fromIsWord: isWord(m.from, ""), state: .manual, lastSeen: nil, example: "", source: ""))
         }
         let manualIDs = Set(overrides.manualRules.map { LearnedRule.id($0.from, $0.to) })
         for i in rules.indices {
-            let id = rules[i].id
-            if overrides.disabled.contains(id) { rules[i].state = .off }
-            else if manualIDs.contains(id) || overrides.forced.contains(id) { rules[i].state = .manual }
-            else { rules[i].state = Self.state(count: rules[i].count, kept: rules[i].kept, threshold: 2) }
+            let r = rules[i]
+            if overrides.disabled.contains(r.id) { rules[i].state = .off }
+            else if manualIDs.contains(r.id) || overrides.forced.contains(r.id) { rules[i].state = .manual }
+            else if r.fromIsWord { rules[i].state = .suggest }
+            else { rules[i].state = Self.state(count: r.count, kept: r.kept + 3 * r.rejected, threshold: 2) }
         }
         p.rules = rules.sorted { ($0.count + $0.applied, $0.from) > ($1.count + $1.applied, $1.from) }
 
-        // style: only changes that are safe to repeat (no "every line becomes a heading")
+        // style: only changes that are safe to repeat (no "every line becomes a heading"), counted per page
         var styles: [StyleRule] = []
-        for (key, n) in lineChanges {
+        for (key, pages) in lineChanges {
             let ab = key.split(separator: ">").map(String.init)
             guard ab.count == 2, let a = LineKind(rawValue: ab[0]), let b = LineKind(rawValue: ab[1]),
                   Learning.styleChangeIsRepeatable(a, b) else { continue }
-            styles.append(StyleRule(change: .line(from: a, to: b), count: n, kept: lineKept[a, default: 0], state: .learning))
+            let kept = lineKept[a, default: []].subtracting(pages).count
+            styles.append(StyleRule(change: .line(from: a, to: b), count: pages.count, kept: kept, state: .learning))
         }
-        if boldDropped > 0 { styles.append(StyleRule(change: .dropBold, count: boldDropped, kept: boldKept, state: .learning)) }
+        if !boldDropped.isEmpty {
+            styles.append(StyleRule(change: .dropBold, count: boldDropped.count, kept: boldKept.count, state: .learning))
+        }
         for i in styles.indices {
             let id = styles[i].id
             if overrides.disabled.contains(id) { styles[i].state = .off }
             else if overrides.forced.contains(id) { styles[i].state = .manual }
-            else { styles[i].state = Self.state(count: styles[i].count, kept: styles[i].kept, threshold: 3) }
+            else { styles[i].state = Self.state(count: styles[i].count, kept: styles[i].kept + 3 * rejections[id, default: 0], threshold: 3) }
         }
         p.styles = styles.sorted { $0.count > $1.count }
 
-        // vocabulary: what the user had to type, plus hand-added words
+        // vocabulary: what the user had to type and no dictionary knows (names, terms), plus hand-added words
         var vocab: [String: VocabWord] = [:]
-        if overrides.learn {
-            for (w, n) in introduced where !overrides.hiddenWords.contains(w) {
-                vocab[w] = VocabWord(word: w, count: n, manual: false)
-            }
+        for (w, t) in typed where !overrides.hiddenWords.contains(w) && !(knownWord?(w, t.context) ?? false) {
+            vocab[w] = VocabWord(word: w, count: t.pages.count, manual: false)
         }
         for w in overrides.words where !w.isEmpty {
             vocab[w] = VocabWord(word: w, count: vocab[w]?.count ?? 0, manual: true)
         }
         p.vocabulary = vocab.values.sorted { ($0.count, $1.word.lowercased()) > ($1.count, $0.word.lowercased()) }
 
-        p.confusions = Learning.confusions(in: p.rules.filter { $0.state != .off && $0.count > 0 })
+        p.confusions = Learning.confusions(in: p.rules.filter { $0.state != .off && $0.state != .suggest && $0.count > 0 })
         p.weeks = weeks.values.sorted { $0.start < $1.start }
         if recent.words > 0 { p.totals.recentEditRate = Double(recent.edits) * 100 / Double(recent.words) }
         if earlier.words > 0 { p.totals.earlierEditRate = Double(earlier.edits) * 100 / Double(earlier.words) }
@@ -426,6 +537,9 @@ public enum Learning {
         public var to: String
         /// The corrected line (shortened).
         public var context: String
+        /// The words next to it in the line (without punctuation), "" at the line's ends.
+        public var before: String = ""
+        public var after: String = ""
     }
 
     struct Observation {
@@ -435,7 +549,6 @@ public enum Learning {
         var lineKept: [LineKind: Int] = [:]
         var boldDropped = 0
         var boldKept = 0
-        var introduced: [String] = []
         var wordEdits = 0
     }
 
@@ -455,7 +568,6 @@ public enum Learning {
             return o
         }
         let a = lines(raw), b = lines(final)
-        let rawWords = Set(words(raw).map(core))
         var pairsOfLines: [(String, String)] = []
         // walk the diff: equal lines, and pairs of changed lines that belong together
         var i = 0
@@ -497,14 +609,11 @@ public enum Learning {
                 k = h.hi
                 let rem = Array(rw[h.lo..<h.hi]), ins = h.replacement
                 o.wordEdits += max(rem.count, ins.count)
-                for w in ins {
-                    let c = core(w)
-                    if c.count >= 4, c.contains(where: \.isLetter), !rawWords.contains(c), !stopwords.contains(c.lowercased()) {
-                        o.introduced.append(c)
-                    }
-                }
+                let before = h.lo > 0 ? core(rw[h.lo - 1]) : "", after = h.hi < rw.count ? core(rw[h.hi]) : ""
                 for (x, y) in pairUp(rem, ins) {
-                    if let s = rule(x, y) { o.substitutions.append(Substitution(from: s.0, to: s.1, context: shorten(fc))) }
+                    if let s = rule(x, y) {
+                        o.substitutions.append(Substitution(from: s.0, to: s.1, context: shorten(fc), before: before, after: after))
+                    }
                 }
             }
             countUnchanged(Array(rw[k...]), into: &o.unchanged)
@@ -541,12 +650,87 @@ public enum Learning {
         var from = String(a), to = String(b)
         let cf = core(from), ct = core(to)
         guard !cf.isEmpty, !ct.isEmpty, cf != ct else { return nil }                  // punctuation only
+        // markup, glued words ("AnanNeuer", "Ok#") and far longer/shorter text are no misreading of a word
+        let markup = Set("#*|[]<>`_~\\/=+")
+        if from.contains(where: { markup.contains($0) }) || to.contains(where: { markup.contains($0) }) { return nil }
+        if isGlued(cf) || isGlued(ct) { return nil }
+        if max(cf.count, ct.count) > 4 && Double(max(cf.count, ct.count)) > 2.5 * Double(min(cf.count, ct.count)) { return nil }
         if cf.count >= 3 && ct.count >= 3 { from = cf; to = ct }                         // "Muller." → "Müller"
         guard from.count <= 40, to.count <= 40 else { return nil }
         let digitsOnly: (String) -> Bool = { $0.allSatisfy { !$0.isLetter } }
         if digitsOnly(cf) && digitsOnly(ct) { return nil }                               // times, dates, amounts
         if similarity(cf, ct) < 0.25 && max(cf.count, ct.count) > 4 { return nil }       // rewritten, not misread
         return (from, to)
+    }
+
+    /// Two words run together: a lower-case letter or sentence mark followed by a capital later
+    /// in the word ("AnanNeuer", "Texts.Neuer"). "iPhone", "McDonald" (capital early) are fine.
+    static func isGlued(_ w: String) -> Bool {
+        let a = Array(w)
+        guard a.count >= 4 else { return false }
+        for i in 3..<a.count where a[i].isUppercase {
+            let p = a[i - 1]
+            if p.isLowercase || ".!?:;,".contains(p) { return true }
+        }
+        return false
+    }
+
+    // MARK: the correction log
+
+    /// The log entries for corrections in a page that was corrected before the log existed:
+    /// what the user was shown vs. what they kept, with every filter applied.
+    public static func derivedEdits(shown: String, final: String, date: Date?) -> [CorrectionEdit] {
+        guard shown != final else { return [] }
+        var seen = Set<String>()
+        return substitutions(from: shown, to: final).compactMap { s in
+            guard seen.insert(LearnedRule.id(s.from, s.to)).inserted else { return nil }
+            return CorrectionEdit(from: s.from, to: s.to, before: s.before, after: s.after, line: s.context, date: date)
+        }
+    }
+
+    /// Log a saved correction: the word changes between the text before and after saving.
+    /// An undone automatic fix is returned as rejected (not as a correction), a change back to
+    /// what was read removes the earlier entry, and correcting a correction updates it.
+    public static func recordEdits(_ log: [CorrectionEdit], before: String, after: String, autoFixes: [AutoFix],
+                                   date: Date, occasion: String? = nil) -> (edits: [CorrectionEdit], rejected: [AutoFix]) {
+        var edits = log
+        var rejected: [AutoFix] = []
+        for s in substitutions(from: before, to: after) {
+            if let f = autoFixes.first(where: { $0.kind == .word && $0.to == s.from && $0.from == s.to }) {
+                if !rejected.contains(f) { rejected.append(f) }
+            } else if let i = edits.firstIndex(where: { $0.from == s.to && $0.to == s.from }) {
+                edits.remove(at: i)                                   // changed back
+            } else if let i = edits.firstIndex(where: { $0.to == s.from }) {
+                edits[i].to = s.to                                    // A → B, then B → C: A → C
+                edits[i].date = date
+            } else if !edits.contains(where: { $0.from == s.from && $0.to == s.to }) {
+                edits.append(CorrectionEdit(from: s.from, to: s.to, before: s.before, after: s.after,
+                                            line: s.context, date: date, occasion: occasion))
+            }
+        }
+        return (edits, rejected)
+    }
+
+    /// Where a word (or phrase) occurs as a whole word, with its neighbours (lower-cased cores).
+    static func occurrences(of from: String, in text: String) -> [(word: String, before: String, after: String)] {
+        let target = words(from).map(core)
+        guard !target.isEmpty else { return [] }
+        let variants = Set([target, target.enumerated().map { $0.offset == 0 ? capitalizedFirst($0.element) : $0.element }])
+        var out: [(String, String, String)] = []
+        for line in lines(text) {
+            let ws = words(clean(parse(line).content)).map(core)
+            guard ws.count >= target.count else { continue }
+            for i in 0...(ws.count - target.count) where variants.contains(Array(ws[i..<(i + target.count)])) {
+                out.append((ws[i..<(i + target.count)].joined(separator: " "),
+                            i > 0 ? ws[i - 1].lowercased() : "",
+                            i + target.count < ws.count ? ws[i + target.count].lowercased() : ""))
+            }
+        }
+        return out
+    }
+
+    static func styleID(_ f: AutoFix) -> String {
+        f.from == "**" ? "style:dropBold" : "style:\(f.from)>\(f.to)"
     }
 
     // MARK: apply
@@ -668,7 +852,7 @@ public enum Learning {
             .replacingOccurrences(of: "**", with: "")
     }
 
-    static func words(_ s: String) -> [String] { s.split(whereSeparator: \.isWhitespace).map(String.init) }
+    public static func words(_ s: String) -> [String] { s.split(whereSeparator: \.isWhitespace).map(String.init) }
 
     public static func wordCount(_ s: String) -> Int {
         lines(s).reduce(0) { $0 + words(clean(parse($1).content)).count }
@@ -755,6 +939,9 @@ public enum Learning {
 
     /// Frequent short words – never personal vocabulary.
     static let stopwords: Set<String> = [
+        "die", "das", "ein", "ist", "war", "hat", "man", "wie", "aus", "bei", "mir", "dir", "ihr", "ihm", "ich",
+        "the", "and", "for", "you", "are", "was", "not", "but", "all", "can", "has", "had", "her", "his", "our",
+        "out", "who", "why", "how", "now", "new", "one", "two",
         "aber", "alle", "allem", "allen", "aller", "alles", "also", "andere", "anderen", "auch", "auf", "bald", "beim",
         "bevor", "bitte", "bis", "dann", "darf", "dass", "dein", "deine", "dem", "den", "denn", "der", "des", "dich",
         "dies", "diese", "diesem", "diesen", "dieser", "dieses", "doch", "dort", "durch", "eine", "einem", "einen",
@@ -783,7 +970,9 @@ extension Learning {
                 guard p.status == .recognized, let ocr = p.ocrText else { return nil }
                 return LearningSample(raw: p.rawText ?? ocr, shown: ocr, final: p.text, edited: p.userText != nil,
                                       date: p.recognizedAt, correctedAt: p.correctedAt, autoFixes: p.autoFixes ?? [],
-                                      source: nb.pages.count > 1 ? "\(nb.title) · \(p.index + 1)" : nb.title)
+                                      edits: p.edits, rejected: p.rejectedFixes ?? [],
+                                      source: nb.pages.count > 1 ? "\(nb.title) · \(p.index + 1)" : nb.title,
+                                      key: "\(nb.id)#\(p.index)")
             }
         }
     }
@@ -792,9 +981,14 @@ extension Learning {
 /// The user's learning settings (`learning.json` next to the library) and the profile built from them.
 public final class LearningStore: @unchecked Sendable {
     public let url: URL
+    /// Whether a dictionary knows a word in the language of a context (macOS spell checker in the app).
+    public let knownWord: (@Sendable (String, String) -> Bool)?
     private let lock = NSLock()
 
-    public init(root: URL) { url = root.appendingPathComponent("learning.json") }
+    public init(root: URL, knownWord: (@Sendable (String, String) -> Bool)? = nil) {
+        url = root.appendingPathComponent("learning.json")
+        self.knownWord = knownWord
+    }
 
     public func load() -> LearningOverrides {
         lock.lock(); defer { lock.unlock() }
@@ -816,6 +1010,7 @@ public final class LearningStore: @unchecked Sendable {
     }
 
     public func profile(library: LibraryStore, now: Date = Date()) -> LearningProfile {
-        LearningProfile.build(samples: Learning.samples(from: library.all(includeDeleted: true)), overrides: load(), now: now)
+        LearningProfile.build(samples: Learning.samples(from: library.all(includeDeleted: true)), overrides: load(), now: now,
+                              knownWord: knownWord)
     }
 }

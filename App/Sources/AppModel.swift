@@ -129,7 +129,7 @@ final class AppModel: ObservableObject {
         } else {
             store = try! LibraryStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("ScribeSync"))
         }
-        learningStore = LearningStore(root: store.root)
+        learningStore = LearningStore(root: store.root, knownWord: { w, c in KnownWords.shared.isKnown(w, context: c) })
         log.observe { [weak self] event in
             Task { @MainActor in
                 guard let self else { return }
@@ -195,6 +195,7 @@ final class AppModel: ObservableObject {
         Task {
             await self.recropFiguresAfterUpdate()
             await self.repairDroppedAdditionsOnce()
+            await self.cleanUpLearningOnce()
             try? await Task.sleep(for: .seconds(1.5))
             self.syncNow(reason: L("Programmstart"))
         }
@@ -223,6 +224,22 @@ final class AppModel: ObservableObject {
             try await makeEngine(offline: true).repairDroppedAdditions()
             UserDefaults.standard.set(true, forKey: key)
             reloadNotebooks()
+        } catch {
+            log.log(.sync, error.localizedDescription, level: .warning)
+        }
+    }
+
+    /// 1.3.1: rules learned from merge artifacts and valid-word rules applied everywhere –
+    /// take their automatic fixes back on pages the user did not correct.
+    private func cleanUpLearningOnce() async {
+        let key = "learningRevision"
+        guard UserDefaults.standard.integer(forKey: key) < 2 else { return }
+        do {
+            let r = try await makeEngine(offline: true).applyLearning()
+            if r.pages > 0 { log.log(.sync, L("Gelernte Korrekturen überprüft: %ld Seite(n) angepasst", r.pages)) }
+            UserDefaults.standard.set(2, forKey: key)
+            reloadNotebooks()
+            refreshLearning()
         } catch {
             log.log(.sync, error.localizedDescription, level: .warning)
         }
@@ -492,6 +509,7 @@ final class AppModel: ObservableObject {
     /// `offerElsewhere`: look for the corrected misreading on other pages (not for undo or ticking a box).
     func saveCorrection(notebookID: String, page: Int, text: String, offerElsewhere: Bool = true) async {
         let before = notebook(notebookID)?.pages.first(where: { $0.index == page })?.text
+        let activeBefore = Set(learning.rules.filter { $0.state == .active }.map(\.id))
         let engine = makeEngine(offline: true)
         do {
             try await engine.saveCorrection(notebookID: notebookID, pageIndex: page, text: text)
@@ -499,9 +517,14 @@ final class AppModel: ObservableObject {
             lastError = error.localizedDescription
         }
         reloadNotebooks()
-        refreshLearning()
+        await refreshLearningNow()
         if settings.spotlight { SpotlightIndex.index(notebooks) }
-        if offerElsewhere, let before { await offerPropagation(engine, notebookID: notebookID, page: page, before: before, after: text) }
+        if offerElsewhere, let before {
+            // say so when this correction made a rule automatic – nothing should change silently
+            let activated = learning.rules.filter { $0.state == .active && !activeBefore.contains($0.id) }
+                .map { Propagation.Change(from: $0.from, to: $0.to, pages: $0.count) }
+            await offerPropagation(engine, notebookID: notebookID, page: page, before: before, after: text, activated: activated)
+        }
     }
 
     func revertCorrection(notebookID: String, page: Int) async {
@@ -510,6 +533,24 @@ final class AppModel: ObservableObject {
     }
 
     // MARK: learning
+
+    func refreshLearningNow() async {
+        learningTask?.cancel()
+        let store = self.store, learningStore = self.learningStore
+        learning = await Task.detached(priority: .userInitiated) { learningStore.profile(library: store) }.value
+    }
+
+    func forgetRule(_ rule: LearnedRule) {
+        Task {
+            do {
+                try await makeEngine(offline: true).forgetRule(from: rule.from, to: rule.to)
+            } catch {
+                lastError = error.localizedDescription
+            }
+            reloadNotebooks()
+            await refreshLearningNow()
+        }
+    }
 
     func refreshLearning() {
         learningTask?.cancel()
@@ -604,23 +645,27 @@ final class AppModel: ObservableObject {
         }
     }
 
-    private func offerPropagation(_ engine: SyncEngine, notebookID: String, page: Int, before: String, after: String) async {
+    private func offerPropagation(_ engine: SyncEngine, notebookID: String, page: Int, before: String, after: String,
+                                  activated: [Propagation.Change]) async {
         guard learningStore.load().learn else { return }
         var seen = Set<String>()
         var changes: [Propagation.Change] = []
         var pages = Set<String>()
-        for sub in Learning.substitutions(from: before, to: after) where sub.from.count >= 3 && seen.insert(sub.from).inserted {
+        // a valid word ("Rad") may be meant elsewhere – never offered for all pages at once
+        for sub in Learning.substitutions(from: before, to: after) where sub.from.count >= 3 && seen.insert(sub.from).inserted
+            && !Learning.words(sub.from).allSatisfy({ KnownWords.shared.isKnown($0, context: sub.context) }) {
             let hits = await engine.pages(containing: sub.from, except: (notebookID, page))
             guard !hits.isEmpty else { continue }
             changes.append(.init(from: sub.from, to: sub.to, pages: hits.count))
             hits.forEach { pages.insert("\($0.notebookID)#\($0.pageIndex)") }
         }
-        propagation = changes.isEmpty ? nil : Propagation(notebookID: notebookID, page: page, changes: Array(changes.prefix(4)),
-                                                          pages: pages.count)
+        propagation = changes.isEmpty && activated.isEmpty ? nil
+            : Propagation(notebookID: notebookID, page: page, changes: Array(changes.prefix(4)), pages: pages.count,
+                          activated: activated)
     }
 
     func applyPropagation() {
-        guard let p = propagation else { return }
+        guard let p = propagation, !p.changes.isEmpty else { propagation = nil; return }
         propagation = nil
         Task {
             do {

@@ -123,8 +123,9 @@ enum Screenshots {
         render(LearningChartCard(weeks: model.learning.weeks).environmentObject(model).tint(Theme.accent),
                size: NSSize(width: 720, height: 340), dir, "16-learning-chart")
         render(PropagationBanner(propagation: Propagation(notebookID: "demo-kickoff", page: 0,
-                                                          changes: [.init(from: "Muller", to: "Müller", pages: 3)], pages: 3))
-                .environmentObject(model).tint(Theme.accent), size: NSSize(width: 680, height: 110), dir, "15-propagation")
+                                                          changes: [.init(from: "Muller", to: "Müller", pages: 3)], pages: 3,
+                                                          activated: [.init(from: "Muller", to: "Müller", pages: 2)]))
+                .environmentObject(model).tint(Theme.accent), size: NSSize(width: 680, height: 160), dir, "15-propagation")
         print("screenshots written to \(dir.path)")
 
         // stress: what users do all day – open/close the original, switch notebooks and appearance

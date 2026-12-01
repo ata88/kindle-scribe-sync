@@ -333,7 +333,11 @@ public actor SyncEngine {
             // keep manual corrections: merge them onto the new reading
             if let user = page.userText, let base = page.ocrText {
                 // same blank-line rules as everywhere else (one blank line, none at the ends)
-                let merged = MarkdownBlocks.normalizedText(Merge.threeWay(base: base, ours: user, theirs: result.markdown))
+                var merged = MarkdownBlocks.normalizedText(Merge.threeWay(base: base, ours: user, theirs: result.markdown))
+                // safety net: new lines at the end of the reading must never get lost in the merge
+                if let restored = Merge.restoreDroppedEnding(corrected: merged, reading: result.markdown) {
+                    merged = MarkdownBlocks.normalizedText(restored)
+                }
                 page.userText = merged == result.markdown ? nil : merged
                 log.log(.sync, L("„%@“ Seite %ld: manuelle Korrekturen übernommen", nb.title, page.index + 1))
             }
@@ -405,8 +409,24 @@ public actor SyncEngine {
     /// Save a manual correction of a page and push it to Apple Notes.
     public func saveCorrection(notebookID: String, pageIndex: Int, text: String) async throws {
         guard var nb = store.notebook(notebookID), let pi = nb.pages.firstIndex(where: { $0.index == pageIndex }) else { return }
-        nb.pages[pi].userText = (text == nb.pages[pi].ocrText) ? nil : text
-        nb.pages[pi].correctedAt = Date()
+        var p = nb.pages[pi]
+        let before = p.text
+        if text == p.ocrText {
+            p.userText = nil          // back to the reading: nothing the user corrected remains
+            p.edits = nil
+        } else {
+            // log what the user changed right now – learning learns from this, never from merges
+            let r = Learning.recordEdits(Self.editLog(p), before: before, after: text, autoFixes: p.autoFixes ?? [], date: Date())
+            p.userText = text
+            p.edits = r.edits
+            if !r.rejected.isEmpty {
+                p.rejectedFixes = (p.rejectedFixes ?? []) + r.rejected
+                p.autoFixes = p.autoFixes?.filter { !r.rejected.contains($0) }
+                if p.autoFixes?.isEmpty == true { p.autoFixes = nil }
+            }
+        }
+        p.correctedAt = Date()
+        nb.pages[pi] = p
         try store.save(nb)
         onChange(nb)
         log.log(.sync, L("„%@“ Seite %ld: Korrektur gespeichert", nb.title, pageIndex + 1))
@@ -515,8 +535,10 @@ public actor SyncEngine {
             // the raw reading's lines of that kind come back where the text still matches
             if let raw = p.rawText { text = Learning.restoreStyle(fix, in: text, raw: raw) }
         }
+        p.edits = Self.editLog(p)   // the undo is no correction of the user's – only a rejection
         p.userText = text == p.ocrText ? nil : text
         p.correctedAt = Date()
+        p.rejectedFixes = (p.rejectedFixes ?? []) + [fix]
         p.autoFixes = p.autoFixes?.filter { $0 != fix }
         if p.autoFixes?.isEmpty == true { p.autoFixes = nil }
         nb.pages[pi] = p
@@ -545,6 +567,7 @@ public actor SyncEngine {
     @discardableResult
     public func replaceEverywhere(_ changes: [(from: String, to: String)], except: (String, Int)?) async throws -> Int {
         var pagesChanged = 0
+        let occasion = UUID().uuidString   // one decision of the user, however many pages
         for var nb in store.all() {
             var changed = false
             for i in nb.pages.indices where nb.pages[i].status == .recognized {
@@ -552,6 +575,9 @@ public actor SyncEngine {
                 var text = nb.pages[i].text
                 for c in changes { text = Learning.replaceWord(in: text, c.from, with: c.to).0 }
                 guard text != nb.pages[i].text else { continue }
+                let r = Learning.recordEdits(Self.editLog(nb.pages[i]), before: nb.pages[i].text, after: text,
+                                             autoFixes: nb.pages[i].autoFixes ?? [], date: Date(), occasion: occasion)
+                nb.pages[i].edits = r.edits
                 nb.pages[i].userText = text == nb.pages[i].ocrText ? nil : text
                 nb.pages[i].correctedAt = Date()
                 changed = true
@@ -568,6 +594,39 @@ public actor SyncEngine {
             log.log(.sync, L("Korrektur auf %ld weiteren Seite(n) übernommen", pagesChanged))
         }
         return pagesChanged
+    }
+
+    /// The page's correction log; for a page corrected before the log existed, derived once from
+    /// what the user was shown and what they kept.
+    static func editLog(_ p: PageRecord) -> [CorrectionEdit] {
+        if let e = p.edits { return e }
+        guard let user = p.userText, let ocr = p.ocrText else { return [] }
+        return Learning.derivedEdits(shown: ocr, final: user, date: p.correctedAt)
+    }
+
+    /// Forget a learned rule: its evidence (the logged corrections and undone fixes) is removed,
+    /// and its automatic fixes on pages the user did not correct are taken back.
+    public func forgetRule(from: String, to: String) async throws {
+        let id = LearnedRule.id(from, to)
+        for var nb in store.all(includeDeleted: true) {
+            var changed = false
+            for i in nb.pages.indices {
+                var p = nb.pages[i]
+                if p.userText != nil || p.edits != nil {
+                    let log = Self.editLog(p)
+                    let kept = log.filter { LearnedRule.id($0.from, $0.to) != id }
+                    if kept.count != log.count || p.edits == nil { p.edits = kept; changed = changed || kept.count != log.count }
+                }
+                if let r = p.rejectedFixes, r.contains(where: { LearnedRule.id($0.from, $0.to) == id }) {
+                    p.rejectedFixes = r.filter { LearnedRule.id($0.from, $0.to) != id }
+                    changed = true
+                }
+                nb.pages[i] = p
+            }
+            if changed { try store.save(nb) }
+        }
+        log.log(.sync, L("Regel „%@“ → „%@“ vergessen", from, to))
+        try await applyLearning()
     }
 
     /// Discard the recognition of one page and read it again on the next pass.

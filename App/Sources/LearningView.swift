@@ -188,7 +188,7 @@ struct LearningOverviewView: View {
                 toggle(\.learn, L("Aus meinen Korrekturen lernen"),
                        L("Vergleicht, was die KI gelesen hat, mit dem, was du daraus gemacht hast."))
                 toggle(\.autoApply, L("Sicher Gelerntes sofort anwenden"),
-                       L("Was du mindestens zweimal gleich korrigiert hast, wird in neuen Seiten direkt übernommen. Jede automatische Korrektur ist an der Seite markiert und lässt sich zurücknehmen."))
+                       L("Falsch gelesene Wörter, die du bei zwei Gelegenheiten gleich korrigiert hast, werden in neuen Seiten direkt richtig gemacht. Ist das gelesene Wort selbst ein gültiges Wort, wird es nie automatisch geändert, nur passend zum Zusammenhang vorgeschlagen. Jede automatische Korrektur ist an der Seite markiert und lässt sich zurücknehmen."))
                 toggle(\.hintModel, L("Wörterbuch und typische Verwechslungen an die KI geben"),
                        L("Die KI liest deine Namen und Fachbegriffe dann von Anfang an richtig."))
             }
@@ -389,6 +389,7 @@ struct RuleStatePill: View {
         case .learning: Pill(text: L("lernt noch"), systemImage: "hourglass", tint: .secondary)
         case .off: Pill(text: L("aus"), systemImage: "nosign", tint: .secondary)
         case .manual: Pill(text: L("immer"), systemImage: "pin", tint: .blue)
+        case .suggest: Pill(text: L("nur Vorschlag"), systemImage: "lightbulb", tint: Theme.warm)
         }
     }
 }
@@ -428,6 +429,17 @@ struct LearningRulesView: View {
             } else {
                 List {
                     section(L("Aktiv"), rules.filter(\.state.applies))
+                    let suggest = rules.filter { $0.state == .suggest }
+                    if !suggest.isEmpty {
+                        Section {
+                            ForEach(suggest) { RuleRow(rule: $0) }
+                        } header: {
+                            Text(L("Nur als Vorschlag"))
+                        } footer: {
+                            Text(L("Das gelesene Wort ist selbst ein gültiges Wort und kann anderswo genau so gemeint sein. Es wird deshalb nie automatisch geändert – nur dort vorgeschlagen, wo die Nachbarwörter zu deiner Korrektur passen."))
+                                .font(.caption).foregroundStyle(.secondary).lineLimit(4)
+                        }
+                    }
                     section(L("Lernt noch"), rules.filter { $0.state == .learning })
                     section(L("Ausgeschaltet"), rules.filter { $0.state == .off })
                 }
@@ -478,23 +490,31 @@ struct RuleRow: View {
             Spacer(minLength: 8)
             RuleStatePill(state: rule.state)
             Menu {
-                RuleMenu(id: rule.id, state: rule.state, learned: rule.count > 0, manual: isManual)
+                RuleMenu(id: rule.id, state: rule.state, learned: rule.count > 0, manual: isManual,
+                         forget: rule.count > 0 ? { model.forgetRule(rule) } : nil)
             } label: { Image(systemName: "ellipsis.circle") }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
         }
         .padding(.vertical, 4)
-        .contextMenu { RuleMenu(id: rule.id, state: rule.state, learned: rule.count > 0, manual: isManual) }
+        .contextMenu {
+            RuleMenu(id: rule.id, state: rule.state, learned: rule.count > 0, manual: isManual,
+                     forget: rule.count > 0 ? { model.forgetRule(rule) } : nil)
+        }
     }
 
     private var isManual: Bool { model.learning.overrides.manualRules.contains { $0.from == rule.from && $0.to == rule.to } }
 
     private var evidence: String {
         var parts: [String] = []
-        if rule.count > 0 { parts.append(L("%ld× von dir korrigiert", rule.count)) }
+        if rule.count == 1 { parts.append(L("einmal von dir korrigiert")) }
+        if rule.count > 1 { parts.append(L("%ld-mal von dir korrigiert", rule.count)) }
         if rule.applied > 0 { parts.append(L("%ld× automatisch", rule.applied)) }
         if rule.kept > 0 { parts.append(L("%ld× so belassen", rule.kept)) }
+        if rule.rejected > 0 { parts.append(L("%ld× rückgängig gemacht", rule.rejected)) }
         if isManual { parts.append(L("von dir angelegt")) }
-        if rule.state == .learning { parts.append(L("wird ab der zweiten gleichen Korrektur aktiv")) }
+        if rule.state == .learning && rule.rejected == 0 && rule.kept == 0 {
+            parts.append(L("wird aktiv, wenn du es ein zweites Mal so korrigierst"))
+        }
         return parts.joined(separator: " · ")
     }
 }
@@ -506,6 +526,7 @@ struct RuleMenu: View {
     let state: RuleState
     let learned: Bool
     let manual: Bool
+    var forget: (() -> Void)?
 
     var body: some View {
         Button(L("Immer anwenden")) { model.updateLearning { $0.forced.insert(id); $0.disabled.remove(id) } }
@@ -516,6 +537,10 @@ struct RuleMenu: View {
         }
         Button(L("Ausschalten")) { model.updateLearning { $0.disabled.insert(id); $0.forced.remove(id) } }
             .disabled(state == .off)
+        if let forget {
+            Divider()
+            Button(L("Vergessen (war falsch gelernt)"), role: .destructive, action: forget)
+        }
         if manual {
             Divider()
             Button(L("Regel löschen"), role: .destructive) {
@@ -757,19 +782,44 @@ struct PropagationBanner: View {
     let propagation: Propagation
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "wand.and.stars").font(.title3).foregroundStyle(Theme.accent)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(propagation.pages == 1 ? L("Auch auf 1 weiteren Seite korrigieren?")
-                     : L("Auch auf %ld weiteren Seiten korrigieren?", propagation.pages))
-                    .font(.callout.weight(.semibold))
-                Text(propagation.changes.map { "\($0.from) → \($0.to)" }.joined(separator: ", "))
-                    .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        VStack(alignment: .leading, spacing: 10) {
+            if !propagation.activated.isEmpty {
+                HStack(spacing: 12) {
+                    Image(systemName: "brain.head.profile").font(.title3).foregroundStyle(Theme.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(L("Ab jetzt automatisch: %@", propagation.activated.map { "„\($0.from)“ → „\($0.to)“" }.joined(separator: ", ")))
+                            .font(.callout.weight(.semibold)).lineLimit(1)
+                        Text(L("Du hast das zum zweiten Mal so korrigiert. Automatische Korrekturen bleiben an der Seite markiert."))
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                    }
+                    Spacer(minLength: 12)
+                    Button(L("Nicht automatisch")) {
+                        let ids = propagation.activated.map { LearnedRule.id($0.from, $0.to) }
+                        model.updateLearning { $0.disabled.formUnion(ids) }
+                        withAnimation(.snappy) { model.propagation = nil }
+                    }
+                    if propagation.changes.isEmpty {
+                        Button(L("OK")) { withAnimation(.snappy) { model.propagation = nil } }
+                            .buttonStyle(.borderedProminent).tint(Theme.accent)
+                    }
+                }
             }
-            Spacer(minLength: 12)
-            Button(L("Nur hier")) { withAnimation(.snappy) { model.propagation = nil } }
-            Button(L("Überall korrigieren")) { withAnimation(.snappy) { model.applyPropagation() } }
-                .buttonStyle(.borderedProminent).tint(Theme.accent)
+            if !propagation.changes.isEmpty {
+                HStack(spacing: 12) {
+                    Image(systemName: "wand.and.stars").font(.title3).foregroundStyle(Theme.accent)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(propagation.pages == 1 ? L("Auch auf 1 weiteren Seite korrigieren?")
+                             : L("Auch auf %ld weiteren Seiten korrigieren?", propagation.pages))
+                            .font(.callout.weight(.semibold))
+                        Text(propagation.changes.map { "\($0.from) → \($0.to)" }.joined(separator: ", "))
+                            .font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    }
+                    Spacer(minLength: 12)
+                    Button(L("Nur hier")) { withAnimation(.snappy) { model.propagation = nil } }
+                    Button(L("Überall korrigieren")) { withAnimation(.snappy) { model.applyPropagation() } }
+                        .buttonStyle(.borderedProminent).tint(Theme.accent)
+                }
+            }
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
         .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.regularMaterial))
@@ -795,4 +845,6 @@ struct Propagation: Equatable {
     let page: Int
     let changes: [Change]
     let pages: Int
+    /// Rules this correction just made automatic.
+    var activated: [Change] = []
 }
