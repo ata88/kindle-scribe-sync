@@ -140,6 +140,43 @@ enum Screenshots {
                                        isPresented: .constant(true)).environmentObject(model).tint(Theme.accent),
                    size: NSSize(width: 360, height: 330), dir, "14-learned-popover")
         }
+        // the way back: a draft with handwriting shared to a (demo) Drive folder, taken in for real
+        if let s = model.sermons.sermons.first {
+            let title = SermonPlan.kindleTitle(s, stamp: s.modified, english: false)
+            if let sent = try? await model.sermons.renderFile(s, kindleTitle: title, fileName: AppModel.safeFileName(title) + ".pdf") {
+                model.sermons.update { st in
+                    st.records[s.id, default: SermonRecord()].versions.append(
+                        SentVersion(hash: SermonPlan.contentHash(s), kindleTitle: title, stamp: s.modified, sentAt: Date(), state: .sent))
+                }
+                let drive = model.store.root.appendingPathComponent("DriveDemo", isDirectory: true)
+                try? FileManager.default.createDirectory(at: drive, withIntermediateDirectories: true)
+                try? DraftAnnotations.simulateAnnotations(original: sent, notes: [
+                    (page: 0, x: 305, y: 255, text: "Beispiel: Navi im Tunnel – kein Empfang, trotzdem weiterfahren"),
+                    (page: 0, x: 305, y: 430, text: "V. 4 langsam lesen!"),
+                    (page: 1, x: 40, y: 330, text: "Frage an die Gemeinde: Wem folgst du blind?"),
+                ], to: drive.appendingPathComponent(AppModel.safeFileName(title) + ".pdf"))
+                model.sermons.update { $0.settings.importFolder = drive.path }
+                await model.sermons.scanImports(force: true)
+                // no AI model in CI: show what it would read
+                let demo = ["Beispiel: Navi im Tunnel – kein Empfang, trotzdem weiterfahren", "V. 4 langsam lesen!",
+                            "Frage an die Gemeinde: Wem folgst du blind?"]
+                model.sermons.update { st in
+                    guard var r = st.records[s.id] else { return }
+                    for i in r.draftNotes.indices where r.draftNotes[i].text == nil { r.draftNotes[i].text = demo[min(i, demo.count - 1)] }
+                    if !r.draftNotes.isEmpty { r.draftNotes[r.draftNotes.count - 1].integrated = true }
+                    st.records[s.id] = r
+                }
+                print("draft notes imported: \(model.sermons.state.records[s.id]?.draftNotes.count ?? 0)")
+                model.selectedSermonID = s.id
+                UserDefaults.standard.set("overview", forKey: "sermonDetailTab")
+                model.sidebar = .sermons
+                await pause(2)
+                capture(main, dir, "18d-sermon-draft-notes")
+                render(DraftNotesCard(service: model.sermons, sermon: s).environmentObject(model).tint(Theme.accent),
+                       size: NSSize(width: 620, height: 520), dir, "18e-draft-notes-card")
+                model.sidebar = .all
+            }
+        }
         render(SermonSettingsView(service: model.sermons).environmentObject(model).tint(Theme.accent),
                size: NSSize(width: 520, height: 640), dir, "18c-sermon-settings")
         if let s = model.sermons.sermons.first, let url = await model.sermons.preview(s), let doc = PDFDocument(url: url) {

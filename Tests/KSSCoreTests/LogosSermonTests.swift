@@ -241,6 +241,17 @@ private func tempDB() -> URL {
         #expect(html.contains("Diese Lesekopie wird bei Änderungen ersetzt"))
         #expect(html.contains("width: \(Int(ScribePage.contentWidth(.narrow)))px"))
         #expect(SermonRenderer.markdown(s).contains("## Einleitung"))
+        #expect(!html.contains("gradient"), "no gradients: WebKit's PDF turns them black")
+        #expect(html.components(separatedBy: "class=\"ln\"").count - 1 == 10)
+    }
+
+    @Test func headingsWithTheirOwnNumbersAreNotNumberedAgain() {
+        let s = Sermon(id: "x", title: "T", blocks: [
+            SermonBlock(kind: .heading(1), paragraphs: [[InlineRun("1. Der Hirte kennt den Weg")]]),
+            SermonBlock(kind: .heading(1), paragraphs: [[InlineRun("2. Der Hirte bleibt")]]),
+        ])
+        let html = SermonRenderer.html(s, layout: SermonLayout(), context: .init(stamp: nil, notebookHint: nil, english: false, replacedOnChange: false))
+        #expect(!html.contains("class=\"num\""))
     }
 }
 

@@ -58,7 +58,14 @@ public enum SermonRenderer {
         var section = [0, 0, 0, 0]
         var listNumber = 0
         var openNotes = false
-        let notes = "<div class=\"blk notes\"></div>"
+        // ruled lines as elements (a transparent CSS gradient turns black in WebKit's PDF output)
+        let notes = "<div class=\"blk notes\">" + String(repeating: "<div class=\"ln\"></div>", count: 5) + "</div>"
+        // headings that carry their own numbers ("1. Der Hirte …") get no second number
+        let ownNumbers = s.blocks.contains { b in
+            if case .heading = b.kind { return b.plainText.range(of: #"^\s*(\d+|[IVXLC]+)[.)]\s"#, options: .regularExpression) != nil }
+            return false
+        }
+        let numbering = layout.numberSections && !ownNumbers
         for b in s.blocks {
             if case .number = b.kind {} else { listNumber = 0 }
             let content = b.paragraphs.map(inline).filter { !$0.isEmpty }
@@ -70,7 +77,7 @@ public enum SermonRenderer {
                 if level == 1 { openNotes = true }
                 section[level - 1] += 1
                 for i in level..<section.count { section[i] = 0 }
-                let num = layout.numberSections ? "<span class=\"num\">\(section[0..<level].map(String.init).joined(separator: "."))</span>" : ""
+                let num = numbering ? "<span class=\"num\">\(section[0..<level].map(String.init).joined(separator: "."))</span>" : ""
                 body += "<h\(level + 1) class=\"blk h\">\(num)\(content.joined(separator: " "))</h\(level + 1)>"
             case .bullet:
                 body += content.map { "<div class=\"blk li\"\(indent)><span class=\"mk\">•</span><span>\($0)</span></div>" }.joined()
@@ -133,8 +140,8 @@ public enum SermonRenderer {
         .illu .label { font: 700 \(fs * 0.7)px/1.3 "Avenir Next", "Helvetica Neue", sans-serif; text-transform: uppercase;
                        letter-spacing: .08em; margin-bottom: 3px; }
         .prompt { font-style: italic; }
-        .notes { height: \(Int(fs * 1.9 * 5))px; margin: \(fs * 0.6)px 0 \(fs)px;
-                 background: repeating-linear-gradient(to bottom, transparent 0, transparent \(fs * 1.9 - 0.8)px, #9a9a9a \(fs * 1.9 - 0.8)px, #9a9a9a \(fs * 1.9)px); }
+        .notes { margin: \(fs * 0.6)px 0 \(fs)px; }
+        .notes .ln { height: \(fs * 1.9)px; border-bottom: 0.8px solid #9a9a9a; }
         u { text-decoration-thickness: 1px; text-underline-offset: 2px; }
         """
         return "<!doctype html><html lang=\"\(c.english ? "en" : "de")\"><head><meta charset=\"utf-8\"><title>\(esc(s.title))</title><style>\(css)</style></head><body>\(body)</body></html>"

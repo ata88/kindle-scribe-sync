@@ -236,17 +236,21 @@ struct SermonOverview: View {
         return Surface(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 Label(st.text, systemImage: st.symbol).foregroundStyle(st.tint).font(.callout.weight(.semibold))
-                HStack(spacing: 10) {
-                    Button {
-                        Task { await service.send(sermon, force: true) }
-                    } label: { Label(L("Jetzt an den Scribe senden"), systemImage: "paperplane") }
-                        .disabled(service.rendering.contains(sermon.id))
-                    Picker(L("Auf dem Scribe"), selection: Binding(get: { record.mode }, set: { service.setMode(sermon.id, $0) })) {
-                        Text(L("Automatisch")).tag(SermonRecord.Mode.auto)
-                        Text(L("Immer")).tag(SermonRecord.Mode.always)
-                        Text(L("Nie")).tag(SermonRecord.Mode.never)
-                    }
+                let send = Button {
+                    Task { await service.send(sermon, force: true) }
+                } label: { Label(L("Jetzt an den Scribe senden"), systemImage: "paperplane") }
+                    .disabled(service.rendering.contains(sermon.id))
                     .fixedSize()
+                let mode = Picker(L("Auf dem Scribe"), selection: Binding(get: { record.mode }, set: { service.setMode(sermon.id, $0) })) {
+                    Text(L("Automatisch")).tag(SermonRecord.Mode.auto)
+                    Text(L("Immer")).tag(SermonRecord.Mode.always)
+                    Text(L("Nie")).tag(SermonRecord.Mode.never)
+                }
+                .fixedSize()
+                // side by side when there is room, else one under the other – never cut off
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { send; mode }
+                    VStack(alignment: .leading, spacing: 8) { send; mode }
                 }
                 Text(explanation(record.mode)).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
