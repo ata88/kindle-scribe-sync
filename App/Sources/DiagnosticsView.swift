@@ -158,6 +158,16 @@ struct DiagnosticsView: View {
             InfoRow(label: L("Notizen-App"), value: model.settings.notesEnabled
                     ? "\(model.settings.notesAccount) › \(model.settings.notesFolder)" : L("aus"))
             InfoRow(label: L("Verknüpft"), value: L("%ld Notizen", model.notebooks.filter { $0.noteID != nil }.count))
+            InfoRow(label: L("Logos-Predigten"), value: logosStatus)
+        }
+    }
+
+    private var logosStatus: String {
+        switch model.sermons.source {
+        case .ok(let db, _): return L("%ld gelesen · %@", model.sermons.sermons.count, db.deletingLastPathComponent().lastPathComponent)
+        case .notFound: return L("Logos nicht gefunden")
+        case .failed(let e): return e
+        case .searching: return "…"
         }
     }
 

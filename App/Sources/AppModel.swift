@@ -15,6 +15,7 @@ enum SidebarItem: Hashable {
     case folder(String)
     case sendToKindle, kindleLibrary
     case learning
+    case sermons
 
     var title: String {
         switch self {
@@ -26,6 +27,7 @@ enum SidebarItem: Hashable {
         case .sendToKindle: return L("An Kindle senden")
         case .kindleLibrary: return L("Kindle-Bibliothek")
         case .learning: return L("Lernen")
+        case .sermons: return L("Predigten")
         }
     }
 
@@ -39,6 +41,7 @@ enum SidebarItem: Hashable {
         case .sendToKindle: return "paperplane"
         case .kindleLibrary: return "books.vertical.circle"
         case .learning: return "brain.head.profile"
+        case .sermons: return "book.pages"
         }
     }
 }
@@ -67,6 +70,7 @@ final class AppModel: ObservableObject {
     let models: ModelManager
     let sendToKindle: SendToKindleService
     let kindleLibrary: KindleLibraryService
+    let sermons: SermonService
     let updater = UpdaterController()
     let store: LibraryStore
     let learningStore: LearningStore
@@ -130,6 +134,7 @@ final class AppModel: ObservableObject {
             store = try! LibraryStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("ScribeSync"))
         }
         learningStore = LearningStore(root: store.root, knownWord: { w, c in KnownWords.shared.isKnown(w, context: c) })
+        sermons = SermonService(root: store.root, log: log, sender: sendToKindle, library: kindleLibrary)
         log.observe { [weak self] event in
             Task { @MainActor in
                 guard let self else { return }
@@ -140,6 +145,7 @@ final class AppModel: ObservableObject {
         for publisher in [auth.objectWillChange.eraseToAnyPublisher(), models.objectWillChange.eraseToAnyPublisher(),
                           sendToKindle.objectWillChange.eraseToAnyPublisher(),
                           kindleLibrary.objectWillChange.eraseToAnyPublisher(),
+                          sermons.objectWillChange.eraseToAnyPublisher(),
                           settings.objectWillChange.eraseToAnyPublisher(), power.objectWillChange.eraseToAnyPublisher(),
                           updater.objectWillChange.eraseToAnyPublisher()] {
             publisher.receive(on: RunLoop.main).sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
@@ -154,6 +160,12 @@ final class AppModel: ObservableObject {
         recentEvents = log.events
         reloadNotebooks()
         refreshLearning()
+        sermons.notebooks = { [weak self] in self?.notebooks ?? [] }
+        sermons.recognizeImages = { [weak self] images, title in
+            guard let self else { return [] }
+            return try await self.recognizeImages(images, title: title)
+        }
+        sermons.start()
         if selectedNotebookID == nil { selectedNotebookID = notebooks.first?.id }
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         log.log(.app, L("Scribe Sync %@ gestartet · %ld GB RAM · %@", v, ModelCatalog.physicalRAMGB, power.state.description))
@@ -273,6 +285,8 @@ final class AppModel: ObservableObject {
         var isDelete: Bool { if case .delete = self { return true } else { return false } }
     }
     @Published var selectedLibraryItem: String?
+    @Published var selectedSermonID: String?
+    @Published var showSermonSettings = false
 
     // learning from corrections
     @Published private(set) var learning: LearningProfile = .empty
@@ -302,6 +316,7 @@ final class AppModel: ObservableObject {
         folders = Array(Set(notebooks.compactMap { $0.folderPath.isEmpty ? nil : $0.folderPath.joined(separator: "/") }))
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         allTasks = Tasks.items(in: notebooks)
+        sermons.notebooksChanged()
         reviewCount = notebooks.filter { $0.pages.contains { Self.needsReview($0) } }.count
     }
 
@@ -313,7 +328,7 @@ final class AppModel: ObservableObject {
         }
         var list: [NotebookRecord]
         switch sidebar ?? .all {
-        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning: list = byDate
+        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning, .sermons: list = byDate
         case .recent:
             let cutoff = Date().addingTimeInterval(-14 * 86_400)
             list = byDate.filter { ($0.syncedAt ?? .distantPast) > cutoff }
@@ -414,8 +429,38 @@ final class AppModel: ObservableObject {
         live.value = (id, page, text)
     }
 
+    /// The model is in use for notes from a sermon draft – the sync waits instead of loading it twice.
+    private var imageRecognitionRunning = false
+
+    /// Read handwriting images (notes on a sermon draft) with the local model – one model load for all.
+    func recognizeImages(_ images: [Data], title: String) async throws -> [String] {
+        let policy = Self.recognitionPolicy(modelID: settings.modelID)
+        guard policy.0 else { throw NSError(domain: "ScribeSync", code: 2, userInfo: [NSLocalizedDescriptionKey: policy.1]) }
+        // never two models in memory: wait for a running sync
+        while isSyncing || imageRecognitionRunning { try await Task.sleep(for: .seconds(5)) }
+        imageRecognitionRunning = true
+        defer { imageRecognitionRunning = false }
+        let info = ModelCatalog.info(settings.modelID)
+        let recognizer = MLXRecognizer(model: info) { loaded in Task { @MainActor in AppModel.shared.modelLoaded = loaded } }
+        log.log(.model, L("Lade KI-Modell %@ für %ld Notiz(en) aus Predigten", info.title, images.count))
+        do {
+            try await recognizer.prepare()
+            var out: [String] = []
+            for img in images {
+                let r = try await recognizer.recognize(png: img, context: RecognitionContext(notebookTitle: title, pageNumber: 1, pageCount: 1)) { _ in }
+                out.append(r.markdown)
+            }
+            await recognizer.release()
+            return out
+        } catch {
+            await recognizer.release()
+            throw error
+        }
+    }
+
     func runSync(reason: String, force: Bool = false) async {
         guard !isSyncing else { return }
+        while imageRecognitionRunning { try? await Task.sleep(for: .seconds(5)) }
         power.refresh()
         if power.state.onBattery && settings.batteryMode == .pause && reason == L("Zeitplan") {
             log.log(.power, L("Akkubetrieb – automatischer Abgleich pausiert"))

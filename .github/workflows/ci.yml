@@ -63,7 +63,8 @@ jobs:
           set -o pipefail
           APP="build/Build/Products/Release/Scribe Sync.app/Contents/MacOS/Scribe Sync"
           echo "== self-test" | tee -a selftest.log
-          perl -e 'alarm 120; exec @ARGV' "$APP" --self-test 2>&1 | tee -a selftest.log
+          mkdir -p "$RUNNER_TEMP/shots"
+          SCRIBE_SELFTEST_OUT="$RUNNER_TEMP/shots" perl -e 'alarm 120; exec @ARGV' "$APP" --self-test 2>&1 | tee -a selftest.log
           RC=$?
           echo "exit=$RC" | tee -a selftest.log
           GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-log.sh selftest.log selftest-1-${{ matrix.os }} || true

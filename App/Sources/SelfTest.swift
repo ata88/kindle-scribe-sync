@@ -3,6 +3,7 @@ import CoreGraphics
 import CoreText
 import Foundation
 import ImageIO
+import PDFKit
 import KSSCore
 import MLX
 import UniformTypeIdentifiers
@@ -81,13 +82,78 @@ enum SelfTest {
             check("dictionary-\(w)", got == expected, "\(KnownWords.language(of: ctx)): \(got)")
         }
 
-        // 5. optional: real recognition with a small model of the same family
+        // 5. sermons from Logos: read a database in Logos' layout and lay out the Scribe PDF
+        failures += await sermonTest()
+
+        // 6. optional: real recognition with a small model of the same family
         if CommandLine.arguments.contains("--self-test-recognition") {
             failures += await recognitionTest(page: page)
         }
 
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")
         return failures == 0 ? 0 : 1
+    }
+
+    @MainActor
+    private static func sermonTest() async -> Int {
+        var failures = 0
+        func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+            print("\(ok ? "PASS" : "FAIL") \(name)\(detail.isEmpty ? "" : " – \(detail)")")
+            if !ok { failures += 1 }
+        }
+        do {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent("logos-selftest-\(UUID().uuidString)")
+            let db = try SermonDemo.writeFixture(root: root)
+            check("logos-found", LogosSermons.databases(root: root).map { $0.resolvingSymlinksInPath().path } == [db.resolvingSymlinksInPath().path])
+            let sermons = try LogosSermons.read(db: db)
+            check("logos-read", sermons.count == 4 && sermons.first?.title == "Der gute Hirte", "\(sermons.map(\.title))")
+            guard let s = sermons.first else { return failures + 1 }
+            var layout = SermonLayout()
+            layout.margin = .wide
+            layout.noteSpace = true
+            let html = SermonRenderer.html(s, layout: layout, context: .init(stamp: s.modified, notebookHint: s.title,
+                                                                             english: false, replacedOnChange: true))
+            let pdf = try await SermonPDF.render(html: html, layout: layout, footer: "Der gute Hirte – Stand", ruledMargin: true)
+            let doc = PDFDocumentInfo(pdf.data)
+            check("sermon-pdf-pages", pdf.pages >= 3 && doc.pages == pdf.pages, "\(pdf.pages) pages")
+            check("sermon-pdf-size", abs(doc.size.width - ScribePage.width) < 1 && abs(doc.size.height - ScribePage.height) < 1,
+                  "\(doc.size)")
+            let flat = doc.text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            check("sermon-pdf-text", flat.contains("Der gute Hirte") && flat.contains("Psalm 23,1–4") && flat.contains("finsteren Tal"),
+                  "\(doc.pageTexts.map(\.count)) chars per page: " + String(flat.prefix(300)))
+            if let dir = ProcessInfo.processInfo.environment["SCRIBE_SELFTEST_OUT"] {
+                let out = URL(fileURLWithPath: dir)
+                try? pdf.data.write(to: out.appendingPathComponent("sermon-selftest.pdf"))
+                // pages as images for the review
+                if let d = PDFDocument(data: pdf.data) {
+                    for i in 0..<min(3, d.pageCount) {
+                        guard let page = d.page(at: i) else { continue }
+                        let img = page.thumbnail(of: NSSize(width: ScribePage.width * 2, height: ScribePage.height * 2), for: .mediaBox)
+                        if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+                           let png = rep.representation(using: .png, properties: [:]) {
+                            try? png.write(to: out.appendingPathComponent("0-selftest-sermon-\(i + 1).png"))
+                        }
+                    }
+                }
+            }
+
+            // the way back: handwriting on the draft (margin + gap), shared as a PDF – found and placed?
+            let original = root.appendingPathComponent("sent.pdf")
+            try pdf.data.write(to: original)
+            let annotated = root.appendingPathComponent("annotated.pdf")
+            try DraftAnnotations.simulateAnnotations(original: original, notes: [
+                (page: 0, x: 305, y: 250, text: "Beispiel aus dem Urlaub?"),
+                (page: 1, x: 40, y: 330, text: "Frage an die Gemeinde stellen"),
+            ], to: annotated)
+            let found = try DraftAnnotations.extract(original: original, annotated: annotated)
+            check("draft-notes-found", found.count == 2, found.map { "p\($0.page) \($0.box)" }.joined(separator: "; "))
+            check("draft-notes-context", found.allSatisfy { !$0.context.isEmpty }, found.map(\.context).joined(separator: " | "))
+            let unchanged = try DraftAnnotations.extract(original: original, annotated: original)
+            check("draft-unchanged-no-notes", unchanged.isEmpty, "\(unchanged.count)")
+        } catch {
+            check("sermon", false, error.localizedDescription)
+        }
+        return failures
     }
 
     private static func recognitionTest(page: Data) async -> Int {
@@ -255,5 +321,20 @@ enum SelfTest {
                                   bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
         ctx.draw(img.cropping(to: CGRect(x: 0, y: 0, width: 1, height: 1))!, in: CGRect(x: 0, y: 0, width: 1, height: 1))
         return px[0] > 240 && px[1] > 240 && px[2] > 240
+    }
+}
+
+/// Page count, size and text of a PDF (for checks).
+struct PDFDocumentInfo {
+    let pages: Int
+    let size: CGSize
+    let text: String
+    let pageTexts: [String]
+    init(_ data: Data) {
+        let d = PDFDocument(data: data)
+        pages = d?.pageCount ?? 0
+        size = d?.page(at: 0)?.bounds(for: .mediaBox).size ?? .zero
+        pageTexts = (0..<pages).map { d?.page(at: $0)?.string ?? "" }
+        text = pageTexts.joined(separator: "\n")
     }
 }
