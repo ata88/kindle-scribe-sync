@@ -41,7 +41,7 @@ enum DraftAnnotations {
             // a page that is nearly all "new" is not our page at all (another document)
             guard r.coverage < 0.25 || op == nil else { continue }
             for box in r.notes {
-                let (crop, cb) = InkDiff.crop(r.ink, box, padding: 14)
+                let (crop, cb) = InkDiff.crop(r.display, box, padding: 14)
                 guard let png = png(crop) else { continue }
                 let norm = NormRect(x0: Double(cb.x0) / Double(w), y0: Double(cb.y0) / Double(h),
                                     x1: Double(cb.x1 + 1) / Double(w), y1: Double(cb.y1 + 1) / Double(h))

@@ -41,6 +41,9 @@ public enum InkDiff {
     public struct Result: Sendable {
         /// Only the handwriting, black on white, same size as the pages.
         public var ink: Gray
+        /// The annotated page lined up with ours, the print faded: handwriting stays complete even
+        /// where it crosses printed text (the AI reads it better, the user sees where it is).
+        public var display: Gray
         /// One box per note, top to bottom.
         public var notes: [Box]
         /// Share of the page covered by handwriting (0…1).
@@ -70,6 +73,18 @@ public enum InkDiff {
                 let sx = x + offset.dx
                 guard sx >= 0 && sx < w else { continue }
                 if annotated.pixels[sy * w + sx] < inkThreshold && !printed[y * w + x] { candidate[y * w + x] = true }
+            }
+        }
+        // the annotated page lined up, print faded to a light gray
+        var display = Gray(width: w, height: h)
+        for y in 0..<h {
+            let sy = y + offset.dy
+            guard sy >= 0 && sy < h else { continue }
+            for x in 0..<w {
+                let sx = x + offset.dx
+                guard sx >= 0 && sx < w else { continue }
+                let v = annotated.pixels[sy * w + sx]
+                display.pixels[y * w + x] = raw[y * w + x] ? 255 - (255 - v) / 10 : v   // print barely visible: the AI reads only the handwriting
             }
         }
         // connected strokes; specks (scan noise, anti-aliasing leftovers) are dropped
@@ -118,7 +133,7 @@ public enum InkDiff {
             groups.append(merged)
         }
         groups.sort { ($0.y0, $0.x0) < ($1.y0, $1.x0) }
-        return Result(ink: ink, notes: groups, coverage: Double(inkPixels) / Double(w * h), offset: offset)
+        return Result(ink: ink, display: display, notes: groups, coverage: Double(inkPixels) / Double(w * h), offset: offset)
     }
 
     static func mask(_ g: Gray, below t: UInt8) -> [Bool] { g.pixels.map { $0 < t } }

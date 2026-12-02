@@ -41,6 +41,8 @@ private struct Canvas {
         #expect(r.notes[1].y0 >= 635)
         // the printed text is not in the ink image
         #expect(r.ink[45, 65] == 255 && r.ink[470, 95] == 0)
+        // the display image keeps the handwriting black and fades the print
+        #expect(r.display[470, 95] == 0 && r.display[45, 65] > 200)
     }
 
     @Test func toleratesAShiftedExport() {
@@ -52,6 +54,18 @@ private struct Canvas {
         let r = InkDiff.extract(original: original.g, annotated: shifted.g)
         #expect(r.offset.dx == 3 && r.offset.dy == 2)
         #expect(r.notes.count == 1 && r.notes[0].y0 >= 690)
+    }
+
+    @Test func writingAcrossPrintStaysCompleteInTheDisplayImage() {
+        var original = Canvas(400, 300)
+        original.printLines(x: 20, y: 40, width: 350, lines: 6)
+        var annotated = original
+        annotated.rect(30, 60, 300, 3)            // a stroke right through the printed lines
+        annotated.stroke(30, 200, length: 120)     // and something below, so there is a note
+        let r = InkDiff.extract(original: original.g, annotated: annotated.g)
+        // inside a printed letter the stroke is faded with the print, between letters it is black
+        #expect(r.display[38, 61] == 0, "the stroke between two letters")
+        #expect(!r.notes.isEmpty)
     }
 
     @Test func unchangedPageHasNoNotes() {
