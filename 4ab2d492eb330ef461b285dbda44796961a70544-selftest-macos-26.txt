@@ -1,0 +1,295 @@
+commit 4ab2d492eb330ef461b285dbda44796961a70544 job app run 46936876167
+ProductName:		macOS
+ProductVersion:		26.7.2
+BuildVersion:		25G332
+Xcode 26.6
+Build version 17F113
+
+== errors ==
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+
+== tail ==
+== bundle
+ 61M	build/Build/Products/Release/Scribe Sync.app
+2.8M	build/Build/Products/Release/Scribe Sync.app/Contents/Frameworks
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/Info.plist
+ 53M	build/Build/Products/Release/Scribe Sync.app/Contents/MacOS
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/PkgInfo
+4.8M	build/Build/Products/Release/Scribe Sync.app/Contents/Resources
+== MacOS
+total 109056
+drwxr-xr-x  3 runner  staff        96 Dec  2 18:25 .
+drwxr-xr-x  7 runner  staff       224 Dec  2 18:24 ..
+-rwxr-xr-x  1 runner  staff  55834088 Dec  2 18:25 Scribe Sync
+== Frameworks
+libswiftCompatibilitySpan.dylib
+Sparkle.framework
+== Resources (bundles/metallib)
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/de.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/en.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-transformers_Hub.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-crypto_Crypto.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle
+== metallib anywhere
+-rw-r--r--  1 runner  staff  4695872 Dec  2 18:24 build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib
+== self-test
+PASS notes-applescript-compiles
+PASS pixel-hash-stable – 8a8296d1f5b8fe087e8e5a5dc232049b
+PASS pixel-size – 1240x1754
+PASS figure-crop – crop 368x421 box NormRect(x0: 0.5774193548387097, y0: 0.5347776510832383, x1: 0.8741935483870967, y1: 0.7748004561003421)
+PASS flatten-white-background
+PASS notes-html-figure
+PASS dictionary-Haus – de: true
+PASS dictionary-Hasu – de: false
+PASS dictionary-Rat – de: true
+PASS dictionary-Buro – de: false
+PASS dictionary-Kubanetes – de: false
+PASS dictionary-fur – de: false
+PASS dictionary-house – en: true
+PASS logos-found
+PASS logos-read – ["Der gute Hirte", "Advent: Warten lernen", "Gnade für Müde", "Erntedank 2026"]
+PASS sermon-pdf-pages – 5 pages
+PASS sermon-pdf-size – (446.40000000000003, 595.2)
+PASS sermon-pdf-text – [857, 996, 1167, 537, 28] chars per page: PSALMEN, DIE TRAGEN Der gute Hirte Mo., 7. Dezember 2026 · Gemeinde Mitte · Gottesdienst Ps 23 · Joh 10,11-14 Aus Logos · Stand 2. Dez. 2026, 16:26 ✎ Notizen zu dieser Predigt: Notizbuch „Der gute Hirte“ auf dem Scribe. Diese Lesekopie wird bei Änderungen ersetzt. Einleitung: Wem vertraue ich? Wir l
+PASS draft-notes-found – p0 NormRect(x0: 0.6709090909090909, y0: 0.4201909959072306, x1: 0.9718181818181818, y1: 0.465893587994543); p1 NormRect(x0: 0.07727272727272727, y0: 0.5545702592087313, x1: 0.2827272727272727, y1: 0.6289222373806276)
+PASS draft-notes-context – ten, Freunden? Der 23. Psalm setzt einen ganz ande- ren Anfang. | Gedanke 5: Vertrauen wächst nicht im Kopf, sondern auf dem Weg. Wer dem Hirten folgt, lernt ihn kennen
+PASS draft-unchanged-no-notes – 0
+SELFTEST OK
+exit=0
+== send to kindle self-test
+PASS stk-request-signature
+PASS stk-request-complete
+== notes self-test
+PASS notes-created – x-coredata://3555AEBD-CB8A-4E9D-9A6B-C4AECDB94A64/ICNote/p6
+PASS notes-images-new – images 2, empty 0, in order true
+INFO before update: name=Scribe Sync Selbsttestlookup error -1700 Can’t make length of «class body» of «class note» id "x-coredata://3555AEBD-CB8A-4E9D-9A6B-C4AECDB94A64/ICNote/p6" of application "Notes" into type Unicode text. target=x-coredata://3555AEBD-CB8A-4E9D-9A6B-C4AECDB94A64/ICFolder/p4 targetName=Scribe Sync Selbsttest findNote=ok inFolder=true
+PASS notes-updated-in-place – x-coredata://3555AEBD-CB8A-4E9D-9A6B-C4AECDB94A64/ICNote/p6
+PASS notes-images-updated – images 2, empty 0, in order true
+NOTES SELFTEST OK
+exit=0
+== screenshots
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+screen (0.0, 60.0, 1024.0, 677.0) default window (22.0, 74.0, 980.0, 652.0)
+capturing 1-reader-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-light (screencapture)
+capturing 2-reader-inspector-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-light (screencapture)
+capturing 2b-reader-inspector-page2 …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2b-reader-inspector-page2 (screencapture)
+inspector page after picking page 2: 2
+capturing 3-figures-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-light (screencapture)
+capturing 4-pending-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-light (screencapture)
+capturing 5-tasks-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-light (screencapture)
+capturing 11-send-to-kindle-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-light (screencapture)
+capturing 12a-kindle-library-signin …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12a-kindle-library-signin (screencapture)
+capturing 12-kindle-library-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-light (screencapture)
+capturing 13-learning-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-light (screencapture)
+learning: 7 rules, 0 words, 34 auto fixes
+capturing 13b-learning-rules …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13b-learning-rules (screencapture)
+capturing 13c-learning-vocabulary …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13c-learning-vocabulary (screencapture)
+capturing 13d-learning-style …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13d-learning-style (screencapture)
+capturing 18-sermons-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18-sermons-light (screencapture)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+capturing 18b-sermon-preview …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18b-sermon-preview (screencapture)
+sermons: 4, source ok(db: file:///Users/runner/work/_temp/shots-home/Library/LogosDemo/Documents/demo.p1/Documents/Sermon/Sermon.db, readAt: 2026-12-02 18:26:55 +0000)
+capturing 1-reader-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-dark (screencapture)
+capturing 2-reader-inspector-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-dark (screencapture)
+capturing 3-figures-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-dark (screencapture)
+capturing 4-pending-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-dark (screencapture)
+capturing 5-tasks-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-dark (screencapture)
+capturing 11-send-to-kindle-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-dark (screencapture)
+capturing 12-kindle-library-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-dark (screencapture)
+capturing 13-learning-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-dark (screencapture)
+capturing 18-sermons-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18-sermons-dark (screencapture)
+capturing 6-diagnostics …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 6-diagnostics (screencapture)
+saved 7-settings-general
+saved 7-settings-sync
+saved 7-settings-recognition
+saved 7-settings-notes
+saved 7-settings-amazon
+saved 7-settings-updates
+saved 8-menubar
+saved 9-activity
+saved 10-onboarding
+saved 14-learned-popover
+draft notes imported: 3
+capturing 18d-sermon-draft-notes …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18d-sermon-draft-notes (screencapture)
+saved 18e-draft-notes-card
+saved 18c-sermon-settings
+sermon pdf: 5 pages
+saved 16-learning-chart
+saved 15-propagation
+screenshots written to /Users/runner/work/_temp/shots
+stress round 0
+stress round 25
+stress round 50
+stress round 75
+stress round 100
+stress round 125
+stress done
+exit=0
+total 9928
+-rw-r--r--  1 runner  staff  132109 Dec  2 18:26 0-selftest-sermon-1.png
+-rw-r--r--  1 runner  staff  150664 Dec  2 18:26 0-selftest-sermon-2.png
+-rw-r--r--  1 runner  staff  174383 Dec  2 18:26 0-selftest-sermon-3.png
+-rw-r--r--@ 1 runner  staff  151208 Dec  2 18:27 1-reader-dark.png
+-rw-r--r--@ 1 runner  staff  155403 Dec  2 18:27 1-reader-light.png
+-rw-r--r--  1 runner  staff   82580 Dec  2 18:27 10-onboarding.png
+-rw-r--r--@ 1 runner  staff  126980 Dec  2 18:27 11-send-to-kindle-dark.png
+-rw-r--r--@ 1 runner  staff  127567 Dec  2 18:27 11-send-to-kindle-light.png
+-rw-r--r--@ 1 runner  staff   98521 Dec  2 18:27 12-kindle-library-dark.png
+-rw-r--r--@ 1 runner  staff   99279 Dec  2 18:27 12-kindle-library-light.png
+-rw-r--r--@ 1 runner  staff  101515 Dec  2 18:27 12a-kindle-library-signin.png
+-rw-r--r--@ 1 runner  staff  128643 Dec  2 18:27 13-learning-dark.png
+-rw-r--r--@ 1 runner  staff  130374 Dec  2 18:27 13-learning-light.png
+-rw-r--r--@ 1 runner  staff  141915 Dec  2 18:27 13b-learning-rules.png
+-rw-r--r--@ 1 runner  staff  101073 Dec  2 18:27 13c-learning-vocabulary.png
+-rw-r--r--@ 1 runner  staff   92858 Dec  2 18:27 13d-learning-style.png
+-rw-r--r--  1 runner  staff   32223 Dec  2 18:28 14-learned-popover.png
+-rw-r--r--  1 runner  staff   28611 Dec  2 18:28 15-propagation.png
+-rw-r--r--  1 runner  staff   24549 Dec  2 18:28 16-learning-chart.png
+-rw-r--r--  1 runner  staff  133089 Dec  2 18:28 17-sermon-pdf-1.png
+-rw-r--r--  1 runner  staff  151640 Dec  2 18:28 17-sermon-pdf-2.png
+-rw-r--r--  1 runner  staff  175470 Dec  2 18:28 17-sermon-pdf-3.png
+-rw-r--r--@ 1 runner  staff  162242 Dec  2 18:27 18-sermons-dark.png
+-rw-r--r--@ 1 runner  staff  162210 Dec  2 18:27 18-sermons-light.png
+-rw-r--r--@ 1 runner  staff  159243 Dec  2 18:27 18b-sermon-preview.png
+-rw-r--r--  1 runner  staff   63140 Dec  2 18:28 18c-sermon-settings.png
+-rw-r--r--@ 1 runner  staff  161380 Dec  2 18:28 18d-sermon-draft-notes.png
+-rw-r--r--  1 runner  staff   69398 Dec  2 18:28 18e-draft-notes-card.png
+-rw-r--r--@ 1 runner  staff  136138 Dec  2 18:27 2-reader-inspector-dark.png
+-rw-r--r--@ 1 runner  staff  143549 Dec  2 18:27 2-reader-inspector-light.png
+-rw-r--r--@ 1 runner  staff  140243 Dec  2 18:27 2b-reader-inspector-page2.png
+-rw-r--r--@ 1 runner  staff  132783 Dec  2 18:27 3-figures-dark.png
+-rw-r--r--@ 1 runner  staff  144523 Dec  2 18:27 3-figures-light.png
+-rw-r--r--@ 1 runner  staff  127274 Dec  2 18:27 4-pending-dark.png
+-rw-r--r--@ 1 runner  staff  127016 Dec  2 18:27 4-pending-light.png
+-rw-r--r--@ 1 runner  staff  124781 Dec  2 18:27 5-tasks-dark.png
+-rw-r--r--@ 1 runner  staff  123988 Dec  2 18:27 5-tasks-light.png
+-rw-r--r--@ 1 runner  staff   83661 Dec  2 18:27 6-diagnostics.png
+-rw-r--r--  1 runner  staff   21724 Dec  2 18:27 7-settings-amazon.png
+-rw-r--r--  1 runner  staff   28572 Dec  2 18:27 7-settings-general.png
+-rw-r--r--  1 runner  staff   35693 Dec  2 18:27 7-settings-notes.png
+-rw-r--r--  1 runner  staff   46826 Dec  2 18:27 7-settings-recognition.png
+-rw-r--r--  1 runner  staff   45589 Dec  2 18:27 7-settings-sync.png
+-rw-r--r--  1 runner  staff   28312 Dec  2 18:27 7-settings-updates.png
+-rw-r--r--  1 runner  staff   41094 Dec  2 18:27 8-menubar.png
+-rw-r--r--  1 runner  staff   16501 Dec  2 18:27 9-activity.png
+-rw-r--r--  1 runner  staff  118309 Dec  2 18:26 sermon-selftest.pdf
+== recognition
+PASS notes-applescript-compiles
+PASS pixel-hash-stable – 8a8296d1f5b8fe087e8e5a5dc232049b
+PASS pixel-size – 1240x1754
+PASS figure-crop – crop 368x421 box NormRect(x0: 0.5774193548387097, y0: 0.5347776510832383, x1: 0.8741935483870967, y1: 0.7748004561003421)
+PASS flatten-white-background
+PASS notes-html-figure
+PASS dictionary-Haus – de: true
+PASS dictionary-Hasu – de: false
+PASS dictionary-Rat – de: true
+PASS dictionary-Buro – de: false
+PASS dictionary-Kubanetes – de: false
+PASS dictionary-fur – de: false
+PASS dictionary-house – en: true
+PASS logos-found
+PASS logos-read – ["Der gute Hirte", "Advent: Warten lernen", "Gnade für Müde", "Erntedank 2026"]
+PASS sermon-pdf-pages – 5 pages
+PASS sermon-pdf-size – (446.40000000000003, 595.2)
+PASS sermon-pdf-text – [857, 996, 1167, 537, 28] chars per page: PSALMEN, DIE TRAGEN Der gute Hirte Mo., 7. Dezember 2026 · Gemeinde Mitte · Gottesdienst Ps 23 · Joh 10,11-14 Aus Logos · Stand 2. Dez. 2026, 16:31 ✎ Notizen zu dieser Predigt: Notizbuch „Der gute Hirte“ auf dem Scribe. Diese Lesekopie wird bei Änderungen ersetzt. Einleitung: Wem vertraue ich? Wir l
+PASS draft-notes-found – p0 NormRect(x0: 0.6709090909090909, y0: 0.4201909959072306, x1: 0.9718181818181818, y1: 0.465893587994543); p1 NormRect(x0: 0.07727272727272727, y0: 0.5545702592087313, x1: 0.2827272727272727, y1: 0.6289222373806276)
+PASS draft-notes-context – ten, Freunden? Der 23. Psalm setzt einen ganz ande- ren Anfang. | Gedanke 5: Vertrauen wächst nicht im Kopf, sondern auf dem Weg. Wer dem Hirten folgt, lernt ihn kennen
+PASS draft-unchanged-no-notes – 0
+INFO model loaded in 9 s, footprint 103.9 MB → 1.17 GB, MLX active 1,010.7 MB
+INFO recognized in 32 s
+----- markdown -----
+Einkaufsliste
+
+- Milch
+
+- Brot
+
+- Äpfel
+
+Termin mit Anna am Montag
+
+[[Grafik 1]]
+----- figures: ["1: NormRect(x0: 0.64, y0: 0.548, x1: 0.792, y1: 0.753)"] -----
+INFO after release: footprint 177 MB, MLX active 44 bytes, cache Zero KB
+PASS recognition-reads-text
+PASS model-memory-released (MLX active 44 bytes)
+SELFTEST OK
+exit=0
+== release dry run ==
+1 identity imported.
+/Users/runner/work/kindle-scribe-sync/kindle-scribe-sync/build/Build/Products/Release/Scribe Sync.app: replacing existing signature
+Identifier=io.github.ata88.scribesync
+Signature size=1696
+Authority=Scribe Sync Signing
+TeamIdentifier=not set
+sparkle:edSignature="0inKmigDK+baD9qqcyEpMktpTK6YhcS1hJEcigBHd9W/fP5/gtyUOA/T72H3QL+PZ7m3kUh75cMVLqui/nQbDg==" length="14425791"
+ZIP=/Users/runner/work/kindle-scribe-sync/kindle-scribe-sync/ScribeSync-0.0.0.zip
+NOTES=/Users/runner/work/_temp/notes.md
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Scribe Sync</title>
+    <link>https://github.com/ata88/kindle-scribe-sync</link>
+    <item>
+      <title>Version 0.0.0</title>
+      <pubDate>Wed, 02 Dec 2026 18:31:53 GMT</pubDate>
+      <sparkle:version>128</sparkle:version>
+      <sparkle:shortVersionString>0.0.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<p>Scribe Sync 0.0.0</p>]]></description>
+      <enclosure url="https://github.com/ata88/kindle-scribe-sync/releases/download/v0.0.0/ScribeSync-0.0.0.zip" length="14425791" type="application/octet-stream" sparkle:edSignature="0inKmigDK+baD9qqcyEpMktpTK6YhcS1hJEcigBHd9W/fP5/gtyUOA/T72H3QL+PZ7m3kUh75cMVLqui/nQbDg=="/>
+    </item>
+  </channel>
+</rss>
