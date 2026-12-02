@@ -390,7 +390,7 @@ final class SermonService: ObservableObject {
         var heading: String?
         for b in s.blocks {
             if case .heading = b.kind { heading = b.plainText }
-            let flat = b.plainText.replacingOccurrences(of: "\s+", with: " ", options: .regularExpression)
+            let flat = b.plainText.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
             if flat.contains(probe) || (flat.count >= 6 && probe.contains(flat.prefix(20))) { return heading }
         }
         return nil
