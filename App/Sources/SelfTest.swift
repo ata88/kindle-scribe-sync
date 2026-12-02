@@ -104,7 +104,7 @@ enum SelfTest {
         do {
             let root = FileManager.default.temporaryDirectory.appendingPathComponent("logos-selftest-\(UUID().uuidString)")
             let db = try SermonDemo.writeFixture(root: root)
-            check("logos-found", LogosSermons.databases(root: root) == [db])
+            check("logos-found", LogosSermons.databases(root: root).map { $0.resolvingSymlinksInPath().path } == [db.resolvingSymlinksInPath().path])
             let sermons = try LogosSermons.read(db: db)
             check("logos-read", sermons.count == 4 && sermons.first?.title == "Der gute Hirte", "\(sermons.map(\.title))")
             guard let s = sermons.first else { return failures + 1 }
@@ -118,11 +118,38 @@ enum SelfTest {
             check("sermon-pdf-pages", pdf.pages >= 3 && doc.pages == pdf.pages, "\(pdf.pages) pages")
             check("sermon-pdf-size", abs(doc.size.width - ScribePage.width) < 1 && abs(doc.size.height - ScribePage.height) < 1,
                   "\(doc.size)")
-            check("sermon-pdf-text", doc.text.contains("Der gute Hirte") && doc.text.contains("Psalm 23,1–4")
-                  && doc.text.contains("finsteren Tal"), String(doc.text.prefix(120)))
+            let flat = doc.text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            check("sermon-pdf-text", flat.contains("Der gute Hirte") && flat.contains("Psalm 23,1–4") && flat.contains("finsteren Tal"),
+                  "\(doc.pageTexts.map(\.count)) chars per page: " + String(flat.prefix(300)))
             if let dir = ProcessInfo.processInfo.environment["SCRIBE_SELFTEST_OUT"] {
-                try? pdf.data.write(to: URL(fileURLWithPath: dir).appendingPathComponent("sermon-selftest.pdf"))
+                let out = URL(fileURLWithPath: dir)
+                try? pdf.data.write(to: out.appendingPathComponent("sermon-selftest.pdf"))
+                // pages as images for the review
+                if let d = PDFDocument(data: pdf.data) {
+                    for i in 0..<min(3, d.pageCount) {
+                        guard let page = d.page(at: i) else { continue }
+                        let img = page.thumbnail(of: NSSize(width: ScribePage.width * 2, height: ScribePage.height * 2), for: .mediaBox)
+                        if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+                           let png = rep.representation(using: .png, properties: [:]) {
+                            try? png.write(to: out.appendingPathComponent("0-selftest-sermon-\(i + 1).png"))
+                        }
+                    }
+                }
             }
+
+            // the way back: handwriting on the draft (margin + gap), shared as a PDF – found and placed?
+            let original = root.appendingPathComponent("sent.pdf")
+            try pdf.data.write(to: original)
+            let annotated = root.appendingPathComponent("annotated.pdf")
+            try DraftAnnotations.simulateAnnotations(original: original, notes: [
+                (page: 0, x: 305, y: 250, text: "Beispiel aus dem Urlaub?"),
+                (page: 1, x: 40, y: 330, text: "Frage an die Gemeinde stellen"),
+            ], to: annotated)
+            let found = try DraftAnnotations.extract(original: original, annotated: annotated)
+            check("draft-notes-found", found.count == 2, found.map { "p\($0.page) \($0.box)" }.joined(separator: "; "))
+            check("draft-notes-context", found.allSatisfy { !$0.context.isEmpty }, found.map(\.context).joined(separator: " | "))
+            let unchanged = try DraftAnnotations.extract(original: original, annotated: original)
+            check("draft-unchanged-no-notes", unchanged.isEmpty, "\(unchanged.count)")
         } catch {
             check("sermon", false, error.localizedDescription)
         }
@@ -302,10 +329,12 @@ struct PDFDocumentInfo {
     let pages: Int
     let size: CGSize
     let text: String
+    let pageTexts: [String]
     init(_ data: Data) {
         let d = PDFDocument(data: data)
         pages = d?.pageCount ?? 0
         size = d?.page(at: 0)?.bounds(for: .mediaBox).size ?? .zero
-        text = d?.string ?? ""
+        pageTexts = (0..<pages).map { d?.page(at: $0)?.string ?? "" }
+        text = pageTexts.joined(separator: "\n")
     }
 }

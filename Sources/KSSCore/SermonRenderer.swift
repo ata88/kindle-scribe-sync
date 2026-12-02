@@ -8,8 +8,11 @@ public enum SermonRenderer {
         public var notebookHint: String?
         public var english: Bool
         public var replacedOnChange: Bool
-        public init(stamp: Date?, notebookHint: String?, english: Bool, replacedOnChange: Bool) {
+        /// Writing on the draft: tell how the notes come back.
+        public var shareHint: Bool
+        public init(stamp: Date?, notebookHint: String?, english: Bool, replacedOnChange: Bool, shareHint: Bool = false) {
             self.stamp = stamp; self.notebookHint = notebookHint; self.english = english; self.replacedOnChange = replacedOnChange
+            self.shareHint = shareHint
         }
     }
 
@@ -42,6 +45,11 @@ public enum SermonRenderer {
             let hint = c.english
                 ? "Notes on this sermon: notebook “\(esc(nb))” on the Scribe." + (c.replacedOnChange ? " This reading copy is replaced when the sermon changes." : "")
                 : "Notizen zu dieser Predigt: Notizbuch „\(esc(nb))“ auf dem Scribe." + (c.replacedOnChange ? " Diese Lesekopie wird bei Änderungen ersetzt." : "")
+            body += "<div class=\"hint\">✎ \(hint)</div>"
+        } else if c.shareHint {
+            let hint = c.english
+                ? "Write right on the draft. Then on the Scribe: Share › Google Drive – Scribe Sync brings your notes to the sermon."
+                : "Schreib direkt hinein. Danach auf dem Scribe: Teilen › Google Drive – Scribe Sync holt deine Notizen zur Predigt."
             body += "<div class=\"hint\">✎ \(hint)</div>"
         }
         body += "</header>"

@@ -35,6 +35,10 @@ final class SermonService: ObservableObject {
     private var cleanupAt = Date.distantPast
     /// Notebooks with notes (id, title, folder) – set by the app model.
     var notebooks: () -> [NotebookRecord] = { [] }
+    /// Reads handwriting images with the local model (set by the app model; nil = not now).
+    var recognizeImages: (([Data], String) async throws -> [String])?
+    @Published private(set) var importing: Set<String> = []
+    private var importCheckedAt = Date.distantPast
 
     init(root: URL, log: EventLog, sender: SendToKindleService, library: KindleLibraryService) {
         store = SermonStore(root: root)
@@ -44,7 +48,8 @@ final class SermonService: ObservableObject {
         self.library = library
     }
 
-    var folder: URL { store.url.deletingLastPathComponent().appendingPathComponent("Sermons", isDirectory: true) }
+    var libraryRoot: URL { store.url.deletingLastPathComponent() }
+    var folder: URL { libraryRoot.appendingPathComponent("Sermons", isDirectory: true) }
     var settings: SermonSyncSettings { state.settings }
     var isAvailable: Bool { if case .ok = source { return true } else { return false } }
     static var english: Bool { Loc.current == "en" }
@@ -97,6 +102,7 @@ final class SermonService: ObservableObject {
         if !force, let last = lastRead, last.url == db, last.date == changed {
             replan()
             act()
+            Task { await scanImports() }
             return
         }
         working = true
@@ -117,6 +123,7 @@ final class SermonService: ObservableObject {
                 observe()
                 replan()
                 act()
+                await scanImports()
             case .failure(let error):
                 // busy: Logos is saving – keep what we have and try on the next tick
                 if case LogosError.busy = error { return }
@@ -199,7 +206,7 @@ final class SermonService: ObservableObject {
             return
         }
         do {
-            let file = try await renderFile(s, kindleTitle: title)
+            let file = try await renderFile(s, kindleTitle: title, fileName: AppModel.safeFileName(title) + ".pdf")
             update { $0.records[s.id, default: SermonRecord()].versions.append(
                 SentVersion(hash: hash, kindleTitle: title, stamp: s.modified, sentAt: Date(), state: .sending)) }
             let id = s.id
@@ -224,32 +231,229 @@ final class SermonService: ObservableObject {
         if ok { cleanupAt = .distantPast; Task { await cleanUp() } }
     }
 
-    /// The Scribe PDF for a sermon, as it would go out now.
-    func renderFile(_ s: Sermon, kindleTitle: String) async throws -> URL {
+    /// The Scribe PDF for a sermon, as it would go out now. A sent version's file is the original
+    /// its handwriting is compared with later – it is written once and kept while the version is on
+    /// the Kindle; previews go to their own file.
+    func renderFile(_ s: Sermon, kindleTitle: String, fileName: String) async throws -> URL {
         let st = state.settings
         let notebook = notebookTitle(for: s)
         let html = SermonRenderer.html(s, layout: st.layout, context: .init(
             stamp: s.modified, notebookHint: st.workflow == .notebook ? (notebook ?? s.title) : nil,
-            english: Self.english, replacedOnChange: st.workflow == .notebook))
+            english: Self.english, replacedOnChange: st.workflow == .notebook, shareHint: st.workflow == .onPDF))
         let ruled = st.workflow == .onPDF && st.layout.margin != .none
         let footer = kindleTitle
         let out = try await SermonPDF.render(html: html, layout: st.layout, footer: footer, ruledMargin: ruled)
         let dir = folder.appendingPathComponent(LibraryStore.safeID(s.id), isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        let url = dir.appendingPathComponent(AppModel.safeFileName(kindleTitle) + ".pdf")
+        let url = dir.appendingPathComponent(fileName)
         try out.data.write(to: url, options: .atomic)
-        // keep only the last few files per sermon
-        let files = ((try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? [])
-            .sorted { (try? $0.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate ?? .distantPast) ?? .distantPast
-                > (try? $1.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate ?? .distantPast) ?? .distantPast }
-        files.dropFirst(5).forEach { try? FileManager.default.removeItem(at: $0) }
+        // files of versions no longer on the Kindle are not needed any more
+        let keep = Set((state.records[s.id]?.versions ?? []).filter { $0.state != .removed }
+            .map { AppModel.safeFileName($0.kindleTitle) + ".pdf" } + [fileName, "preview.pdf"])
+        for f in (try? FileManager.default.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? []
+            where f.pathExtension == "pdf" && !keep.contains(f.lastPathComponent) {
+            try? FileManager.default.removeItem(at: f)
+        }
         return url
     }
 
     /// A preview of the PDF as it would be sent now.
     func preview(_ s: Sermon) async -> URL? {
         let title = SermonPlan.kindleTitle(s, stamp: s.modified, english: Self.english)
-        return try? await renderFile(s, kindleTitle: title)
+        return try? await renderFile(s, kindleTitle: title, fileName: "preview.pdf")
+    }
+
+    func originalFile(sermonID: String, kindleTitle: String) -> URL {
+        folder.appendingPathComponent(LibraryStore.safeID(sermonID), isDirectory: true)
+            .appendingPathComponent(AppModel.safeFileName(kindleTitle) + ".pdf")
+    }
+
+    // MARK: drafts shared back from the Scribe
+
+    /// Google Drive / OneDrive folders on this Mac (or the folder chosen by hand).
+    var importRoots: [URL] {
+        if let f = state.settings.importFolder { return [URL(fileURLWithPath: f)] }
+        return Self.cloudFolders()
+    }
+
+    static func cloudFolders() -> [URL] {
+        let cloud = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/CloudStorage", isDirectory: true)
+        let entries = (try? FileManager.default.contentsOfDirectory(at: cloud, includingPropertiesForKeys: nil)) ?? []
+        var out: [URL] = []
+        for e in entries.sorted(by: { $0.lastPathComponent < $1.lastPathComponent }) {
+            let name = e.lastPathComponent
+            if name.hasPrefix("GoogleDrive") {
+                let drives = ["My Drive", "Meine Ablage"].map { e.appendingPathComponent($0, isDirectory: true) }
+                    .filter { FileManager.default.fileExists(atPath: $0.path) }
+                out += drives.isEmpty ? [e] : drives
+            } else if name.hasPrefix("OneDrive") {
+                out.append(e)
+            }
+        }
+        return out
+    }
+
+    /// Look for shared drafts in the cloud folder (every minute; a few levels deep, recent PDFs only).
+    func scanImports(force: Bool = false) async {
+        guard force || Date().timeIntervalSince(importCheckedAt) > 50 else { return }
+        importCheckedAt = Date()
+        let versions = state.records.flatMap { id, r in r.versions.filter { $0.state != .failed }.map { (sermonID: id, kindleTitle: $0.kindleTitle) } }
+        guard !versions.isEmpty else { return }
+        let done = Set(state.records.values.flatMap(\.importedFiles))
+        let cutoff = Date().addingTimeInterval(-90 * 86_400)
+        for root in importRoots {
+            for file in Self.pdfs(in: root, depth: 3) {
+                let v = try? file.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+                let date = v?.contentModificationDate ?? .distantPast
+                guard date > cutoff else { continue }
+                let key = "\(file.lastPathComponent)|\(v?.fileSize ?? 0)|\(Int(date.timeIntervalSince1970))"
+                guard !done.contains(key), let match = DraftImport.match(fileName: file.lastPathComponent, versions: versions) else { continue }
+                await importDraft(file, key: key, sermonID: match.sermonID, version: match.kindleTitle)
+            }
+        }
+        await recognizePendingNotes()
+    }
+
+    static func pdfs(in root: URL, depth: Int) -> [URL] {
+        guard depth >= 0, let items = try? FileManager.default.contentsOfDirectory(
+            at: root, includingPropertiesForKeys: [.isDirectoryKey], options: [.skipsHiddenFiles]) else { return [] }
+        var out: [URL] = []
+        for item in items {
+            if (try? item.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                out += pdfs(in: item, depth: depth - 1)
+            } else if item.pathExtension.lowercased() == "pdf" {
+                out.append(item)
+            }
+        }
+        return out
+    }
+
+    /// Take in one shared draft: keep a copy, find the handwriting, then (if wanted) remove it from the cloud.
+    func importDraft(_ file: URL, key: String, sermonID: String, version: String) async {
+        guard !importing.contains(key) else { return }
+        importing.insert(key)
+        defer { importing.remove(key) }
+        let original = originalFile(sermonID: sermonID, kindleTitle: version)
+        guard FileManager.default.fileExists(atPath: original.path) else {
+            log.log(.app, L("„%@“: das gesendete Original fehlt – Notizen können nicht zugeordnet werden", version), level: .warning)
+            update { $0.records[sermonID, default: SermonRecord()].importedFiles.append(key) }
+            return
+        }
+        let dir = folder.appendingPathComponent(LibraryStore.safeID(sermonID), isDirectory: true)
+        let copy = dir.appendingPathComponent("annotated", isDirectory: true).appendingPathComponent(file.lastPathComponent)
+        do {
+            try FileManager.default.createDirectory(at: copy.deletingLastPathComponent(), withIntermediateDirectories: true)
+            // reading through a file coordinator makes Drive / OneDrive download an online-only file first
+            var readError: NSError?
+            var copied: Error?
+            NSFileCoordinator().coordinate(readingItemAt: file, options: [], error: &readError) { url in
+                do {
+                    try? FileManager.default.removeItem(at: copy)
+                    try FileManager.default.copyItem(at: url, to: copy)
+                } catch { copied = error }
+            }
+            if let e = readError ?? copied { throw e }
+            let found = try await Task.detached(priority: .utility) { try DraftAnnotations.extract(original: original, annotated: copy) }.value
+            let sermon = sermons.first { $0.id == sermonID }
+            let notesDir = dir.appendingPathComponent("notes", isDirectory: true)
+            try FileManager.default.createDirectory(at: notesDir, withIntermediateDirectories: true)
+            let now = Date()
+            let notes: [DraftNote] = found.compactMap { f in
+                let id = UUID().uuidString
+                let rel = "Sermons/\(LibraryStore.safeID(sermonID))/notes/\(id).png"
+                guard (try? f.png.write(to: libraryRoot.appendingPathComponent(rel))) != nil else { return nil }
+                return DraftNote(id: id, versionTitle: version, page: f.page, box: f.box, context: f.context,
+                                 section: sermon.flatMap { Self.section(in: $0, near: f.context) }, text: nil, imageFile: rel, importedAt: now)
+            }
+            update { st in
+                var r = st.records[sermonID] ?? SermonRecord()
+                r.draftNotes = SermonPlan.mergeDraftNotes(r.draftNotes, new: notes, version: version)
+                r.importedFiles.append(key)
+                if let i = r.versions.lastIndex(where: { $0.kindleTitle == version }) { r.versions[i].notesImportedAt = now }
+                st.records[sermonID] = r
+            }
+            log.log(.app, L("Notizen aus „%@“ übernommen: %ld Stellen", version, notes.count))
+            if state.settings.deleteAfterImport {
+                // into the Mac's trash (and so out of the cloud) – the copy stays in the app
+                try? FileManager.default.trashItem(at: file, resultingItemURL: nil)
+            }
+        } catch {
+            lastError = error.localizedDescription
+            log.log(.app, L("Geteilter Entwurf „%@“ nicht gelesen: %@", file.lastPathComponent, error.localizedDescription), level: .warning)
+        }
+    }
+
+    /// The section heading in front of the printed text a note sits next to.
+    static func section(in s: Sermon, near context: String) -> String? {
+        let probe = String(context.replacingOccurrences(of: "…", with: "").prefix(28)).trimmingCharacters(in: .whitespaces)
+        guard probe.count >= 6 else { return nil }
+        var heading: String?
+        for b in s.blocks {
+            if case .heading = b.kind { heading = b.plainText }
+            let flat = b.plainText.replacingOccurrences(of: "\s+", with: " ", options: .regularExpression)
+            if flat.contains(probe) || (flat.count >= 6 && probe.contains(flat.prefix(20))) { return heading }
+        }
+        return nil
+    }
+
+    /// Notes whose text the AI has not read yet (the model may have been busy or on battery).
+    func recognizePendingNotes() async {
+        guard let recognize = recognizeImages else { return }
+        let pending = state.records.flatMap { id, r in r.draftNotes.filter { $0.text == nil }.map { (id, $0) } }
+        guard !pending.isEmpty else { return }
+        let images = pending.compactMap { try? Data(contentsOf: libraryRoot.appendingPathComponent($0.1.imageFile)) }
+        guard images.count == pending.count else { return }
+        do {
+            let texts = try await recognize(images, sermons.first { $0.id == pending[0].0 }?.title ?? "")
+            update { st in
+                for ((sid, note), text) in zip(pending, texts) {
+                    guard let i = st.records[sid]?.draftNotes.firstIndex(where: { $0.id == note.id }) else { continue }
+                    let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+                    st.records[sid]?.draftNotes[i].text = (t.isEmpty || t == "(leere Seite)") ? "" : t
+                }
+            }
+        } catch {
+            // not now (model missing, battery, busy) – the next check tries again
+        }
+    }
+
+    func copyDraftNotes(_ s: Sermon, onlyNew: Bool) {
+        let notes = (state.records[s.id]?.draftNotes ?? []).filter { !onlyNew || !$0.integrated }
+        let text = notes.map { n in
+            var head = L("S. %ld", n.page + 1)
+            if let sec = n.section { head += " · " + sec }
+            if !n.context.isEmpty { head += " · " + L("bei „%@“", String(n.context.prefix(60))) }
+            return head + "\n" + (n.text ?? L("(noch nicht erkannt)"))
+        }.joined(separator: "\n\n")
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    func setIntegrated(_ s: Sermon, noteIDs: Set<String>?, _ value: Bool) {
+        update { st in
+            guard var r = st.records[s.id] else { return }
+            for i in r.draftNotes.indices where noteIDs?.contains(r.draftNotes[i].id) ?? true { r.draftNotes[i].integrated = value }
+            st.records[s.id] = r
+        }
+    }
+
+    /// Take a version off the Kindle by hand (writing on the PDF: never automatic).
+    func removeVersion(_ s: Sermon, _ v: SentVersion) async {
+        guard let library else { return }
+        if library.phase != .loaded { await library.reload() }
+        guard library.phase == .loaded else {
+            lastError = L("Die Kindle-Bibliothek ist nicht verbunden.")
+            return
+        }
+        do {
+            for item in library.documents where item.title == v.kindleTitle && item.kind == .document { try await library.delete(item) }
+            update { st in
+                if let i = st.records[s.id]?.versions.firstIndex(where: { $0.id == v.id }) { st.records[s.id]?.versions[i].state = .removed }
+            }
+            log.log(.app, L("Fassung „%@“ vom Kindle entfernt", v.kindleTitle))
+        } catch {
+            lastError = error.localizedDescription
+        }
     }
 
     // MARK: removing replaced versions
@@ -337,7 +541,9 @@ final class SermonService: ObservableObject {
         }
     }
 
-    func newNoteCount(_ s: Sermon) -> Int { notes(for: s).filter(\.isNew).count }
+    func newNoteCount(_ s: Sermon) -> Int {
+        notes(for: s).filter(\.isNew).count + (state.records[s.id]?.draftNotes.filter { !$0.integrated && $0.text != "" }.count ?? 0)
+    }
 
     func copyNotes(_ s: Sermon, onlyNew: Bool) {
         let pages = notes(for: s).filter { !onlyNew || $0.isNew }

@@ -161,6 +161,10 @@ final class AppModel: ObservableObject {
         reloadNotebooks()
         refreshLearning()
         sermons.notebooks = { [weak self] in self?.notebooks ?? [] }
+        sermons.recognizeImages = { [weak self] images, title in
+            guard let self else { return [] }
+            return try await self.recognizeImages(images, title: title)
+        }
         sermons.start()
         if selectedNotebookID == nil { selectedNotebookID = notebooks.first?.id }
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
@@ -425,8 +429,38 @@ final class AppModel: ObservableObject {
         live.value = (id, page, text)
     }
 
+    /// The model is in use for notes from a sermon draft – the sync waits instead of loading it twice.
+    private var imageRecognitionRunning = false
+
+    /// Read handwriting images (notes on a sermon draft) with the local model – one model load for all.
+    func recognizeImages(_ images: [Data], title: String) async throws -> [String] {
+        let policy = Self.recognitionPolicy(modelID: settings.modelID)
+        guard policy.0 else { throw NSError(domain: "ScribeSync", code: 2, userInfo: [NSLocalizedDescriptionKey: policy.1]) }
+        // never two models in memory: wait for a running sync
+        while isSyncing || imageRecognitionRunning { try await Task.sleep(for: .seconds(5)) }
+        imageRecognitionRunning = true
+        defer { imageRecognitionRunning = false }
+        let info = ModelCatalog.info(settings.modelID)
+        let recognizer = MLXRecognizer(model: info) { loaded in Task { @MainActor in AppModel.shared.modelLoaded = loaded } }
+        log.log(.model, L("Lade KI-Modell %@ für %ld Notiz(en) aus Predigten", info.title, images.count))
+        do {
+            try await recognizer.prepare()
+            var out: [String] = []
+            for img in images {
+                let r = try await recognizer.recognize(png: img, context: RecognitionContext(notebookTitle: title, pageNumber: 1, pageCount: 1)) { _ in }
+                out.append(r.markdown)
+            }
+            await recognizer.release()
+            return out
+        } catch {
+            await recognizer.release()
+            throw error
+        }
+    }
+
     func runSync(reason: String, force: Bool = false) async {
         guard !isSyncing else { return }
+        while imageRecognitionRunning { try? await Task.sleep(for: .seconds(5)) }
         power.refresh()
         if power.state.onBattery && settings.batteryMode == .pause && reason == L("Zeitplan") {
             log.log(.power, L("Akkubetrieb – automatischer Abgleich pausiert"))

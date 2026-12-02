@@ -197,7 +197,8 @@ private func tempDB() -> URL {
         #expect(store.load().records["x"]?.mode == .always)
         try Data(#"{"settings":{"recentCount":5}}"#.utf8).write(to: store.url)
         let s = store.load()
-        #expect(s.settings.recentCount == 5 && s.settings.workflow == .notebook && s.settings.quietMinutes == 10)
+        #expect(s.settings.recentCount == 5 && s.settings.workflow == .onPDF && s.settings.quietMinutes == 10)
+        #expect(s.settings.layout.margin == .wide && s.settings.layout.noteSpace && s.settings.deleteAfterImport)
     }
 }
 
@@ -227,6 +228,7 @@ private func tempDB() -> URL {
             SermonBlock(kind: .heading(1), paragraphs: [[InlineRun("Hauptteil")]]),
         ])
         var layout = SermonLayout()
+        layout.margin = .narrow
         layout.noteSpace = true
         let html = SermonRenderer.html(s, layout: layout, context: .init(stamp: Date(), notebookHint: "Der gute Hirte",
                                                                           english: false, replacedOnChange: true))
@@ -267,5 +269,23 @@ private func tempDB() -> URL {
         #expect(pages.first?.0 == 0 && pages.last?.1 == total)
         for (a, b) in zip(pages, pages.dropFirst()) { #expect(a.1 == b.0) }
         #expect(pages.allSatisfy { $0.1 - $0.0 <= 519 && $0.1 > $0.0 })
+    }
+}
+
+@Suite struct DraftNoteMergeTests {
+    @Test func reimportKeepsWhatWasTakenOver() {
+        let box = NormRect(x0: 0.7, y0: 0.2, x1: 0.95, y1: 0.3)
+        var old = DraftNote(id: "1", versionTitle: "v1", page: 0, box: box, context: "a", section: nil, text: "alt",
+                            imageFile: "x", importedAt: Date())
+        old.integrated = true
+        let other = DraftNote(id: "2", versionTitle: "v0", page: 0, box: box, context: "", section: nil, text: "andere",
+                              imageFile: "y", importedAt: Date())
+        let again = DraftNote(id: "3", versionTitle: "v1", page: 0, box: NormRect(x0: 0.7, y0: 0.2, x1: 0.95, y1: 0.31),
+                              context: "a", section: nil, text: nil, imageFile: "z", importedAt: Date())
+        let added = DraftNote(id: "4", versionTitle: "v1", page: 1, box: box, context: "b", section: nil, text: nil,
+                              imageFile: "w", importedAt: Date())
+        let m = SermonPlan.mergeDraftNotes([old, other], new: [again, added], version: "v1")
+        #expect(m.map(\.id) == ["2", "3", "4"])
+        #expect(m[1].integrated && m[1].text == "alt" && !m[2].integrated)
     }
 }

@@ -16,9 +16,9 @@ import Foundation
 
 public struct SermonLayout: Codable, Hashable, Sendable {
     public enum Margin: String, Codable, CaseIterable, Sendable { case none, narrow, wide }
-    public var margin: Margin = .narrow
+    public var margin: Margin = .wide
     /// Ruled space for notes after every main section.
-    public var noteSpace = false
+    public var noteSpace = true
     public var numberSections = true
     public var fontSize: Double = 11
 
@@ -26,8 +26,8 @@ public struct SermonLayout: Codable, Hashable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        margin = try c.decodeIfPresent(Margin.self, forKey: .margin) ?? .narrow
-        noteSpace = try c.decodeIfPresent(Bool.self, forKey: .noteSpace) ?? false
+        margin = try c.decodeIfPresent(Margin.self, forKey: .margin) ?? .wide
+        noteSpace = try c.decodeIfPresent(Bool.self, forKey: .noteSpace) ?? true
         numberSections = try c.decodeIfPresent(Bool.self, forKey: .numberSections) ?? true
         fontSize = try c.decodeIfPresent(Double.self, forKey: .fontSize) ?? 11
     }
@@ -55,15 +55,16 @@ public enum ScribePage {
 
 public struct SermonSyncSettings: Codable, Equatable, Sendable {
     public enum Workflow: String, Codable, CaseIterable, Sendable {
+        /// Notes are written on the draft; shared back from the Scribe (Google Drive), the app reads
+        /// them. Every version stays on the Kindle – the handwriting belongs to it.
+        case onPDF
         /// Notes go into a Scribe notebook; the PDF is a reading copy, replaced on changes.
         case notebook
-        /// Notes are written on the PDF; every version stays on the Kindle.
-        case onPDF
     }
     public var enabled = true
     /// The most recently edited sermons that are kept on the Scribe automatically.
     public var recentCount = 3
-    public var workflow: Workflow = .notebook
+    public var workflow: Workflow = .onPDF
     /// Wait this long after the last change in Logos before sending.
     public var quietMinutes = 10
     public var layout = SermonLayout()
@@ -71,6 +72,10 @@ public struct SermonSyncSettings: Codable, Equatable, Sendable {
     public var confirmed = false
     /// A Logos data folder chosen by hand (default: found automatically).
     public var logosFolder: String?
+    /// Where drafts shared back from the Scribe arrive (default: Google Drive / OneDrive found automatically).
+    public var importFolder: String?
+    /// Remove a shared draft from the cloud folder once it is safely in the app (to the Mac's trash).
+    public var deleteAfterImport = true
 
     public init() {}
 
@@ -78,11 +83,13 @@ public struct SermonSyncSettings: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? true
         recentCount = try c.decodeIfPresent(Int.self, forKey: .recentCount) ?? 3
-        workflow = try c.decodeIfPresent(Workflow.self, forKey: .workflow) ?? .notebook
+        workflow = try c.decodeIfPresent(Workflow.self, forKey: .workflow) ?? .onPDF
         quietMinutes = try c.decodeIfPresent(Int.self, forKey: .quietMinutes) ?? 10
         layout = try c.decodeIfPresent(SermonLayout.self, forKey: .layout) ?? SermonLayout()
         confirmed = try c.decodeIfPresent(Bool.self, forKey: .confirmed) ?? false
         logosFolder = try c.decodeIfPresent(String.self, forKey: .logosFolder)
+        importFolder = try c.decodeIfPresent(String.self, forKey: .importFolder)
+        deleteAfterImport = try c.decodeIfPresent(Bool.self, forKey: .deleteAfterImport) ?? true
     }
 }
 
@@ -100,6 +107,8 @@ public struct SentVersion: Codable, Hashable, Sendable, Identifiable {
     public var sentAt: Date
     public var state: State
     public var error: String?
+    /// The handwriting on this version came back to the Mac (shared from the Scribe) at this time.
+    public var notesImportedAt: Date?
 
     public var id: String { kindleTitle + "|" + hash }
 
@@ -129,6 +138,10 @@ public struct SermonRecord: Codable, Sendable, Equatable {
     public var title = ""
     /// The sermon is no longer in Logos (deleted or moved) since then.
     public var goneSince: Date?
+    /// Handwritten notes from drafts shared back from the Scribe.
+    public var draftNotes: [DraftNote] = []
+    /// Shared files already taken in (name|size|date) – never read twice.
+    public var importedFiles: [String] = []
 
     public init() {}
 
@@ -143,6 +156,8 @@ public struct SermonRecord: Codable, Sendable, Equatable {
         integrated = try c.decodeIfPresent([String: String].self, forKey: .integrated) ?? [:]
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
         goneSince = try c.decodeIfPresent(Date.self, forKey: .goneSince)
+        draftNotes = try c.decodeIfPresent([DraftNote].self, forKey: .draftNotes) ?? []
+        importedFiles = try c.decodeIfPresent([String].self, forKey: .importedFiles) ?? []
     }
 
     /// The version on the Kindle that is current (sent or on its way).
@@ -255,6 +270,29 @@ public enum SermonPlan {
         guard settings.workflow == .notebook,
               let newest = record.versions.lastIndex(where: { $0.state == .sent }) else { return [] }
         return record.versions[..<newest].filter { $0.state == .sent }
+    }
+
+    /// Notes from a new import of a version replace the earlier import of the same version (the
+    /// user wrote more and shared again); a note that was already taken over stays taken over.
+    public static func mergeDraftNotes(_ old: [DraftNote], new: [DraftNote], version: String) -> [DraftNote] {
+        let kept = old.filter { $0.versionTitle != version }
+        let before = old.filter { $0.versionTitle == version }
+        let merged = new.map { n -> DraftNote in
+            var n = n
+            if let o = before.first(where: { $0.page == n.page && overlap($0.box, n.box) > 0.6 }) {
+                n.integrated = o.integrated
+                if n.text == nil { n.text = o.text }
+            }
+            return n
+        }
+        return kept + merged
+    }
+
+    static func overlap(_ a: NormRect, _ b: NormRect) -> Double {
+        let w = max(0, min(a.x1, b.x1) - max(a.x0, b.x0)), h = max(0, min(a.y1, b.y1) - max(a.y0, b.y0))
+        let inter = w * h
+        let small = min(a.width * a.height, b.width * b.height)
+        return small > 0 ? inter / small : 0
     }
 
     /// The document title on the Kindle: the sermon's title and when it was last changed in Logos.

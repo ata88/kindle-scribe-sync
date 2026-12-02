@@ -188,6 +188,7 @@ struct SermonOverview: View {
     @EnvironmentObject var model: AppModel
     @ObservedObject var service: SermonService
     let sermon: Sermon
+    @State private var removing: SentVersion?
 
     var body: some View {
         let record = service.state.records[sermon.id] ?? SermonRecord()
@@ -201,6 +202,14 @@ struct SermonOverview: View {
             .padding(28)
             .frame(maxWidth: 760, alignment: .leading)
             .frame(maxWidth: .infinity)
+        }
+        .confirmationDialog(L("Diese Fassung vom Kindle entfernen?"), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }),
+                            presenting: removing) { v in
+            Button(L("Vom Kindle entfernen"), role: .destructive) { Task { await service.removeVersion(sermon, v) } }
+        } message: { v in
+            Text(v.notesImportedAt == nil
+                 ? L("Achtung: Von dieser Fassung wurden noch keine Notizen gesichert. Was du darauf geschrieben hast, geht verloren.")
+                 : L("Deine Notizen darauf sind seit %@ gesichert. Hast du danach noch etwas darauf geschrieben, teile die Fassung vorher noch einmal.", SermonService.short(v.notesImportedAt!)))
         }
     }
 
@@ -252,7 +261,16 @@ struct SermonOverview: View {
         }
     }
 
-    private func notesCard(_ record: SermonRecord) -> some View {
+    @ViewBuilder private func notesCard(_ record: SermonRecord) -> some View {
+        if service.settings.workflow == .onPDF {
+            DraftNotesCard(service: service, sermon: sermon)
+        }
+        if service.settings.workflow == .notebook || service.notebook(for: sermon) != nil {
+            notebookCard(record)
+        }
+    }
+
+    private func notebookCard(_ record: SermonRecord) -> some View {
         let nb = service.notebook(for: sermon)
         let pages = service.notes(for: sermon)
         return Surface(padding: 16) {
@@ -303,9 +321,7 @@ struct SermonOverview: View {
                         }
                     }
                 } else {
-                    Text(service.settings.workflow == .notebook
-                         ? L("Lege auf dem Scribe ein Notizbuch mit dem Namen der Predigt an, zum Beispiel „%@“ – Scribe Sync findet es nach dem nächsten Abgleich von selbst. Oder wähle oben ein vorhandenes.", sermon.title)
-                         : L("Du schreibst direkt auf das PDF. Deine Handschrift bleibt auf dem Kindle; über „Teilen“ auf dem Scribe kannst du das beschriebene PDF per E-Mail exportieren."))
+                    Text(L("Lege auf dem Scribe ein Notizbuch mit dem Namen der Predigt an, zum Beispiel „%@“ – Scribe Sync findet es nach dem nächsten Abgleich von selbst. Oder wähle oben ein vorhandenes.", sermon.title))
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -323,13 +339,21 @@ struct SermonOverview: View {
                     HStack(spacing: 8) {
                         Image(systemName: icon(v.state)).foregroundStyle(v.state == .failed ? Theme.warm : .secondary)
                         Text(v.kindleTitle).font(.callout).lineLimit(1)
+                        if let d = v.notesImportedAt {
+                            Pill(text: L("Notizen gesichert"), systemImage: "checkmark.shield", tint: Theme.accent)
+                                .help(L("Deine Handschrift auf dieser Fassung ist seit %@ auf dem Mac.", SermonService.short(d)))
+                        }
                         Spacer()
                         Text(label(v)).font(.caption).foregroundStyle(.secondary)
+                        if service.settings.workflow == .onPDF && v.state == .sent && v.id != record.latest?.id {
+                            Button(L("Entfernen …")) { removing = v }
+                                .buttonStyle(.link).font(.caption)
+                        }
                     }
                 }
                 Text(service.settings.workflow == .notebook
                      ? L("Ältere Fassungen entfernt Scribe Sync vom Kindle, sobald die neue angekommen ist – deine Notizen liegen ja im Notizbuch.")
-                     : L("Alle Fassungen bleiben auf dem Kindle, weil deine Handschrift darauf steht. Nicht mehr benötigte löschst du in der Kindle-Bibliothek."))
+                     : L("Weil deine Handschrift auf den Fassungen steht, entfernt Scribe Sync nie selbst eine. Ist sie gesichert, kannst du eine ältere hier entfernen."))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -431,14 +455,30 @@ struct SermonSettingsView: View {
                 }
                 Section(L("Deine Notizen")) {
                     Picker(L("Notizen"), selection: binding(\.workflow)) {
-                        Text(L("In einem eigenen Notizbuch (empfohlen)")).tag(SermonSyncSettings.Workflow.notebook)
-                        Text(L("Direkt auf dem PDF")).tag(SermonSyncSettings.Workflow.onPDF)
+                        Text(L("Direkt auf den Entwurf schreiben (empfohlen)")).tag(SermonSyncSettings.Workflow.onPDF)
+                        Text(L("In einem eigenen Notizbuch")).tag(SermonSyncSettings.Workflow.notebook)
                     }
                     .pickerStyle(.radioGroup)
                     Text(service.settings.workflow == .notebook
                          ? L("Das PDF ist eine saubere Lesekopie und wird bei Änderungen ersetzt. Deine Handschrift liegt sicher im Notizbuch; Scribe Sync erkennt sie und zeigt sie neben der Predigt.")
-                         : L("Jede Fassung bleibt auf dem Kindle, damit nichts von deiner Handschrift verloren geht. Zurück auf den Mac kommt sie nur über „Teilen“ auf dem Scribe."))
+                         : L("Du schreibst auf den Entwurf. Auf dem Scribe dann „Teilen › Google Drive“ – Scribe Sync findet das PDF, liest deine Handschrift und zeigt jede Notiz an ihrer Stelle in der Predigt. Fassungen mit Handschrift entfernt die App nie selbst."))
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    if service.settings.workflow == .onPDF {
+                        LabeledContent(L("Geteilte Entwürfe aus")) {
+                            Text(service.importRoots.map { $0.path.replacingOccurrences(of: NSHomeDirectory(), with: "~") }.joined(separator: ", ")
+                                    .nilIfEmpty ?? L("kein Google Drive / OneDrive gefunden"))
+                                .foregroundStyle(.secondary).lineLimit(2).truncationMode(.middle)
+                        }
+                        HStack {
+                            Button(L("Ordner wählen …")) { chooseImport() }
+                            if service.settings.importFolder != nil {
+                                Button(L("Automatisch suchen")) { service.update { $0.settings.importFolder = nil } }
+                            }
+                        }
+                        Toggle(L("Nach dem Übernehmen aus der Cloud löschen (empfohlen)"), isOn: binding(\.deleteAfterImport))
+                        Text(L("Das beschriebene PDF bleibt in Scribe Sync auf deinem Mac und kommt aus Google Drive in den Papierkorb – so liegt deine Handschrift nicht dauerhaft in der Cloud."))
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 Section(L("Gestaltung")) {
                     Picker(L("Notizrand"), selection: binding(\.layout.margin)) {
@@ -477,6 +517,16 @@ struct SermonSettingsView: View {
         .frame(width: 520, height: 640)
     }
 
+    private func chooseImport() {
+        let p = NSOpenPanel()
+        p.canChooseDirectories = true
+        p.canChooseFiles = false
+        p.directoryURL = SermonService.cloudFolders().first
+        p.message = L("Den Ordner wählen, in den der Scribe beschriebene Dokumente teilt (z. B. in Google Drive)")
+        guard p.runModal() == .OK, let url = p.url else { return }
+        service.update { $0.settings.importFolder = url.path }
+    }
+
     private func choose() {
         let p = NSOpenPanel()
         p.canChooseDirectories = true
@@ -486,5 +536,102 @@ struct SermonSettingsView: View {
         guard p.runModal() == .OK, let url = p.url else { return }
         service.update { $0.settings.logosFolder = url.path }
         service.refresh(force: true)
+    }
+}
+
+extension String {
+    var nilIfEmpty: String? { isEmpty ? nil : self }
+}
+
+/// Handwritten notes found on drafts shared back from the Scribe, each at its place in the sermon.
+struct DraftNotesCard: View {
+    @ObservedObject var service: SermonService
+    let sermon: Sermon
+
+    var body: some View {
+        // newest import first, then in reading order
+        let notes = (service.state.records[sermon.id]?.draftNotes ?? []).sorted { a, b in
+            a.versionTitle != b.versionTitle ? a.importedAt > b.importedAt : (a.page, a.box.y0) < (b.page, b.box.y0)
+        }
+        let open = notes.filter { !$0.integrated }
+        return Surface(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack {
+                    Label(L("Notizen aus dem Entwurf"), systemImage: "pencil.and.scribble").font(.headline)
+                    Spacer()
+                    if !service.importing.isEmpty { ProgressView().controlSize(.small) }
+                    Button { Task { await service.scanImports(force: true) } } label: { Image(systemName: "arrow.clockwise") }
+                        .buttonStyle(.borderless).help(L("Jetzt nach geteilten Entwürfen suchen"))
+                }
+                if notes.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text(L("So kommen deine Notizen zurück:")).font(.callout.weight(.semibold))
+                        Text(L("1. Auf dem Scribe direkt in den Entwurf schreiben – an den Rand und in die freien Felder."))
+                        Text(L("2. Im Dokument „Teilen › Google Drive“ wählen (einmalig: den Scribe mit Google Drive verbinden)."))
+                        Text(L("3. Fertig: Scribe Sync findet das PDF, liest deine Handschrift mit der KI auf dem Mac und zeigt jede Notiz hier – mit der Stelle, an der sie steht."))
+                        if service.importRoots.isEmpty {
+                            Label(L("Auf diesem Mac wurde kein Google Drive gefunden. „Google Drive für Desktop“ installieren oder in den Einstellungen einen Ordner wählen."),
+                                  systemImage: "exclamationmark.triangle").foregroundStyle(Theme.warm)
+                        }
+                    }
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                } else {
+                    ForEach(notes) { n in DraftNoteRow(service: service, sermon: sermon, note: n) }
+                    HStack(spacing: 8) {
+                        Button(open.isEmpty ? L("Alle Notizen kopieren") : L("Neue Notizen kopieren")) {
+                            service.copyDraftNotes(sermon, onlyNew: !open.isEmpty)
+                        }
+                        .help(L("Mit Seite und Stelle – dann im Predigteditor von Logos einfügen"))
+                        Button(L("Alle als übernommen markieren")) { service.setIntegrated(sermon, noteIDs: nil, true) }
+                            .disabled(open.isEmpty)
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct DraftNoteRow: View {
+    @ObservedObject var service: SermonService
+    let sermon: Sermon
+    let note: DraftNote
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            if let img = NSImage(contentsOf: service.libraryRoot.appendingPathComponent(note.imageFile)) {
+                Image(nsImage: img).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
+                    .frame(maxWidth: 170, maxHeight: 110, alignment: .topLeading)
+                    .padding(4)
+                    .background(RoundedRectangle(cornerRadius: 6).fill(Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(Theme.hairline))
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 6) {
+                    Text(([L("S. %ld", note.page + 1)] + [note.section].compactMap { $0 }).joined(separator: " · "))
+                        .font(.caption.weight(.semibold)).foregroundStyle(.secondary).lineLimit(1)
+                    if !note.integrated { Pill(text: L("neu"), systemImage: nil, tint: Theme.accent) }
+                }
+                if !note.context.isEmpty {
+                    Text(L("bei „%@“", note.context)).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
+                switch note.text {
+                case .none:
+                    Label(L("Wird gelesen, sobald die KI frei ist"), systemImage: "hourglass").font(.callout).foregroundStyle(.secondary)
+                case .some(let t) where t.isEmpty:
+                    Text(L("(keine Schrift erkannt – z. B. eine Markierung)")).font(.callout).foregroundStyle(.secondary)
+                case .some(let t):
+                    Text(t).font(.callout).textSelection(.enabled).lineLimit(8)
+                }
+            }
+            Spacer(minLength: 0)
+            Button { service.setIntegrated(sermon, noteIDs: [note.id], !note.integrated) } label: {
+                Image(systemName: note.integrated ? "checkmark.circle.fill" : "circle")
+            }
+            .buttonStyle(.borderless)
+            .help(note.integrated ? L("Als nicht übernommen markieren") : L("Als übernommen markieren"))
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary.opacity(note.integrated ? 0.2 : 0.45)))
+        .opacity(note.integrated ? 0.7 : 1)
     }
 }
