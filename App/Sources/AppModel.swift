@@ -15,6 +15,7 @@ enum SidebarItem: Hashable {
     case folder(String)
     case sendToKindle, kindleLibrary
     case learning
+    case sermons
 
     var title: String {
         switch self {
@@ -26,6 +27,7 @@ enum SidebarItem: Hashable {
         case .sendToKindle: return L("An Kindle senden")
         case .kindleLibrary: return L("Kindle-Bibliothek")
         case .learning: return L("Lernen")
+        case .sermons: return L("Predigten")
         }
     }
 
@@ -39,6 +41,7 @@ enum SidebarItem: Hashable {
         case .sendToKindle: return "paperplane"
         case .kindleLibrary: return "books.vertical.circle"
         case .learning: return "brain.head.profile"
+        case .sermons: return "book.pages"
         }
     }
 }
@@ -67,6 +70,7 @@ final class AppModel: ObservableObject {
     let models: ModelManager
     let sendToKindle: SendToKindleService
     let kindleLibrary: KindleLibraryService
+    let sermons: SermonService
     let updater = UpdaterController()
     let store: LibraryStore
     let learningStore: LearningStore
@@ -130,6 +134,7 @@ final class AppModel: ObservableObject {
             store = try! LibraryStore(root: FileManager.default.temporaryDirectory.appendingPathComponent("ScribeSync"))
         }
         learningStore = LearningStore(root: store.root, knownWord: { w, c in KnownWords.shared.isKnown(w, context: c) })
+        sermons = SermonService(root: store.root, log: log, sender: sendToKindle, library: kindleLibrary)
         log.observe { [weak self] event in
             Task { @MainActor in
                 guard let self else { return }
@@ -140,6 +145,7 @@ final class AppModel: ObservableObject {
         for publisher in [auth.objectWillChange.eraseToAnyPublisher(), models.objectWillChange.eraseToAnyPublisher(),
                           sendToKindle.objectWillChange.eraseToAnyPublisher(),
                           kindleLibrary.objectWillChange.eraseToAnyPublisher(),
+                          sermons.objectWillChange.eraseToAnyPublisher(),
                           settings.objectWillChange.eraseToAnyPublisher(), power.objectWillChange.eraseToAnyPublisher(),
                           updater.objectWillChange.eraseToAnyPublisher()] {
             publisher.receive(on: RunLoop.main).sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
@@ -154,6 +160,8 @@ final class AppModel: ObservableObject {
         recentEvents = log.events
         reloadNotebooks()
         refreshLearning()
+        sermons.notebooks = { [weak self] in self?.notebooks ?? [] }
+        sermons.start()
         if selectedNotebookID == nil { selectedNotebookID = notebooks.first?.id }
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         log.log(.app, L("Scribe Sync %@ gestartet · %ld GB RAM · %@", v, ModelCatalog.physicalRAMGB, power.state.description))
@@ -273,6 +281,8 @@ final class AppModel: ObservableObject {
         var isDelete: Bool { if case .delete = self { return true } else { return false } }
     }
     @Published var selectedLibraryItem: String?
+    @Published var selectedSermonID: String?
+    @Published var showSermonSettings = false
 
     // learning from corrections
     @Published private(set) var learning: LearningProfile = .empty
@@ -302,6 +312,7 @@ final class AppModel: ObservableObject {
         folders = Array(Set(notebooks.compactMap { $0.folderPath.isEmpty ? nil : $0.folderPath.joined(separator: "/") }))
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
         allTasks = Tasks.items(in: notebooks)
+        sermons.notebooksChanged()
         reviewCount = notebooks.filter { $0.pages.contains { Self.needsReview($0) } }.count
     }
 
@@ -313,7 +324,7 @@ final class AppModel: ObservableObject {
         }
         var list: [NotebookRecord]
         switch sidebar ?? .all {
-        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning: list = byDate
+        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning, .sermons: list = byDate
         case .recent:
             let cutoff = Date().addingTimeInterval(-14 * 86_400)
             list = byDate.filter { ($0.syncedAt ?? .distantPast) > cutoff }

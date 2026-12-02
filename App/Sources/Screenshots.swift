@@ -1,5 +1,6 @@
 import AppKit
 import KSSCore
+import PDFKit
 import SwiftUI
 
 extension Notification.Name {
@@ -23,6 +24,11 @@ enum Screenshots {
         makeDemoLibrary(model.store)
         model.reloadNotebooks()
         model.refreshLearning()
+        // sermons from a demo Logos folder (never the real one)
+        let logos = model.store.root.appendingPathComponent("LogosDemo", isDirectory: true)
+        try? SermonDemo.writeFixture(root: logos)
+        model.sermons.update { $0.settings.logosFolder = logos.path }
+        model.sermons.refresh(force: true)
         model.selectedNotebookID = "demo-kickoff"
         model.sidebar = .all
         await pause(1.5)
@@ -90,6 +96,20 @@ enum Screenshots {
                     capture(main, dir, name)
                 }
             }
+            // sermons: one already on the Scribe, the others waiting for the first go
+            prepareSermonShowcase(model)
+            model.selectedSermonID = model.sermons.sermons.first?.id
+            UserDefaults.standard.set("overview", forKey: "sermonDetailTab")
+            model.sidebar = .sermons
+            await pause(1.8)
+            capture(main, dir, "18-sermons-\(suffix)")
+            if suffix == "light" {
+                UserDefaults.standard.set("preview", forKey: "sermonDetailTab")
+                await pause(4)
+                capture(main, dir, "18b-sermon-preview")
+                UserDefaults.standard.set("overview", forKey: "sermonDetailTab")
+                print("sermons: \(model.sermons.sermons.count), source \(model.sermons.source)")
+            }
             model.sidebar = .all
         }
         NSApp.appearance = NSAppearance(named: .aqua)
@@ -119,6 +139,18 @@ enum Screenshots {
             render(LearnedFixesPopover(notebook: nb, page: p, suggestions: [WordSuggestion(word: "Kubernetis", replacement: "Kubernetes")],
                                        isPresented: .constant(true)).environmentObject(model).tint(Theme.accent),
                    size: NSSize(width: 360, height: 330), dir, "14-learned-popover")
+        }
+        render(SermonSettingsView(service: model.sermons).environmentObject(model).tint(Theme.accent),
+               size: NSSize(width: 520, height: 640), dir, "18c-sermon-settings")
+        if let s = model.sermons.sermons.first, let url = await model.sermons.preview(s), let doc = PDFDocument(url: url) {
+            print("sermon pdf: \(doc.pageCount) pages")
+            for i in 0..<min(3, doc.pageCount) {
+                guard let page = doc.page(at: i) else { continue }
+                let img = page.thumbnail(of: NSSize(width: ScribePage.width * 2, height: ScribePage.height * 2), for: .mediaBox)
+                if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
+                    try? png.write(to: dir.appendingPathComponent("17-sermon-pdf-\(i + 1).png"))
+                }
+            }
         }
         render(LearningChartCard(weeks: model.learning.weeks).environmentObject(model).tint(Theme.accent),
                size: NSSize(width: 720, height: 340), dir, "16-learning-chart")
@@ -150,12 +182,31 @@ enum Screenshots {
                 if i % 7 == 0 { NSApp.appearance = NSAppearance(named: i % 14 == 0 ? .darkAqua : .aqua) }
                 if i % 9 == 0 { model.sidebar = [SidebarItem.tasks, .all, .learning][(i / 9) % 3] }
                 if i % 13 == 0 { model.learningCategory = LearningCategory.allCases[(i / 13) % 4] }
+                if i % 17 == 0 { model.sidebar = .sermons; model.selectedSermonID = model.sermons.sermons.randomElement()?.id }
                 model.scrollTarget = i % 2
                 await pause(0.15)
             }
             print("stress done")
         }
         exit(0)
+    }
+
+    /// Demo state of the sermon area: content seen a while ago, one sermon already on the Scribe.
+    private static func prepareSermonShowcase(_ model: AppModel) {
+        let past = Date().addingTimeInterval(-900)
+        let list = model.sermons.sermons
+        model.sermons.update { st in
+            for (i, s) in list.enumerated() {
+                var r = st.records[s.id] ?? SermonRecord()
+                r.seenHash = SermonPlan.contentHash(s)
+                r.seenAt = past
+                if i == 1 && r.versions.isEmpty {
+                    r.versions = [SentVersion(hash: r.seenHash!, kindleTitle: SermonPlan.kindleTitle(s, stamp: s.modified, english: false),
+                                              stamp: s.modified, sentAt: past, state: .sent)]
+                }
+                st.records[s.id] = r
+            }
+        }
     }
 
     private static func pause(_ seconds: Double) async {
@@ -296,6 +347,20 @@ enum Screenshots {
             journal.pages.append(p)
         }
         try? store.save(journal)
+
+        // the notebook with the notes on a sermon (matched by its title)
+        var notes = NotebookRecord(id: "demo-sermon-notes", title: "Der gute Hirte", folderPath: ["Predigten"], modificationTime: "1",
+                                   status: .done, syncedAt: Date().addingTimeInterval(-5400))
+        let notesPNG = page(["Der gute Hirte", "Beispiel Bergführerin"])
+        notes.pages = [
+            PageRecord(index: 0, imageHash: "sn0", imageFile: (try? store.writeImage(notesPNG, notebookID: notes.id, name: "page-0001.png")) ?? "",
+                       ocrText: "Zu 1: Beispiel mit der Bergführerin ausbauen – sie kannte den Weg, weil sie ihn oft gegangen ist.\n\n- Frage an die Gemeinde: Wem folgst du, wenn du nichts siehst?",
+                       status: .recognized, model: "Qwen 3.5 · 9B", recognizedAt: Date().addingTimeInterval(-5400)),
+            PageRecord(index: 1, imageHash: "sn1", imageFile: (try? store.writeImage(notesPNG, notebookID: notes.id, name: "page-0002.png")) ?? "",
+                       ocrText: "Schluss: Psalm 23,6 ganz vorlesen. Lied danach: „Der Herr ist mein getreuer Hirt“.",
+                       status: .recognized, model: "Qwen 3.5 · 9B", recognizedAt: Date().addingTimeInterval(-3600)),
+        ]
+        try? store.save(notes)
 
         // the kickoff page got one learned fix
         if var k = store.notebook("demo-kickoff"), let text = k.pages[0].ocrText {

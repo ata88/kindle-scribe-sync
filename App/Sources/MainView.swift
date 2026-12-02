@@ -17,6 +17,7 @@ struct MainView: View {
                 case .sendToKindle: SendHistoryView(stk: model.sendToKindle)
                 case .kindleLibrary: KindleLibraryListView(lib: model.kindleLibrary)
                 case .learning: LearningCategoryList()
+                case .sermons: SermonListView(service: model.sermons)
                 default: NotebookListView()
                 }
             }
@@ -80,6 +81,12 @@ struct SidebarView: View {
                     .dropDestination(for: URL.self) { urls, _ in model.sendToKindle(urls); return true }
                     .help(L("Dateien hierher ziehen, um sie an den Kindle zu senden"))
                 row(.kindleLibrary, count: nil)
+            }
+            if model.sermons.source != .notFound || !model.sermons.state.records.isEmpty {
+                Section("Logos") {
+                    row(.sermons, count: model.sermons.badgeCount)
+                        .help(L("Predigten aus Logos auf dem Scribe – mit deinen Notizen zurück"))
+                }
             }
             if !model.folders.isEmpty {
                 Section(L("Ordner")) {
@@ -452,6 +459,8 @@ struct DetailRoot: View {
             KindleLibraryDetailView(lib: model.kindleLibrary)
         } else if model.sidebar == .learning {
             LearningDetailView()
+        } else if model.sidebar == .sermons {
+            SermonDetailView(service: model.sermons)
         } else if needsSetup || model.notebooks.isEmpty {
             OnboardingView()
         } else if let nb = model.notebook(model.selectedNotebookID) {

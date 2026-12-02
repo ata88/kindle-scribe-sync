@@ -9,6 +9,7 @@ Eine native Mac-App, die deine **Kindle-Scribe-Notizbücher automatisch** auf de
 - **Skizzen** werden als echtes Bild des jeweiligen Seitenbereichs eingebettet, an ihrer ursprünglichen Position.
 - **Aufgaben:** Checkboxen aus allen Notizbüchern an einem Ort, direkt abhakbar.
 - **KI direkt auf dem Mac:** Qwen 3.5 (9B) über Apple MLX. Kein Cloud-Dienst, keine Kosten. Das Modell ist nur im Arbeitsspeicher, während neue Seiten erkannt werden. Mit Live-Vorschau des gerade gelesenen Texts.
+- **Predigten aus Logos:** Die zuletzt bearbeiteten Predigten aus dem Predigteditor kommen automatisch als Scribe-PDF auf den Kindle. Deine Notizen dazu holt die App aus dem gleichnamigen Notizbuch zurück.
 - **Kindle-Bibliothek:** sehen, was auf dem Kindle liegt; Dokumente löschen und umbenennen.
 - **An Kindle senden:** EPUB, PDF, Word, Text oder Bilder in die App ziehen, auf das Dock-Symbol ziehen oder mit *Öffnen mit › Scribe Sync* öffnen. Sie landen drahtlos auf dem Kindle. PDFs bleiben im Original-Layout, auf dem Scribe kannst du darauf schreiben.
 - **Spotlight, Mitteilungen, Export als Markdown** (mit den Skizzen als Bilddateien), Deutsch und Englisch umschaltbar.
@@ -73,6 +74,18 @@ Im Bereich *Lernen* der Seitenleiste findest du:
 - den Export von Trainingsdaten zum Feinabstimmen eines eigenen Modells.
 
 Bitte nicht direkt in Apple Notes korrigieren: Die Notiz wird bei der nächsten Änderung neu geschrieben.
+
+### Predigten aus Logos
+
+Läuft Logos Bible Software (oder Verbum) auf dem Mac, erscheint in der Seitenleiste *Logos › Predigten*.
+
+- **Lesen:** Scribe Sync liest die Predigten aus dem Predigteditor nur. Sie liegen in `~/Library/Application Support/Logos4/Documents/<Profil>/Documents/Sermon/Sermon.db`. In Logos ändert die App nie etwas.
+- **Auswahl:** Standardmäßig hält die App die **3 zuletzt bearbeiteten** Predigten auf dem Scribe aktuell. Einzelne Predigten lassen sich auf *Immer* oder *Nie* stellen.
+- **Versand:** Eine neue Fassung geht erst los, wenn du eine Weile nicht mehr daran geschrieben hast (Standard: 10 Minuten). Vor dem allerersten Versand fragt die App einmal nach.
+- **Notizen im Notizbuch (empfohlen):** Lege auf dem Scribe ein Notizbuch mit dem Namen der Predigt an. Die App ordnet es zu, erkennt die Handschrift und zeigt die Notizen neben der Predigt. Von dort kopierst du sie in den Predigteditor.
+  - Das PDF bleibt eine saubere Lesekopie. Alte Fassungen entfernt die App vom Kindle, sobald die neue angekommen ist. Dafür muss die Kindle-Bibliothek verbunden sein.
+- **Notizen direkt aufs PDF:** Jede Fassung bleibt auf dem Kindle. Die Handschrift kommt nur über *Teilen* auf dem Scribe zurück.
+- **Fehler und Updates:** Ein unbekanntes Logos-Format nach einem Update meldet die App, statt zu raten. Unter *Diagnose* siehst du, was sie gelesen hat.
 
 ### An Kindle senden
 
