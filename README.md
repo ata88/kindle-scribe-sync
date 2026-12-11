@@ -88,6 +88,23 @@ Läuft Logos Bible Software (oder Verbum) auf dem Mac, erscheint in der Seitenle
 - **Notizen in einem eigenen Notizbuch:** Lege auf dem Scribe ein Notizbuch mit dem Namen der Predigt an. Die App ordnet es zu und ersetzt die Lesekopie bei Änderungen automatisch. Dafür muss die Kindle-Bibliothek verbunden sein.
 - **Fehler und Updates:** Ein unbekanntes Logos-Format nach einem Update meldet die App, statt zu raten. Unter *Diagnose* siehst du, was sie gelesen hat.
 
+### Bibelstellen
+
+Bibelstellen in deinen Notizen erkennt die App, zum Beispiel „Joh 10,11-14“, „1. Kor 13“, „Ps 23“ oder „John 3:16“. Sie werden zu Links: Mit Logos öffnet sich die Stelle dort, sonst auf ref.ly. Das gilt auch in Apple Notes.
+
+- An jeder Seite zeigt eine Marke ihre Stellen. Darüber erreichst du auch Predigten über denselben Text.
+- Bei jeder Predigt sammelt die Karte *Notizen zu diesen Bibelstellen* alles, was du zu ihren Texten geschrieben hast.
+- ⌘K mit einer Stelle („Joh 10“) findet alle Seiten und Predigten dazu.
+
+### Leseliste: Webseiten auf dem Scribe
+
+*Kindle › Leseliste* schickt Artikel aus dem Web als ruhiges PDF ohne Rand an den Scribe. [Mozilla Readability](https://github.com/mozilla/readability) (Apache-2.0, in der App enthalten) findet den Artikel und lässt Werbung und Menüs weg.
+
+- **Links hinzufügen:** Link ins Adressfeld einfügen oder auf *Leseliste* ziehen. Alternativ das Lesezeichen „Auf dem Scribe lesen“ im Browser antippen (`scribesync://read?url=…`) oder *Dienste › Auf dem Scribe lesen* wählen.
+- **Aufräumen:** Nach 14 Tagen entfernt die App die Seite wieder vom Kindle (7/14/30 Tage oder nie). *Behalten* nimmt eine Seite davon aus. Gelöscht wird nur, was die Leseliste gesendet hat, erkannt am genauen Titel und am Autor „Leseliste“. Dafür muss die Kindle-Bibliothek verbunden sein.
+- **Sammlung:** Amazon erlaubt keine Sammlungen von außen. Alle Seiten tragen deshalb den Autor „Leseliste“ und stehen auf dem Kindle nach Autor sortiert zusammen.
+- **Laden:** Die Seite lädt in einer privaten Sitzung ohne deine Cookies. Bezahlartikel kommen daher meist nur als Anriss an.
+
 ### An Kindle senden
 
 Bereich *Kindle › An Kindle senden* in der Seitenleiste. Es gibt zwei Wege, die Datei zu übertragen:
@@ -118,7 +135,7 @@ Der Scribe synchronisiert seine Notizbücher selbst in die Amazon-Cloud. Für al
 
 Das ist eine **inoffizielle Schnittstelle**. Wenn Amazon sie ändert, zeigt die Diagnose den Fehler, und die App muss angepasst werden.
 
-Daten verlassen deinen Mac nur zu Amazon (Notizbücher abrufen, Dateien an den Kindle senden) und zu Hugging Face (einmaliger Modell-Download). Die Amazon-Anmeldung liegt im macOS-Schlüsselbund.
+Daten verlassen deinen Mac nur zu Amazon (Notizbücher abrufen, Dateien an den Kindle senden) und zu Hugging Face (einmaliger Modell-Download). Dazu kommen die Webseiten, die du selbst auf die Leseliste setzt. Bibelstellen öffnen ref.ly nur, wenn du ohne Logos darauf klickst. Die Amazon-Anmeldung liegt im macOS-Schlüsselbund.
 
 ## Entwicklung
 
