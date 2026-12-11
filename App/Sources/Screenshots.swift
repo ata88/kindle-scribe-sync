@@ -177,6 +177,19 @@ enum Screenshots {
                 model.sidebar = .all
             }
         }
+        // ⌘K quick open with a query, and the toast
+        model.showQuickOpen = false
+        render(QuickOpenSearchPreview(query: "Hirte").environmentObject(model).tint(Theme.accent),
+               size: NSSize(width: 680, height: 520), dir, "19-quick-open")
+        model.selectedNotebookID = "demo-kickoff"
+        model.sidebar = .all
+        model.showQuickOpen = true
+        await pause(1.2)
+        capture(main, dir, "19b-quick-open-window")
+        model.showQuickOpen = false
+        model.toast("Text kopiert", symbol: "doc.on.doc")
+        await pause(0.6)
+        capture(main, dir, "19c-toast")
         render(SermonSettingsView(service: model.sermons).environmentObject(model).tint(Theme.accent),
                size: NSSize(width: 520, height: 640), dir, "18c-sermon-settings")
         if let s = model.sermons.sermons.first, let url = await model.sermons.preview(s), let doc = PDFDocument(url: url) {
@@ -220,6 +233,8 @@ enum Screenshots {
                 if i % 9 == 0 { model.sidebar = [SidebarItem.tasks, .all, .learning][(i / 9) % 3] }
                 if i % 13 == 0 { model.learningCategory = LearningCategory.allCases[(i / 13) % 4] }
                 if i % 17 == 0 { model.sidebar = .sermons; model.selectedSermonID = model.sermons.sermons.randomElement()?.id }
+                if i % 19 == 0 { model.showQuickOpen.toggle() }
+                if i % 23 == 0 { model.toast("Stress \(i)") }
                 model.scrollTarget = i % 2
                 await pause(0.15)
             }

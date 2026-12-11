@@ -65,8 +65,11 @@ public enum RecognitionPrompt {
     Absätze. Checkboxen als "- [ ]" bzw. "- [x]". Pfeile als →, ←, ↔. \
     Unterstrichene oder umrahmte Wörter als **fett**. Tabellen als Markdown-Tabelle.
     - Zeilen und Leerzeilen wie auf dem Papier (liniert): Jede beschriebene Zeile wird eine Zeile. \
-    Eine frei gelassene Zeile wird genau EINE Leerzeile – nie mehrere, nie weglassen. \
+    Eine frei gelassene Zeile wird genau EINE Leerzeile – nie mehrere, nie weglassen. Wo keine \
+    Zeile frei ist, steht auch keine Leerzeile – auch nicht nach einer Überschrift. \
     Keine Trennlinien wie "---", "***" oder "___" ausgeben.
+    - Eine unterstrichene Zeile, die wie ein Titel über dem Folgenden steht, ist eine Überschrift \
+    (# …); der Text darunter folgt direkt in der nächsten Zeile, wenn auf dem Papier keine Zeile frei ist.
     - Durchgestrichenen Text weglassen. Unsichere Wörter: bester Versuch mit [?] dahinter.
     - Leere Seite: nur "(leere Seite)".
 

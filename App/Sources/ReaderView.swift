@@ -6,6 +6,8 @@ struct ReaderView: View {
     @EnvironmentObject var model: AppModel
     let notebook: NotebookRecord
     @State private var visiblePage: Int?
+    /// The first pages appear at once, the rest a moment later: opening a long notebook feels instant.
+    @State private var revealed = 3
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -16,8 +18,15 @@ struct ReaderView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ReaderHeader(notebook: notebook)
                         .padding(.bottom, 18)
-                    ForEach(notebook.pages) { page in
-                        PageSection(notebook: notebook, page: page, isLast: page.index == notebook.pages.last?.index)
+                    // each page only redraws when its own content changes – not on every
+                    // progress tick, log line or scroll position of the app
+                    let ref = NotebookRef(id: notebook.id, title: notebook.title, pageCount: notebook.pages.count)
+                    let labels = model.settings.pageLabels
+                    let vocab = model.learning.vocabulary.count
+                    ForEach(notebook.pages.prefix(model.scrollTarget != nil ? Int.max : revealed)) { page in
+                        PageSection(notebook: ref, page: page, isLast: page.index == notebook.pages.last?.index,
+                                    pageLabels: labels, vocabularyVersion: vocab, live: model.live)
+                            .equatable()
                             .id(page.index)
                     }
                 }
@@ -34,11 +43,21 @@ struct ReaderView: View {
                 model.inspectorPage = model.scrollTarget ?? 0
                 jump(proxy)
             }
+            .task {
+                guard revealed < notebook.pages.count else { return }
+                try? await Task.sleep(for: .milliseconds(80))
+                revealed = Int.max
+            }
             .onChange(of: visiblePage) { _, page in
-                // follow the reader – unless a page was just picked in the inspector (a short
-                // notebook cannot scroll page 2 to the top, so the reader would report page 1)
-                guard let page, Date().timeIntervalSince(model.inspectorPickedAt) > 1.5 else { return }
+                // follow the reader – only while the original is shown (an app-wide change on every
+                // scrolled page would redraw far too much), and not right after a page was picked
+                // in the inspector (a short notebook cannot scroll page 2 to the top)
+                guard model.showInspector, let page, Date().timeIntervalSince(model.inspectorPickedAt) > 1.5,
+                      model.inspectorPage != page else { return }
                 model.inspectorPage = page
+            }
+            .onChange(of: model.showInspector) { _, shown in
+                if shown, let page = visiblePage, Date().timeIntervalSince(model.inspectorPickedAt) > 1.5 { model.inspectorPage = page }
             }
             .onChange(of: model.scrollTarget) { _, _ in jump(proxy) }
         }
@@ -117,11 +136,28 @@ struct ReaderHeader: View {
 
 // MARK: - Page
 
-struct PageSection: View {
-    @EnvironmentObject var model: AppModel
-    let notebook: NotebookRecord
+/// What a page needs to know about its notebook (not the whole record: a change on another
+/// page must not count as a change of this one).
+struct NotebookRef: Equatable {
+    let id: String
+    let title: String
+    let pageCount: Int
+}
+
+struct PageSection: View, Equatable {
+    let notebook: NotebookRef
     let page: PageRecord
     let isLast: Bool
+    let pageLabels: Bool
+    let vocabularyVersion: Int
+    let live: LivePreview
+    /// Actions go to the app model without observing it.
+    private var model: AppModel { AppModel.shared }
+
+    static func == (a: PageSection, b: PageSection) -> Bool {
+        a.notebook == b.notebook && a.page == b.page && a.isLast == b.isLast && a.pageLabels == b.pageLabels
+            && a.vocabularyVersion == b.vocabularyVersion
+    }
 
     @State private var editing = false
     @State private var draft = ""
@@ -143,7 +179,7 @@ struct PageSection: View {
         .padding(.vertical, 6)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
-        .task(id: "\(page.text)|\(model.learning.vocabulary.count)") {
+        .task(id: "\(page.text)|\(vocabularyVersion)") {
             guard page.status == .recognized else { misspelled = []; suggestions = []; return }
             // words from the personal vocabulary are not spelling mistakes
             let personal = Set(model.learning.vocabulary.map { $0.word.lowercased() })
@@ -156,7 +192,7 @@ struct PageSection: View {
 
     private var header: some View {
         HStack(spacing: 8) {
-            if notebook.pages.count > 1 && model.settings.pageLabels {
+            if notebook.pageCount > 1 && pageLabels {
                 Text(L("Seite %ld", page.index + 1).uppercased())
                     .font(.caption.weight(.semibold)).tracking(0.6)
                     .foregroundStyle(.tertiary)
@@ -170,8 +206,10 @@ struct PageSection: View {
                 .buttonStyle(.plain)
                 .help(L("Automatisch korrigiert oder vorgeschlagen – aus deinen früheren Korrekturen gelernt"))
                 .popover(isPresented: $showLearned, arrowEdge: .bottom) {
-                    LearnedFixesPopover(notebook: notebook, page: page, suggestions: suggestions, isPresented: $showLearned)
-                        .environmentObject(model)
+                    if let nb = model.notebook(notebook.id) {
+                        LearnedFixesPopover(notebook: nb, page: page, suggestions: suggestions, isPresented: $showLearned)
+                            .environmentObject(model)
+                    }
                 }
             }
             if !misspelled.isEmpty && !editing {
@@ -256,8 +294,9 @@ struct PageSection: View {
             case .recognized:
                 BlockStack(notebook: notebook, page: page, misspelled: misspelled)
                     .onTapGesture(count: 2) { startEditing() }
+                    .transition(.opacity)
             case .pending:
-                PendingPageView(notebook: notebook, page: page, waitingText: waitingText, live: model.live)
+                PendingPageView(notebook: notebook, page: page, waitingText: waitingText, live: live)
             case .failed:
                 Surface {
                     VStack(alignment: .leading, spacing: 8) {
@@ -306,13 +345,14 @@ struct PageSection: View {
     private func copy() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(AppModel.pageText(page), forType: .string)
+        model.toast(L("Text kopiert"), symbol: "doc.on.doc")
     }
 }
 
 /// A page that is waiting for / being read by the model. Only this view observes
 /// the live text, so the rest of the reader does not redraw five times a second.
 struct PendingPageView: View {
-    let notebook: NotebookRecord
+    let notebook: NotebookRef
     let page: PageRecord
     let waitingText: String
     @ObservedObject var live: LivePreview
@@ -328,8 +368,11 @@ struct PendingPageView: View {
                 Text(text).font(Theme.bodyFont).lineSpacing(Theme.bodyLineSpacing)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+                    .contentTransition(.interpolate)
+                    .animation(.easeOut(duration: 0.25), value: text)
                 Label(L("Die KI liest diese Seite …"), systemImage: "sparkles")
                     .font(.caption).foregroundStyle(Theme.accent)
+                    .symbolEffect(.pulse)
             } else if page.ocrText != nil {
                 BlockStack(notebook: notebook, page: page, misspelled: []).opacity(0.55)
                 Label(L("Seite wurde ergänzt – wird neu erkannt"), systemImage: "hourglass")
@@ -345,8 +388,7 @@ struct PendingPageView: View {
 // MARK: - Rendered markdown
 
 struct BlockStack: View {
-    @EnvironmentObject var model: AppModel
-    let notebook: NotebookRecord
+    let notebook: NotebookRef
     let page: PageRecord
     let misspelled: Set<String>
 
@@ -382,12 +424,13 @@ struct BlockStack: View {
                     Text("\(n).").font(Theme.bodyFont.monospacedDigit()).foregroundStyle(.secondary)
                 case .check(let done):
                     Button {
-                        model.setTask(TaskItem(notebookID: notebook.id, notebookTitle: notebook.title,
-                                               pageIndex: page.index, line: line, text: text, done: done), done: !done)
+                        AppModel.shared.setTask(TaskItem(notebookID: notebook.id, notebookTitle: notebook.title,
+                                                         pageIndex: page.index, line: line, text: text, done: done), done: !done)
                     } label: {
                         Image(systemName: done ? "checkmark.square.fill" : "square")
                             .foregroundStyle(done ? Theme.accent : .secondary)
                             .contentTransition(.symbolEffect(.replace))
+                            .symbolEffect(.bounce, value: done)
                     }
                     .buttonStyle(.plain)
                     .help(done ? L("Als offen markieren") : L("Als erledigt markieren"))
@@ -433,7 +476,7 @@ struct BlockStack: View {
 
 /// A cropped sketch, centred, at the width it has on the page.
 struct FigureView: View {
-    @EnvironmentObject var model: AppModel
+    private var model: AppModel { AppModel.shared }
     let page: PageRecord
     let figureID: Int
     @State private var zoom = false

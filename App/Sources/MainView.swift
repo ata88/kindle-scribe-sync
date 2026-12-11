@@ -26,6 +26,8 @@ struct MainView: View {
             DetailRoot()
         }
         .searchable(text: $model.search, placement: .sidebar, prompt: Text(L("Suchen")))
+        .overlay { ToastOverlay() }
+        .overlay { QuickOpenOverlay() }
         .modifier(LibraryActionsModifier())
         .toolbar {
             ToolbarItem(placement: .primaryAction) { SyncButton() }
@@ -51,7 +53,11 @@ struct SyncButton: View {
         Button {
             model.syncNow(reason: L("manuell"))
         } label: {
-            if model.isSyncing {
+            if #available(macOS 15.0, *) {
+                // the arrows turn while syncing – no jump to a spinner and back
+                Label(L("Synchronisieren"), systemImage: "arrow.triangle.2.circlepath")
+                    .symbolEffect(.rotate, options: .repeating, isActive: model.isSyncing)
+            } else if model.isSyncing {
                 ProgressView().controlSize(.small).frame(width: 18)
             } else {
                 Label(L("Synchronisieren"), systemImage: "arrow.triangle.2.circlepath")
@@ -59,6 +65,12 @@ struct SyncButton: View {
         }
         .help(L("Jetzt synchronisieren (⌘R)"))
         .disabled(model.isSyncing)
+        .onChange(of: model.isSyncing) { was, now in
+            // only when something happened – the every-few-minutes "all up to date" stays quiet
+            if was && !now && model.lastError == nil && model.lastSyncResult != L("Alles aktuell") {
+                model.toast(model.lastSyncResult, symbol: "checkmark.circle.fill")
+            }
+        }
     }
 }
 

@@ -731,5 +731,15 @@ enum Translations {
         "Wird gelesen, sobald die KI frei ist": "Read as soon as the AI is free",
         "(keine Schrift erkannt – z. B. eine Markierung)": "(no writing recognized – e.g. a mark)",
         "Als nicht übernommen markieren": "Mark as Not Taken Over",
+        "Leerzeilen auf %ld Seite(n) an das Papier angepasst": "Blank lines on %ld page(s) matched to the paper",
+        "Gesichert · in Notizen aktualisiert": "Saved · updated in Notes",
+        "Schnell öffnen …": "Quick Open …",
+        "Notizen, Aufgaben und Predigten durchsuchen": "Search notes, tasks and sermons",
+        "Nichts gefunden": "Nothing found",
+        "Auswählen": "Select",
+        "Schließen": "Close",
+        "%ld Treffer": "%ld results",
+        "Predigt": "Sermon",
+        "Text kopiert": "Text copied",
     ]
 }

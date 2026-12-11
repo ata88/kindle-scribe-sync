@@ -60,6 +60,11 @@ struct AppCommands: Commands {
             Button(L("Diagnose")) { openWindow(id: "diagnostics") }
                 .keyboardShortcut("d", modifiers: [.command, .option])
         }
+        CommandGroup(before: .sidebar) {
+            Button(L("Schnell öffnen …")) { model.showQuickOpen.toggle() }
+                .keyboardShortcut("k")
+            Divider()
+        }
         CommandGroup(after: .sidebar) {
             Button(L("Original ein-/ausblenden")) { model.showInspector.toggle() }
                 .keyboardShortcut("i", modifiers: [.command, .option])
