@@ -73,11 +73,29 @@ enum InlineStyler {
                 a[r].underlineStyle = Text.LineStyle(pattern: .dot, color: .red)
             }
         }
+        for ref in BibleRefs.find(in: s) {
+            guard let r = Range(ref.range, in: a), let url = BibleLinks.url(for: ref.ref) else { continue }
+            a[r].link = url
+            a[r].foregroundColor = Color.accentColor
+            a[r].underlineStyle = Text.LineStyle(pattern: .solid, color: Color.accentColor.opacity(0.35))
+        }
         for m in s.matches(of: #/\S*\[\?\]|\[unleserlich\]|\[illegible\]/#) {
             if let r = Range(m.range, in: a) {
                 a[r].backgroundColor = Color.yellow.opacity(0.28)
             }
         }
         return a
+    }
+}
+
+/// Where a Bible reference opens: in Logos when it is installed, otherwise on ref.ly (which hands over to
+/// Logos or Faithlife on any device).
+enum BibleLinks {
+    static let logosInstalled: Bool = NSWorkspace.shared.urlForApplication(toOpen: URL(string: "logosref:Bible.Jn3.16")!) != nil
+
+    static func url(for ref: BibleRange) -> URL? { logosInstalled ? ref.logosURL : ref.reflyURL }
+
+    static func open(_ ref: BibleRange) {
+        if let url = url(for: ref) { NSWorkspace.shared.open(url) }
     }
 }

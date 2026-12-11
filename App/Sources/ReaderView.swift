@@ -227,6 +227,7 @@ struct PageSection: View, Equatable {
                     }
                 }
             }
+            if !editing, page.status == .recognized { BibleRefsPill(text: page.text) }
             if !misspelled.isEmpty && !editing {
                 Pill(text: misspelled.count == 1 ? L("1 Hinweis") : L("%ld Hinweise", misspelled.count),
                      systemImage: "textformat.abc.dottedunderline", tint: .red)
@@ -735,5 +736,52 @@ enum SpellService {
             .filter { $0.count > 1 && !$0.contains(where: \.isNumber) })
         cache.setObject(words as NSSet, forKey: key)
         return words
+    }
+}
+
+/// The Bible passages of a page as one pill: opens them in Logos and shows sermons on the same passages.
+struct BibleRefsPill: View {
+    let text: String
+
+    var body: some View {
+        let refs = BibleRefsCache.passages(in: text)
+        if !refs.isEmpty {
+            let english = Loc.current == "en"
+            Menu {
+                Section(L("In Logos öffnen")) {
+                    ForEach(refs, id: \.self) { r in
+                        Button(r.display(english: english)) { BibleLinks.open(r) }
+                    }
+                }
+                let sermons = AppModel.shared.sermons.sermons.filter { s in
+                    let p = s.passages
+                    return refs.contains { r in p.contains { $0.overlaps(r) } }
+                }
+                if !sermons.isEmpty {
+                    Section(L("Predigten zu diesen Stellen")) {
+                        ForEach(sermons.prefix(6), id: \.id) { s in
+                            Button(s.title) { AppModel.shared.selectedSermonID = s.id; AppModel.shared.sidebar = .sermons }
+                        }
+                    }
+                }
+            } label: {
+                Pill(text: refs.count == 1 ? refs[0].display(english: english) : L("%ld Bibelstellen", refs.count),
+                     systemImage: "book.closed", tint: .brown)
+            }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+            .help(L("Bibelstellen auf dieser Seite"))
+        }
+    }
+}
+
+enum BibleRefsCache {
+    private final class Box { let value: [BibleRange]; init(_ v: [BibleRange]) { value = v } }
+    private static let cache: NSCache<NSString, Box> = { let c = NSCache<NSString, Box>(); c.countLimit = 2000; return c }()
+
+    static func passages(in text: String) -> [BibleRange] {
+        if let hit = cache.object(forKey: text as NSString) { return hit.value }
+        let v = BibleRefs.passages(in: text)
+        cache.setObject(Box(v), forKey: text as NSString)
+        return v
     }
 }

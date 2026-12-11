@@ -181,6 +181,17 @@ enum Screenshots {
         model.showQuickOpen = false
         render(QuickOpenSearchPreview(query: "Hirte").environmentObject(model).tint(Theme.accent),
                size: NSSize(width: 680, height: 520), dir, "19-quick-open")
+        render(QuickOpenSearchPreview(query: "Joh 10").environmentObject(model).tint(Theme.accent),
+               size: NSSize(width: 680, height: 520), dir, "20b-quick-open-bible")
+        model.sidebar = .all
+        model.selectedNotebookID = "demo-quiet"
+        await pause(1.0)
+        capture(main, dir, "20-bible-refs")
+        if let s = model.sermons.sermons.first(where: { !$0.passages.isEmpty }) {
+            render(PassageNotesCard(sermon: s).environmentObject(model).tint(Theme.accent).padding(20).frame(width: 640),
+                   size: NSSize(width: 680, height: 420), dir, "20c-sermon-passage-notes")
+        }
+        print("bible: quick open \(QuickOpenView.search("Joh 10", model: model).count) hits, sermon passages \(model.sermons.sermons.map { $0.passages.count })")
         model.selectedNotebookID = "demo-kickoff"
         model.sidebar = .all
         model.showQuickOpen = true
@@ -357,6 +368,16 @@ enum Screenshots {
                        status: .failed, error: "Das KI-Modell ist noch nicht geladen."),
         ]
         try? store.save(pending)
+
+        // quiet time: Bible references become links and lead to the sermon on the same passage
+        var quiet = NotebookRecord(id: "demo-quiet", title: "Stille Zeit", folderPath: ["Privat"], modificationTime: "1",
+                                   status: .done, syncedAt: Date().addingTimeInterval(-1800))
+        let quietPNG = page(["Stille Zeit", "Joh 10,11-14", "Ps 23"])
+        quiet.pages = [PageRecord(index: 0, imageHash: "q0",
+                                  imageFile: (try? store.writeImage(quietPNG, notebookID: quiet.id, name: "page-0001.png")) ?? "",
+                                  ocrText: "# Stille Zeit\nJoh 10,11-14 – der gute Hirte kennt die Seinen.\n\n- Vgl. Ps 23,1 und Hes 34,11\n- [ ] Röm 8,28 für Sonntag nachlesen\n\n> Er geht voran, nicht hinterher.",
+                                  status: .recognized, model: "Qwen 3.5 · 9B", recognizedAt: Date())]
+        try? store.save(quiet)
 
         var shopping = NotebookRecord(id: "demo-shopping", title: "Einkauf", modificationTime: "1", status: .done,
                                       syncedAt: Date().addingTimeInterval(-7200))

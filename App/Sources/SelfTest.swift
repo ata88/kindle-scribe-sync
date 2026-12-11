@@ -38,6 +38,11 @@ enum SelfTest {
             check("notes-applescript-compiles", false, error.localizedDescription)
         }
 
+        // Bible references in the reader are links (to Logos, or ref.ly without it)
+        let styled = InlineStyler.attributed("Lies Joh 10,11-14 heute", misspelled: [])
+        let links = styled.runs.compactMap { $0.link?.absoluteString }
+        check("bible-ref-link", links.count == 1 && links[0].hasSuffix("Jn10.11-10.14"), links.joined(separator: ","))
+
         // 2. image pipeline on a synthetic page with a transparent background
         let page = syntheticPage()
         let tools = MacImageTools()

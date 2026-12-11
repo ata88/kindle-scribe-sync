@@ -145,6 +145,24 @@ struct QuickOpenView: View {
             }
         }
         var hits: [Hit] = []
+        // a Bible reference („Joh 10“, „Röm 8,28“) finds every page and sermon on that passage
+        if let ref = BibleRefs.find(in: q).first, ref.text.count >= q.count - 2 {
+            let wanted = ref.ref
+            let english = Loc.current == "en"
+            for nb in model.notebooks {
+                for p in nb.pages where p.status == .recognized {
+                    guard let m = BibleRefs.find(in: p.text).first(where: { $0.ref.overlaps(wanted) }) else { continue }
+                    hits.append(Hit(id: "p:\(nb.id)#\(p.index)", kind: .page,
+                                    title: nb.pages.count > 1 ? "\(nb.title) · \(L("Seite %ld", p.index + 1))" : nb.title,
+                                    detail: snippet(p.text, m.range), notebookID: nb.id, page: p.index, sermonID: nil, score: 400))
+                }
+            }
+            for s in model.sermons.sermons {
+                guard let hit = s.passages.first(where: { $0.overlaps(wanted) }) else { continue }
+                hits.append(Hit(id: "s:" + s.id, kind: .sermon, title: s.title, detail: AttributedString(hit.display(english: english)),
+                                notebookID: nil, page: nil, sermonID: s.id, score: 450))
+            }
+        }
         for nb in model.notebooks {
             if let r = nb.title.range(of: q, options: opts) {
                 let score = r.lowerBound == nb.title.startIndex ? 300 : 200
@@ -171,7 +189,8 @@ struct QuickOpenView: View {
                                 notebookID: nil, page: nil, sermonID: s.id, score: 90))
             }
         }
-        return Array(hits.sorted { ($0.score, $1.title) > ($1.score, $0.title) }.prefix(40))
+        var seen = Set<String>()
+        return Array(hits.sorted { ($0.score, $1.title) > ($1.score, $0.title) }.filter { seen.insert($0.id).inserted }.prefix(40))
     }
 
     /// The line around a match, the match in bold.
