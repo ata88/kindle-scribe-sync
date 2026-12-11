@@ -1,0 +1,293 @@
+commit 4bf03367727b76ad8c54394d3fbea15503582500 job app run 48889983188
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+
+== errors ==
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-11 22:48:27.401 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26058] [0xab8e64280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-11 22:48:27.401 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26058] [0xab8e64280] invalidated after a failed init
+2026-12-11 22:48:27.446 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26058] [0xab8e643c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-11 22:48:30.800 Df Scribe Sync[25780:10ef7] [com.apple.WebKit:ProcessSuspension] 0x9340113a0 - WKRBSAssertionDelegate: assertion was invalidated, error: Error Domain=RBSAssertionErrorDomain Code=1 "Assertions were invalidated, count = 2.
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26092] [0xbdaeec280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26092] [0xbdaeec280] invalidated after a failed init
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26092] [0xbdaeec3c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+
+== tail ==
+== bundle
+ 64M	build/Build/Products/Release/Scribe Sync.app
+2.8M	build/Build/Products/Release/Scribe Sync.app/Contents/Frameworks
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/Info.plist
+ 55M	build/Build/Products/Release/Scribe Sync.app/Contents/MacOS
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/PkgInfo
+5.6M	build/Build/Products/Release/Scribe Sync.app/Contents/Resources
+== MacOS
+total 112936
+drwxr-xr-x  3 runner  staff        96 Dec 11 22:47 .
+drwxr-xr-x  7 runner  staff       224 Dec 11 22:46 ..
+-rwxr-xr-x  1 runner  staff  57822040 Dec 11 22:47 Scribe Sync
+== Frameworks
+libswiftCompatibilitySpan.dylib
+Sparkle.framework
+== Resources (bundles/metallib)
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/de.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/en.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-transformers_Hub.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-crypto_Crypto.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle
+== metallib anywhere
+-rw-r--r--  1 runner  staff  5469872 Dec 11 22:46 build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib
+== self-test
+PASS notes-applescript-compiles
+PASS bible-ref-link – https://ref.ly/Jn10.11-10.14
+PASS pixel-hash-stable – 8a8296d1f5b8fe087e8e5a5dc232049b
+PASS pixel-size – 1240x1754
+PASS figure-crop – crop 368x421 box NormRect(x0: 0.5774193548387097, y0: 0.5347776510832383, x1: 0.8741935483870967, y1: 0.7748004561003421)
+PASS flatten-white-background
+PASS notes-html-figure
+PASS dictionary-Haus – de: true
+PASS dictionary-Hasu – de: false
+PASS dictionary-Rat – de: true
+PASS dictionary-Buro – de: false
+PASS dictionary-Kubanetes – de: false
+PASS dictionary-fur – de: false
+PASS dictionary-house – en: true
+PASS logos-found
+PASS logos-read – ["Der gute Hirte", "Advent: Warten lernen", "Gnade für Müde", "Erntedank 2026"]
+PASS sermon-pdf-pages – 5 pages
+PASS sermon-pdf-size – (446.40000000000003, 595.2)
+PASS sermon-pdf-text – [858, 996, 1167, 537, 28] chars per page: PSALMEN, DIE TRAGEN Der gute Hirte Mo., 7. Dezember 2026 · Gemeinde Mitte · Gottesdienst Ps 23 · Joh 10,11-14 Aus Logos · Stand 11. Dez. 2026, 20:48 ✎ Notizen zu dieser Predigt: Notizbuch „Der gute Hirte“ auf dem Scribe. Diese Lesekopie wird bei Änderungen ersetzt. Einleitung: Wem vertraue ich? Wir 
+PASS draft-notes-found – p0 NormRect(x0: 0.6709090909090909, y0: 0.4201909959072306, x1: 0.9718181818181818, y1: 0.465893587994543); p1 NormRect(x0: 0.07727272727272727, y0: 0.5545702592087313, x1: 0.2827272727272727, y1: 0.6289222373806276)
+PASS draft-notes-context – ten, Freunden? Der 23. Psalm setzt einen ganz ande- ren Anfang. | Gedanke 5: Vertrauen wächst nicht im Kopf, sondern auf dem Weg. Wer dem Hirten folgt, lernt ihn kennen
+PASS draft-unchanged-no-notes – 0
+PASS readability-bundled
+PASS readability-article – Langsam lesen | Beispielblog, 1171 words
+PASS reader-pdf-pages – 11 pages
+PASS reader-pdf-text – BEISPIELBLOG Langsam lesen | Beispielblog Von Anna Beispiel · Beispielblog · 5 Min. Lesezeit Warum Papier anders wirkt Absatz 1: Wer auf dem Scribe liest, liest langsamer und gründlicher. Ohne Werbung
+PASS reader-pdf-complete – 40 of 40 paragraphs found
+PASS reading-url-scheme
+SELFTEST OK
+exit=0
+== send to kindle self-test
+PASS stk-request-signature
+PASS stk-request-complete
+== notes self-test
+PASS notes-created – x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p7
+PASS notes-images-new – images 2, empty 0, in order true
+INFO before update: name=Scribe Sync Selbsttestlookup error -1700 Can’t make length of «class body» of «class note» id "x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p7" of application "Notes" into type Unicode text. target=x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICFolder/p5 targetName=Scribe Sync Selbsttest findNote=ok inFolder=true
+PASS notes-updated-in-place – x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p7
+PASS notes-images-updated – images 2, empty 0, in order true
+NOTES SELFTEST OK
+exit=0
+== screenshots
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 21-reading-list (screencapture)
+capturing 21b-reading-list-settings …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 21b-reading-list-settings (screencapture)
+reading list: ["fetching 0p", "sent 4p", "sent 0p", "sent 0p", "removed 0p"]
+saved 19-quick-open
+saved 20b-quick-open-bible
+capturing 20-bible-refs …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 20-bible-refs (screencapture)
+saved 20c-sermon-passage-notes
+bible: quick open 2 hits, sermon passages [2, 1, 0, 0]
+capturing 19b-quick-open-window …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 19b-quick-open-window (screencapture)
+capturing 19c-toast …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 19c-toast (screencapture)
+saved 18c-sermon-settings
+sermon pdf: 5 pages
+saved 16-learning-chart
+saved 15-propagation
+screenshots written to /Users/runner/work/_temp/shots
+stress round 0
+stress round 25
+== still running after 300 s – where it hangs:
+        106       LayoutEngineBox.sizeThatFits(_:)  (in SwiftUICore) + 144  [0x2337543e8]
+        79       NSPerformVisuallyAtomicChange  (in AppKit) + 128  [0x189d782d8]
+        69       LayoutProxy.size(in:)  (in SwiftUICore) + 244  [0x2330875c8]
+        65       ???  (in SwiftUICore)  load address 0x232cc4000 + 0x19840  [0x232cdd840]
+        65       UnaryLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 1120  [0x2332b4074]
+        41       _FlexFrameLayout.sizeThatFits(in:context:child:)  (in SwiftUICore) + 356  [0x233512a34]
+        41       protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _FlexFrameLayout  (in SwiftUICore) + 60  [0x233513570]
+        36       -[NSView _layoutSubtreeWithOldSize:]  (in AppKit) + 100  [0x189d7cba4]
+        36       ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 872  [0x2332f2264]
+        36       closure #1 in ViewLayoutEngine.sizeThatFits(_:)  (in SwiftUICore) + 272  [0x2332f2564]
+        35       -[NSView _updateConstraintsForSubtreeIfNeededCollectingViewsWithInvalidBaselines:]  (in AppKit) + 372  [0x189db9f9c]
+        35       StackLayout.UnmanagedImplementation.placeChildren(in:)  (in SwiftUICore) + 208  [0x23383aac4]
+        32       __36-[NSView _layoutSubtreeWithOldSize:]_block_invoke  (in AppKit) + 684  [0x18aa60ea4]
+        31       <deduplicated_symbol>  (in SwiftUICore) + 92  [0x233056ee8]
+        29       ???  (in AppKit)  load address 0x189cfe000 + 0x56450c  [0x18a26250c]
+        29       ???  (in AppKit)  load address 0x189cfe000 + 0x564534  [0x18a262534]
+        25       specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)  (in SwiftUICore) + 132  [0x23383c810]
+        23       ???  (in AppKit)  load address 0x189cfe000 + 0x529dec  [0x18a227dec]
+        23       _NSViewLayout  (in AppKit) + 96  [0x189d7cc10]
+        23       __36-[NSView _layoutSubtreeWithOldSize:]_block_invoke  (in AppKit) + 372  [0x18aa60d6c]
+        23       ___NSViewLayout_block_invoke  (in AppKit) + 624  [0x18aa6b078]
+        22       ???  (in AppKit)  load address 0x189cfe000 + 0x5297a0  [0x18a2277a0]
+        21       LayoutEngineBox.explicitAlignment(_:at:)  (in SwiftUICore) + 120  [0x233754598]
+        21       NSViewHierarchyNoteGeometryInWindowDidChange  (in AppKit) + 316  [0x189d542a0]
+        19       __reusableDependencyContextForKey_block_invoke  (in AppKit) + 140  [0x18acc84b0]
+        18       LayoutProxy.dimensions(in:)  (in SwiftUICore) + 248  [0x233088204]
+        18       _PaddingLayout.sizeThatFits(in:context:child:)  (in SwiftUICore) + 208  [0x232f71af8]
+        18       protocol witness for UnaryLayout.sizeThatFits(in:context:child:) in conformance _PaddingLayout  (in SwiftUICore) + 44  [0x232f72634]
+        18       specialized StackLayout.UnmanagedImplementation.sizeChildrenGenerallyWithConcreteMajorProposal(in:minorProposalForChild:)  (in SwiftUICore) + 740  [0x23383b44c]
+        18       withUnsafeMutablePointer<A, B, C>(to:_:)  (in SwiftUICore) + 160  [0x233624ff0]
+        17       StackLayout.UnmanagedImplementation.resize(_:proposal:proxy:)  (in SwiftUICore) + 96  [0x23383ac1c]
+        15       +[NSAnimationContext runAnimationGroup:]  (in AppKit) + 56  [0x189d4df58]
+        15       ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 584  [0x2339f5f7c]
+        14       -[_NSTrackingAreaAKViewHelper updateTrackingAreasWithInvalidCursorRects:]  (in AppKit) + 444  [0x18a7d54a4]
+        14       _NSViewSubViewMutationSafeApply  (in AppKit) + 220  [0x18aa5c4d8]
+        13       -[NSView setFrame:]  (in AppKit) + 300  [0x189d6f434]
+        12       -[NSView _updateConstraintsForSubtreeIfNeededCollectingViewsWithInvalidBaselines:]  (in AppKit) + 204  [0x189db9ef4]
+        12       <deduplicated_symbol>  (in SwiftUI) + 28  [0x1bb57bfcc]
+        12       <deduplicated_symbol>  (in SwiftUI) + 44  [0x1bb55b084]
+        12       @objc NSHostingView.layout()  (in SwiftUI) + 28  [0x1bb561060]
+        12       NSHostingView.layout()  (in SwiftUI) + 480  [0x1bb560ae4]
+        12       __82-[NSView _updateConstraintsForSubtreeIfNeededCollectingViewsWithInvalidBaselines:]_block_invoke  (in AppKit) + 228  [0x189dc61e4]
+        12       closure #1 in NSHostingView.layout()  (in SwiftUI) + 484  [0x1bb560d6c]
+        11       StackLayout.UnmanagedImplementation.resize(_:proposal:proxy:)  (in SwiftUICore) + 132  [0x23383ac40]
+        11       ViewDimensions.subscript.getter  (in SwiftUICore) + 164  [0x232e819c4]
+        11       partial apply for implicit closure #1 in closure #1 in closure #1 in Attribute.init<A>(_:)  (in SwiftUICore) + 32  [0x232f13ad8]
+        10       GraphHost.flushTransactions()  (in SwiftUICore) + 180  [0x23348b760]
+        10       specialized GraphHost.runTransaction(_:do:id:)  (in SwiftUICore) + 368  [0x2334a87a0]
+        10       specialized StackLayout.UnmanagedImplementation.placeChildren1(in:minorProposalForChild:)  (in SwiftUICore) + 108  [0x23383c7f8]
+        10       specialized StackLayout.UnmanagedImplementation.sizeChildrenIdeally(in:minorProposalForChild:)  (in SwiftUICore) + 112  [0x23383fd38]
+        9       ViewLayoutEngine.explicitAlignment(_:at:)  (in SwiftUICore) + 492  [0x2332f2f38]
+        9       closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 420  [0x2339f7bb8]
+        9       closure #1 in ViewGraphRootValueUpdater.render(interval:updateDisplayList:targetTimestamp:)  (in SwiftUICore) + 872  [0x2339f7d7c]
+        9       closure #1 in ViewLayoutEngine.explicitAlignment(_:at:)  (in SwiftUICore) + 208  [0x2332f3088]
+        9       partial apply for closure #1 in ViewLayoutEngine.explicitAlignment(_:at:)  (in SwiftUICore) + 40  [0x2332fa570]
+        9       protocol witness for BodyAccessor.updateBody(of:changed:) in conformance ViewBodyAccessor<A>  (in SwiftUICore) + 16  [0x2330adc00]
+        8       RootGeometry.value.getter  (in SwiftUICore) + 568  [0x233a05a84]
+        8       ViewBodyAccessor.updateBody(of:changed:)  (in SwiftUICore) + 348  [0x2330ad5f0]
+        8       ViewGraphRootValueUpdater._sizeThatFits(_:)  (in SwiftUICore) + 100  [0x2339f6c04]
+        8       ViewGraphRootValueUpdater._updateViewGraph<A>(body:)  (in SwiftUICore) + 232  [0x2339f8ac8]
+exit=137
+== crash reports: /Library/Logs/DiagnosticReports: bsdtar_2026-12-07-053909_Ankas-Virtual-Machine.diag com.apple.MobileSoftwareUpdate.UpdateBrainService_2026-12-01-104326_Ankas-Virtual-Machine.diag com.apple.StreamingUnzipService.privileged_2026-12-01-104044_Ankas-Virtual-Machine.diag curl_2026-12-07-054121_Ankas-Virtual-Machine.diag DiagnosticLogs JetsamEvent-2026-12-01-103622.ips mds_stores_2026-12-07-055009_Ankas-Virtual-Machine.diag Retired shutdown_stall_2026-12-01-103730_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-103937_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-104837_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-105308_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-042327_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-053826_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-055356_Ankas-Virtual-Machine.shutdownStall STExtractionService.privileged_2026-12-07-044711_Ankas-Virtual-Machine.diag STExtractionService.privileged_2026-12-07-051951_Ankas-Virtual-Machine.diag system_installd_2026-12-06-202051_Ankas-Virtual-Machine.diag unxip_2026-12-07-044010_Ankas-Virtual-Machine.diag update_dyld_sim_shared_cache_2026-12-07-045046_Ankas-Virtual-Machine.diag  /Users/runner/Library/Logs/DiagnosticReports: Retired 
+== system log
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-11 22:48:27.386 E  Scribe Sync[25780:10ef3] [com.apple.CFPasteboard:general] WebContent[26058] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1f38f5f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1f38f60b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-11 22:48:27.391 E  Scribe Sync[25780:10ef3] [com.apple.CFPasteboard:general] WebContent[26058] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1f38f5f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1f38f60b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-11 22:48:27.401 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26058] [0xab8e64280] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-12-11 22:48:27.401 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26058] [0xab8e64280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-11 22:48:27.401 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26058] [0xab8e64280] invalidated after a failed init
+2026-12-11 22:48:27.429 Df Scribe Sync[25780:10ef3] [com.apple.AppKit:AutomaticTermination] WebContent[26058] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-11 22:48:27.446 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26058] [0xab8e643c0] activating connection: mach=true listener=false peer=false name=com.apple.tccd.system
+2026-12-11 22:48:27.446 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26058] [0xab8e643c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+--
+2026-12-11 22:48:30.730 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:ProcessSuspension] 0x11a098cd0 - [PID=26058] ProcessThrottler::updateThrottleStateIfNeeded: sending ProcessDidResume IPC because the WebProcess is still processing request to suspend=1 (probable wakeup reason: WebPage_Close)
+2026-12-11 22:48:30.730 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:ProcessSuspension] 0x11a098c40 - [PID=26058] WebProcessProxy::sendProcessDidResume:
+2026-12-11 22:48:30.730 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:Process] 0x11a098c40 - [PID=26058] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-11 22:48:30.731 Df Scribe Sync[25780:111dc] [com.apple.WebKit:ProcessSuspension] WebContent[26058] 0x10c070100 - [sessionID=1] WebProcess::processDidResume:
+2026-12-11 22:48:30.731 Df Scribe Sync[25780:111dc] [com.apple.WebKit:ProcessSuspension] WebContent[26058] 0x10c070100 - [sessionID=1] WebProcess::cancelMarkAllLayersVolatile:
+2026-12-11 22:48:30.731 Df Scribe Sync[25780:111dc] [com.apple.WebKit:Layers] WebContent[26058] 0xab8a74008 - [webPageID=13] WebPage::cancelMarkLayersVolatile:
+2026-12-11 22:48:30.731 Df Scribe Sync[25780:111dc] [com.apple.WebKit:ProcessSuspension] WebContent[26058] 0x10c070100 - [sessionID=1] WebProcess::unfreezeAllLayerTrees: WebProcess is unfreezing all layer trees
+--
+166-25780-715: invalidation reason: 1
+166-25780-711: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 2.
+166-25780-715: invalidation reason: 1
+166-25780-711: invalidation reason: 1}
+2026-12-11 22:48:30.800 Df Scribe Sync[25780:10ef7] [com.apple.WebKit:ProcessSuspension] 0x9340113a0 - WKRBSAssertionDelegate: assertion was invalidated, error: Error Domain=RBSAssertionErrorDomain Code=1 "Assertions were invalidated, count = 2.
+166-25780-715: invalidation reason: 1
+166-25780-711: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 2.
+166-25780-715: invalidation reason: 1
+166-25780-711: invalidation reason: 1}
+2026-12-11 22:48:30.800 Df Scribe Sync[25780:10ef7] [com.apple.sharekit:Framework] Matching dictionary: <private>, attributesArray: <private>
+2026-12-11 22:48:30.800 Df Scribe Sync[25780:10ef7] [com.apple.sharekit:Framework] Discover extensions with attributes <private>
+2026-12-11 22:48:30.800 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:ProcessSuspension] 0x11a098cd0 - [PID=26058] ProcessThrottler::didDisconnectFromProcess:
+2026-12-11 22:48:30.800 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:ProcessSuspension] 0x11a0b4360 - ~ProcessAssertion: Releasing process assertion 'Jetsam Boost' for process with PID=26058
+2026-12-11 22:48:30.800 A  Scribe Sync[25780:10ef7] (PlugInKit) discovery
+2026-12-11 22:48:30.800 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:ProcessSuspension] 0x11a098cd0 - [PID=0] ProcessThrottler::invalidateAllActivities: BEGIN (foregroundActivityCount: 0, backgroundActivityCount: 0)
+--
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-11 22:48:30.858 E  Scribe Sync[25780:10ef3] [com.apple.CFPasteboard:general] WebContent[26092] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1f38f5f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1f38f60b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-11 22:48:30.858 E  Scribe Sync[25780:10ef3] [com.apple.CFPasteboard:general] WebContent[26092] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1f38f5f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1f38f60b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26092] [0xbdaeec280] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26092] [0xbdaeec280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26092] [0xbdaeec280] invalidated after a failed init
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.AppKit:AutomaticTermination] WebContent[26092] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26092] [0xbdaeec3c0] activating connection: mach=true listener=false peer=false name=com.apple.tccd.system
+2026-12-11 22:48:30.858 Df Scribe Sync[25780:10ef3] [com.apple.xpc:connection] WebContent[26092] [0xbdaeec3c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+--
+2026-12-11 22:48:31.170 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:ProcessSuspension] 0x11a099290 - [PID=26092] ProcessThrottler::updateThrottleStateIfNeeded: sending ProcessDidResume IPC because the WebProcess is still processing request to suspend=2 (probable wakeup reason: WebPage_Close)
+2026-12-11 22:48:31.170 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:ProcessSuspension] 0x11a099200 - [PID=26092] WebProcessProxy::sendProcessDidResume:
+2026-12-11 22:48:31.170 Df Scribe Sync[25780:10ef3] [com.apple.WebKit:Process] 0x11a099200 - [PID=26092] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-11 22:48:31.170 Df Scribe Sync[25780:10ef3] (WebKit) WebContent[26098] Installed launch log hook
+total 12800
+-rw-r--r--  1 runner  staff  189819 Dec 11 22:48 0-selftest-reader-1.png
+-rw-r--r--  1 runner  staff  195576 Dec 11 22:48 0-selftest-reader-2.png
+-rw-r--r--  1 runner  staff  132129 Dec 11 22:48 0-selftest-sermon-1.png
+-rw-r--r--  1 runner  staff  150667 Dec 11 22:48 0-selftest-sermon-2.png
+-rw-r--r--  1 runner  staff  174386 Dec 11 22:48 0-selftest-sermon-3.png
+-rw-r--r--@ 1 runner  staff  154089 Dec 11 22:49 1-reader-dark.png
+-rw-r--r--@ 1 runner  staff  159704 Dec 11 22:49 1-reader-light.png
+-rw-r--r--  1 runner  staff   82583 Dec 11 22:50 10-onboarding.png
+-rw-r--r--@ 1 runner  staff  122265 Dec 11 22:49 11-send-to-kindle-dark.png
+-rw-r--r--@ 1 runner  staff  123292 Dec 11 22:49 11-send-to-kindle-light.png
+-rw-r--r--@ 1 runner  staff   93945 Dec 11 22:50 12-kindle-library-dark.png
+-rw-r--r--@ 1 runner  staff   94893 Dec 11 22:49 12-kindle-library-light.png
+-rw-r--r--@ 1 runner  staff   96997 Dec 11 22:49 12a-kindle-library-signin.png
+-rw-r--r--@ 1 runner  staff  123398 Dec 11 22:50 13-learning-dark.png
+-rw-r--r--@ 1 runner  staff  125428 Dec 11 22:49 13-learning-light.png
+-rw-r--r--@ 1 runner  staff  137851 Dec 11 22:49 13b-learning-rules.png
+-rw-r--r--@ 1 runner  staff   96843 Dec 11 22:49 13c-learning-vocabulary.png
+-rw-r--r--@ 1 runner  staff   88483 Dec 11 22:49 13d-learning-style.png
+-rw-r--r--  1 runner  staff   32226 Dec 11 22:50 14-learned-popover.png
+-rw-r--r--  1 runner  staff   28614 Dec 11 22:50 15-propagation.png
+-rw-r--r--  1 runner  staff   24321 Dec 11 22:50 16-learning-chart.png
+-rw-r--r--  1 runner  staff  133278 Dec 11 22:50 17-sermon-pdf-1.png
+-rw-r--r--  1 runner  staff  151729 Dec 11 22:50 17-sermon-pdf-2.png
+-rw-r--r--  1 runner  staff  175484 Dec 11 22:50 17-sermon-pdf-3.png
+-rw-r--r--@ 1 runner  staff  157961 Dec 11 22:50 18-sermons-dark.png
+-rw-r--r--@ 1 runner  staff  158232 Dec 11 22:49 18-sermons-light.png
+-rw-r--r--@ 1 runner  staff  155317 Dec 11 22:49 18b-sermon-preview.png
+-rw-r--r--  1 runner  staff   63143 Dec 11 22:50 18c-sermon-settings.png
+-rw-r--r--@ 1 runner  staff  157332 Dec 11 22:50 18d-sermon-draft-notes.png
+-rw-r--r--  1 runner  staff   69401 Dec 11 22:50 18e-draft-notes-card.png
+-rw-r--r--  1 runner  staff   36938 Dec 11 22:50 19-quick-open.png
+-rw-r--r--@ 1 runner  staff  188640 Dec 11 22:50 19b-quick-open-window.png
+-rw-r--r--@ 1 runner  staff  170330 Dec 11 22:50 19c-toast.png
+-rw-r--r--@ 1 runner  staff  143107 Dec 11 22:49 2-reader-inspector-dark.png
+-rw-r--r--@ 1 runner  staff  150569 Dec 11 22:49 2-reader-inspector-light.png
+-rw-r--r--@ 1 runner  staff  137548 Dec 11 22:50 20-bible-refs.png
+-rw-r--r--  1 runner  staff   33307 Dec 11 22:50 20b-quick-open-bible.png
+-rw-r--r--  1 runner  staff   33461 Dec 11 22:50 20c-sermon-passage-notes.png
+-rw-r--r--@ 1 runner  staff  165456 Dec 11 22:50 21-reading-list.png
+-rw-r--r--@ 1 runner  staff  150610 Dec 11 22:50 21b-reading-list-settings.png
+-rw-r--r--@ 1 runner  staff  147721 Dec 11 22:49 2b-reader-inspector-page2.png
+-rw-r--r--@ 1 runner  staff  136180 Dec 11 22:49 3-figures-dark.png
+-rw-r--r--@ 1 runner  staff  148293 Dec 11 22:49 3-figures-light.png
+-rw-r--r--@ 1 runner  staff  130972 Dec 11 22:49 4-pending-dark.png
+-rw-r--r--@ 1 runner  staff  131295 Dec 11 22:49 4-pending-light.png
+-rw-r--r--@ 1 runner  staff  120329 Dec 11 22:49 5-tasks-dark.png
+-rw-r--r--@ 1 runner  staff  119878 Dec 11 22:49 5-tasks-light.png
+-rw-r--r--@ 1 runner  staff   83442 Dec 11 22:50 6-diagnostics.png
+-rw-r--r--  1 runner  staff   21727 Dec 11 22:50 7-settings-amazon.png
+-rw-r--r--  1 runner  staff   28575 Dec 11 22:50 7-settings-general.png
+-rw-r--r--  1 runner  staff   35696 Dec 11 22:50 7-settings-notes.png
+-rw-r--r--  1 runner  staff   46829 Dec 11 22:50 7-settings-recognition.png
+-rw-r--r--  1 runner  staff   45592 Dec 11 22:50 7-settings-sync.png
+-rw-r--r--  1 runner  staff   28374 Dec 11 22:50 7-settings-updates.png
+-rw-r--r--  1 runner  staff   40887 Dec 11 22:50 8-menubar.png
+-rw-r--r--  1 runner  staff   16504 Dec 11 22:50 9-activity.png
+-rw-r--r--  1 runner  staff  176914 Dec 11 22:48 reader-selftest.pdf
+-rw-r--r--  1 runner  staff  118899 Dec 11 22:48 sermon-selftest.pdf
