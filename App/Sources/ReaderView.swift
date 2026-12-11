@@ -8,6 +8,8 @@ struct ReaderView: View {
     @State private var visiblePage: Int?
     /// The first pages appear at once, the rest a moment later: opening a long notebook feels instant.
     @State private var revealed = 3
+    /// A page that was jumped to glows softly for a moment.
+    @State private var flashPage: Int?
 
     var body: some View {
         ScrollViewReader { proxy in
@@ -25,7 +27,8 @@ struct ReaderView: View {
                     let vocab = model.learning.vocabulary.count
                     ForEach(notebook.pages.prefix(model.scrollTarget != nil ? Int.max : revealed)) { page in
                         PageSection(notebook: ref, page: page, isLast: page.index == notebook.pages.last?.index,
-                                    pageLabels: labels, vocabularyVersion: vocab, live: model.live)
+                                    pageLabels: labels, vocabularyVersion: vocab, live: model.live,
+                                    highlighted: flashPage == page.index)
                             .equatable()
                             .id(page.index)
                     }
@@ -97,6 +100,12 @@ struct ReaderView: View {
         guard let target = model.scrollTarget else { return }
         withAnimation(.snappy) { proxy.scrollTo(target, anchor: .top) }
         DispatchQueue.main.async { model.scrollTarget = nil }
+        guard notebook.pages.count > 1 else { return }
+        withAnimation(.easeOut(duration: 0.2)) { flashPage = target }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.3))
+            withAnimation(.easeOut(duration: 0.7)) { if flashPage == target { flashPage = nil } }
+        }
     }
 }
 
@@ -151,12 +160,13 @@ struct PageSection: View, Equatable {
     let pageLabels: Bool
     let vocabularyVersion: Int
     let live: LivePreview
+    var highlighted = false
     /// Actions go to the app model without observing it.
     private var model: AppModel { AppModel.shared }
 
     static func == (a: PageSection, b: PageSection) -> Bool {
         a.notebook == b.notebook && a.page == b.page && a.isLast == b.isLast && a.pageLabels == b.pageLabels
-            && a.vocabularyVersion == b.vocabularyVersion
+            && a.vocabularyVersion == b.vocabularyVersion && a.highlighted == b.highlighted
     }
 
     @State private var editing = false
@@ -177,6 +187,11 @@ struct PageSection: View, Equatable {
             }
         }
         .padding(.vertical, 6)
+        .background {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Theme.accent.opacity(highlighted ? 0.10 : 0))
+                .padding(.horizontal, -14).padding(.vertical, -4)
+        }
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .task(id: "\(page.text)|\(vocabularyVersion)") {

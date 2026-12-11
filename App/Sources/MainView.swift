@@ -161,6 +161,10 @@ struct SidebarStatus: View {
             .popover(isPresented: $showPanel, arrowEdge: .top) { ActivityPanel().environmentObject(model) }
         }
         .padding(10)
+        // the list scrolls underneath: never let its rows show through the cards
+        .background(alignment: .top) {
+            Rectangle().fill(.regularMaterial).overlay(alignment: .top) { Divider() }
+        }
         .animation(.snappy, value: model.attention)
     }
 }
@@ -301,7 +305,7 @@ struct NotebookListView: View {
         let list = model.listedNotebooks
         List(selection: $model.selectedNotebookID) {
             ForEach(list) { nb in
-                NotebookRow(notebook: nb).tag(nb.id)
+                NotebookRow(notebook: nb).equatable().tag(nb.id)
                     .contextMenu { NotebookActions(notebook: nb) }
             }
         }
@@ -320,7 +324,8 @@ struct NotebookListView: View {
     }
 }
 
-struct NotebookRow: View {
+/// Equatable: a row only redraws when its notebook changed, not on every app-wide update.
+struct NotebookRow: View, Equatable {
     let notebook: NotebookRecord
 
     private var snippet: String {
