@@ -1,0 +1,34 @@
+commit 40c2d920eb2543252cbfd6ec5eecb13d9709ecdd job app run 48883766050
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+
+== errors ==
+
+== tail ==
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild -project ScribeSync.xcodeproj -scheme ScribeSync -configuration Release -derivedDataPath /Users/runner/work/kindle-scribe-sync/kindle-scribe-sync/build -destination platform=macOS,arch=arm64 -skipMacroValidation -skipPackagePluginValidation MARKETING_VERSION=0.0.0 CURRENT_PROJECT_VERSION=130 ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
+
+Build settings from command line:
+    ARCHS = arm64
+    CODE_SIGNING_ALLOWED = NO
+    CURRENT_PROJECT_VERSION = 130
+    MARKETING_VERSION = 0.0.0
+    ONLY_ACTIVE_ARCH = YES
+
+Resolve Package Graph
+
+Fetching from https://github.com/huggingface/swift-transformers
+
+Fetching from https://github.com/sparkle-project/Sparkle
+
+Fetching from https://github.com/ml-explore/mlx-swift-lm
+
+Fetching from https://github.com/swiftlang/swift-syntax.git
+
+Fetching from https://github.com/ml-explore/mlx-swift
+
+Fetching from https://github.com/apple/swift-numerics
+
