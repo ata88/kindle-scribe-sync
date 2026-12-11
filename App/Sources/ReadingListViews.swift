@@ -156,7 +156,6 @@ struct ReadingRow: View {
                 HStack(spacing: 6) {
                     Text(item.site)
                     if let w = item.words { Text("·"); Text(L("%ld Min.", max(1, w / 220))) }
-                    if item.pinned { Image(systemName: "pin.fill").foregroundStyle(Theme.accent) }
                 }
                 .font(.caption).foregroundStyle(.secondary)
                 status
