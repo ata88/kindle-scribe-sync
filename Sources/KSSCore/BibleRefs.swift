@@ -22,6 +22,11 @@ public struct BibleRange: Hashable, Sendable, Codable {
 
     public func overlaps(_ o: BibleRange) -> Bool { book == o.book && span.overlaps(o.span) }
 
+    /// This passage lies wholly within `o` (Ps 23,1-4 within Ps 23).
+    public func isWithin(_ o: BibleRange) -> Bool {
+        book == o.book && o.span.lowerBound <= span.lowerBound && span.upperBound <= o.span.upperBound
+    }
+
     /// "Johannes 10,11–14" / "John 10:11–14".
     public func display(english: Bool) -> String {
         let names = english ? BibleReference.english : BibleReference.german

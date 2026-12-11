@@ -24,20 +24,30 @@ final class SermonPDF: NSObject, WKNavigationDelegate {
         var pages: Int
     }
 
-    static func render(html: String, layout: SermonLayout, footer: String, ruledMargin: Bool) async throws -> Output {
+    /// `prepare` runs before the layout is measured; `baseURL` resolves pictures of a web page.
+    /// With `pageScripts` off nothing in the HTML itself can run (web pages).
+    static func render(html: String, layout: SermonLayout, footer: String, ruledMargin: Bool,
+                       prepare: String? = nil, baseURL: URL? = nil, pageScripts: Bool = true) async throws -> Output {
         let r = SermonPDF()
-        return try await r.run(html: html, layout: layout, footer: footer, ruledMargin: ruledMargin)
+        return try await r.run(html: html, layout: layout, footer: footer, ruledMargin: ruledMargin,
+                               prepare: prepare, baseURL: baseURL, pageScripts: pageScripts)
     }
 
-    private func run(html: String, layout: SermonLayout, footer: String, ruledMargin: Bool) async throws -> Output {
+    private func run(html: String, layout: SermonLayout, footer: String, ruledMargin: Bool,
+                     prepare: String?, baseURL: URL?, pageScripts: Bool) async throws -> Output {
         let width = ScribePage.contentWidth(layout.margin)
         let config = WKWebViewConfiguration()
         config.suppressesIncrementalRendering = true
+        config.defaultWebpagePreferences.allowsContentJavaScript = pageScripts
+        if baseURL != nil { config.websiteDataStore = .nonPersistent() }
         let web = WKWebView(frame: NSRect(x: 0, y: 0, width: width, height: 1000), configuration: config)
         web.navigationDelegate = self
         try await withCheckedThrowingContinuation { (c: CheckedContinuation<Void, Error>) in
             loaded = c
-            web.loadHTMLString(html, baseURL: nil)
+            web.loadHTMLString(html, baseURL: baseURL)
+        }
+        if let prepare {
+            _ = try? await web.callAsyncJavaScript(prepare, arguments: [:], in: nil, contentWorld: .defaultClient)
         }
         // fonts and layout settled; measure every block and its lines
         let script = """
@@ -59,7 +69,7 @@ final class SermonPDF: NSObject, WKNavigationDelegate {
         }
         return [Math.ceil(document.documentElement.scrollHeight), out];
         """
-        guard let result = try await web.callAsyncJavaScript(script, arguments: [:], in: nil, contentWorld: .page) as? [Any],
+        guard let result = try await web.callAsyncJavaScript(script, arguments: [:], in: nil, contentWorld: pageScripts ? .page : .defaultClient) as? [Any],
               let total = (result.first as? NSNumber)?.doubleValue, let raw = result.last as? [[Any]] else {
             throw RenderError.layout("measure")
         }

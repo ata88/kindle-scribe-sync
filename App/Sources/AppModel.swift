@@ -16,6 +16,7 @@ enum SidebarItem: Hashable {
     case sendToKindle, kindleLibrary
     case learning
     case sermons
+    case readingList
 
     var title: String {
         switch self {
@@ -28,6 +29,7 @@ enum SidebarItem: Hashable {
         case .kindleLibrary: return L("Kindle-Bibliothek")
         case .learning: return L("Lernen")
         case .sermons: return L("Predigten")
+        case .readingList: return L("Leseliste")
         }
     }
 
@@ -42,6 +44,7 @@ enum SidebarItem: Hashable {
         case .kindleLibrary: return "books.vertical.circle"
         case .learning: return "brain.head.profile"
         case .sermons: return "book.pages"
+        case .readingList: return "eyeglasses"
         }
     }
 }
@@ -71,6 +74,7 @@ final class AppModel: ObservableObject {
     let sendToKindle: SendToKindleService
     let kindleLibrary: KindleLibraryService
     let sermons: SermonService
+    let readingList: ReadingListService
     let updater = UpdaterController()
     let store: LibraryStore
     let learningStore: LearningStore
@@ -138,6 +142,7 @@ final class AppModel: ObservableObject {
         }
         learningStore = LearningStore(root: store.root, knownWord: { w, c in KnownWords.shared.isKnown(w, context: c) })
         sermons = SermonService(root: store.root, log: log, sender: sendToKindle, library: kindleLibrary)
+        readingList = ReadingListService(root: store.root, log: log, sender: sendToKindle, library: kindleLibrary)
         log.observe { [weak self] event in
             Task { @MainActor in
                 guard let self else { return }
@@ -148,6 +153,7 @@ final class AppModel: ObservableObject {
                           sendToKindle.objectWillChange.eraseToAnyPublisher(),
                           kindleLibrary.objectWillChange.eraseToAnyPublisher(),
                           sermons.objectWillChange.eraseToAnyPublisher(),
+                          readingList.objectWillChange.eraseToAnyPublisher(),
                           settings.objectWillChange.eraseToAnyPublisher(), power.objectWillChange.eraseToAnyPublisher(),
                           updater.objectWillChange.eraseToAnyPublisher()] {
             publisher.receive(on: RunLoop.main).sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
@@ -168,6 +174,7 @@ final class AppModel: ObservableObject {
             return try await self.recognizeImages(images, title: title)
         }
         sermons.start()
+        readingList.start()
         if selectedNotebookID == nil { selectedNotebookID = notebooks.first?.id }
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         log.log(.app, L("Scribe Sync %@ gestartet · %ld GB RAM · %@", v, ModelCatalog.physicalRAMGB, power.state.description))
@@ -294,6 +301,13 @@ final class AppModel: ObservableObject {
 
     @Published var lastSendRejections: [String] = []
 
+    /// A web page to read on the Scribe (bookmarklet, Services menu, dropped link, address field).
+    func readOnScribe(_ text: String) {
+        sidebar = .readingList
+        readingList.add(text)
+        showMainWindow()
+    }
+
     // Kindle library
     enum LibraryAction: Equatable {
         case rename(KindleLibraryItem), delete(KindleLibraryItem)
@@ -346,7 +360,7 @@ final class AppModel: ObservableObject {
         }
         var list: [NotebookRecord]
         switch sidebar ?? .all {
-        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning, .sermons: list = byDate
+        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning, .sermons, .readingList: list = byDate
         case .recent:
             let cutoff = Date().addingTimeInterval(-14 * 86_400)
             list = byDate.filter { ($0.syncedAt ?? .distantPast) > cutoff }

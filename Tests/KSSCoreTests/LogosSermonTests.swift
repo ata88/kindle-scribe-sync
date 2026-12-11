@@ -43,6 +43,8 @@ private func tempDB() -> URL {
         #expect(s.blocks[3].reference == "Psalm 23,1–3" && s.blocks[3].source == "LUT")
         #expect(s.blocks[3].passage == BibleRange(book: 19, chapter: 23, verse: 1, endChapter: 23, endVerse: 3))
         #expect(s.passages.contains(BibleRange(book: 19, chapter: 23)), "the tag „Ps 23“ counts as well")
+        #expect(!s.passages.contains(BibleRange(book: 19, chapter: 23, verse: 1, endChapter: 23, endVerse: 3)),
+                "Ps 23,1–3 lies within Ps 23")
         #expect(s.blocks[4].source == "Kommentar zu den Psalmen")
     }
 

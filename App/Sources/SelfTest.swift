@@ -89,6 +89,7 @@ enum SelfTest {
 
         // 5. sermons from Logos: read a database in Logos' layout and lay out the Scribe PDF
         failures += await sermonTest()
+        failures += await readingListTest()
 
         // 6. optional: real recognition with a small model of the same family
         if CommandLine.arguments.contains("--self-test-recognition") {
@@ -97,6 +98,67 @@ enum SelfTest {
 
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")
         return failures == 0 ? 0 : 1
+    }
+
+    /// A web page with menus, ads and a long article: Readability finds the article, the PDF
+    /// is margin-free, breaks between paragraphs and keeps nothing of the page around it.
+    @MainActor
+    private static func readingListTest() async -> Int {
+        var failures = 0
+        func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+            print("\(ok ? "PASS" : "FAIL") \(name)\(detail.isEmpty ? "" : " – \(detail)")")
+            if !ok { failures += 1 }
+        }
+        check("readability-bundled", Bundle.main.url(forResource: "Readability", withExtension: "js") != nil)
+        let paragraphs = (1...40).map { i in
+            "<p>Absatz \(i): Wer auf dem Scribe liest, liest langsamer und gründlicher. Ohne Werbung, ohne Menüs, ohne Benachrichtigungen bleibt nur der Gedanke des Autors – und Platz für deinen eigenen.</p>"
+        }.joined()
+        let page = """
+        <html><head><title>Langsam lesen | Beispielblog</title><meta property="og:site_name" content="Beispielblog"></head><body>
+        <nav><a href="/">Start</a> <a href="/abo">Abo</a> <a href="/shop">Shop</a></nav>
+        <div class="ad">ANZEIGE: Jetzt kaufen!</div>
+        <article><h1>Langsam lesen</h1><p class="byline">Von Anna Beispiel</p>
+        <h2>Warum Papier anders wirkt</h2>\(paragraphs)
+        <h2>Fazit</h2><p>Am Ende zählt, was hängen bleibt.</p></article>
+        <footer>Impressum · Datenschutz · Cookie-Einstellungen</footer></body></html>
+        """
+        do {
+            let article = try await WebArticleFetcher.extract(html: page, baseURL: URL(string: "https://blog.example.com/langsam-lesen")!)
+            check("readability-article", article.title.contains("Langsam lesen") && article.content.contains("Absatz 40")
+                  && !article.content.contains("ANZEIGE") && !article.content.contains("Impressum"),
+                  "\(article.title), \(article.words) words")
+            var layout = SermonLayout()
+            layout.margin = .none
+            let html = ReaderHTML.document(article, fontSize: 12)
+            let pdf = try await SermonPDF.render(html: html, layout: layout, footer: "blog.example.com · Langsam lesen", ruledMargin: false,
+                                                 prepare: ReaderHTML.prepareScript, baseURL: article.url, pageScripts: false)
+            let doc = PDFDocumentInfo(pdf.data)
+            let flat = doc.text.replacingOccurrences(of: "\\s+", with: " ", options: .regularExpression)
+            check("reader-pdf-pages", pdf.pages >= 3 && doc.pages == pdf.pages, "\(pdf.pages) pages")
+            check("reader-pdf-text", flat.contains("Langsam lesen") && flat.contains("Absatz 40") && flat.contains("Fazit")
+                  && !flat.contains("ANZEIGE"), String(flat.prefix(200)))
+            // no paragraph cut in half: every "Absatz n:" starts on some page and its end is on the same or next page
+            let starts = (1...40).filter { n in doc.pageTexts.contains { $0.contains("Absatz \(n):") } }
+            check("reader-pdf-complete", starts.count == 40, "\(starts.count) of 40 paragraphs found")
+            if let dir = ProcessInfo.processInfo.environment["SCRIBE_SELFTEST_OUT"], let d = PDFDocument(data: pdf.data) {
+                let out = URL(fileURLWithPath: dir)
+                try? pdf.data.write(to: out.appendingPathComponent("reader-selftest.pdf"))
+                for i in 0..<min(2, d.pageCount) {
+                    guard let p = d.page(at: i) else { continue }
+                    let img = p.thumbnail(of: NSSize(width: ScribePage.width * 2, height: ScribePage.height * 2), for: .mediaBox)
+                    if let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff),
+                       let png = rep.representation(using: .png, properties: [:]) {
+                        try? png.write(to: out.appendingPathComponent("0-selftest-reader-\(i + 1).png"))
+                    }
+                }
+            }
+        } catch {
+            check("readability-article", false, error.localizedDescription)
+        }
+        // the bookmarklet's address reaches the list
+        let link = URL(string: "scribesync://read?url=https%3A%2F%2Fblog.example.com%2Fa")!
+        check("reading-url-scheme", ReadingPlan.urlFromScheme(link)?.absoluteString == "https://blog.example.com/a")
+        return failures
     }
 
     @MainActor

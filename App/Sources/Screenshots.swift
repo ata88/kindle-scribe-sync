@@ -177,6 +177,16 @@ enum Screenshots {
                 model.sidebar = .all
             }
         }
+        // the reading list: a page on the Scribe (real reader PDF), one on its way, one cleaned up
+        await prepareReadingListShowcase(model)
+        model.sidebar = .readingList
+        await pause(1.5)
+        capture(main, dir, "21-reading-list")
+        model.readingList.selectedID = nil
+        await pause(0.8)
+        capture(main, dir, "21b-reading-list-settings")
+        print("reading list: \(model.readingList.items.map { "\($0.state.rawValue) \($0.pages ?? 0)p" })")
+
         // ⌘K quick open with a query, and the toast
         model.showQuickOpen = false
         render(QuickOpenSearchPreview(query: "Hirte").environmentObject(model).tint(Theme.accent),
@@ -270,6 +280,39 @@ enum Screenshots {
                 st.records[s.id] = r
             }
         }
+    }
+
+    private static func prepareReadingListShowcase(_ model: AppModel) async {
+        let rl = model.readingList
+        let now = Date()
+        let body = (1...14).map { i in
+            "<p>\(i == 1 ? "Wer auf Papier liest, liest anders." : "Absatz \(i).") Tiefes Lesen braucht Zeit und Ruhe – und einen Ort ohne Benachrichtigungen. Der Scribe ist so ein Ort: kein Feed, kein Werbebanner, nur der Text.</p>"
+        }.joined()
+        let page = "<html><head><title>Die Kunst des langsamen Lesens</title></head><body><nav>Start · Abo</nav><article><h1>Die Kunst des langsamen Lesens</h1><p class=\"byline\">Von Anna Beispiel</p><h2>Warum Papier anders wirkt</h2>\(body)<blockquote>Lesen ist Denken mit fremdem Gehirn.</blockquote></article></body></html>"
+        var sent = ReadingItem(id: "demo-read-1", url: "https://blog.example.com/langsam-lesen", title: "Die Kunst des langsamen Lesens",
+                               site: "blog.example.com", addedAt: now.addingTimeInterval(-3 * 86_400), state: .sent)
+        sent.sentAt = sent.addedAt; sent.kindleTitle = sent.title; sent.byline = "Anna Beispiel"
+        sent.excerpt = "Tiefes Lesen braucht Zeit und Ruhe – und einen Ort ohne Benachrichtigungen."
+        if let a = try? await WebArticleFetcher.extract(html: page, baseURL: URL(string: sent.url)!) {
+            var layout = SermonLayout(); layout.margin = .none
+            if let out = try? await SermonPDF.render(html: ReaderHTML.document(a), layout: layout, footer: "blog.example.com · " + a.title,
+                                                     ruledMargin: false, prepare: ReaderHTML.prepareScript, baseURL: a.url, pageScripts: false) {
+                try? out.data.write(to: rl.store.folder.appendingPathComponent(sent.id + ".pdf"))
+                sent.fileName = sent.id + ".pdf"; sent.pages = out.pages; sent.words = a.words
+            }
+        }
+        var pinned = ReadingItem(id: "demo-read-2", url: "https://theologie.example.org/psalm-23", title: "Psalm 23 im Zusammenhang gelesen",
+                                 site: "theologie.example.org", addedAt: now.addingTimeInterval(-12 * 86_400), state: .sent, pinned: true)
+        pinned.sentAt = pinned.addedAt; pinned.words = 2400; pinned.kindleTitle = pinned.title
+        var soon = ReadingItem(id: "demo-read-3", url: "https://news.example.com/kirche-und-ki", title: "Was KI für Gemeinden bedeutet",
+                               site: "news.example.com", addedAt: now.addingTimeInterval(-13 * 86_400), state: .sent)
+        soon.sentAt = soon.addedAt; soon.words = 1300; soon.kindleTitle = soon.title
+        let fetching = ReadingItem(id: "demo-read-4", url: "https://zeit.example.de/wissen/schlaf", title: "", site: "zeit.example.de", addedAt: now, state: .fetching)
+        var removed = ReadingItem(id: "demo-read-5", url: "https://blog.example.com/fokus", title: "Fokus in lauten Zeiten",
+                                  site: "blog.example.com", addedAt: now.addingTimeInterval(-20 * 86_400), state: .removed)
+        removed.removedAt = now.addingTimeInterval(-5 * 86_400)
+        rl.update { $0.items = [removed, soon, pinned, sent, fetching] }
+        rl.selectedID = sent.id
     }
 
     private static func pause(_ seconds: Double) async {

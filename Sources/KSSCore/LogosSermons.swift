@@ -101,7 +101,11 @@ public struct Sermon: Hashable, Sendable, Identifiable {
         var seen = Set<BibleRange>()
         let fromBlocks = blocks.compactMap(\.passage)
         let fromText = BibleRefs.passages(in: (tags + blocks.map(\.plainText)).joined(separator: "\n"))
-        return (fromBlocks + fromText).filter { seen.insert($0).inserted }
+        let all = (fromBlocks + fromText).filter { seen.insert($0).inserted }
+        // the widest only: „Ps 23“ covers „Ps 23,1–4“
+        return all.enumerated().filter { i, r in
+            !all.enumerated().contains { j, o in j != i && r.isWithin(o) && !(o.isWithin(r) && j > i) }
+        }.map(\.element)
     }
 }
 

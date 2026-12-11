@@ -30,7 +30,10 @@ targets:
     sources:
       - path: Sources
       - path: Resources
-        excludes: ["Info.plist"]
+        excludes: ["Info.plist", "Readability/**"]
+      # Mozilla Readability (Apache-2.0) finds the article on a web page for the reading list
+      - path: Resources/Readability
+        buildPhase: resources
     info:
       path: Resources/Info.plist
       properties:
@@ -47,6 +50,18 @@ targets:
         NSAppleEventsUsageDescription: "Scribe Sync schreibt deine erkannten Kindle-Scribe-Notizen in die App Notizen und aktualisiert sie dort. Wenn du „Per E-Mail senden“ wählst, verschickt Scribe Sync Dateien über die App Mail an deinen Kindle."
         # files can be dropped on the Dock icon / opened with the app to send them to the Kindle;
         # rank "Alternate": Scribe Sync never becomes the default app for these types
+        # scribesync://read?url=… – the bookmarklet sends the open web page to the reading list
+        CFBundleURLTypes:
+          - CFBundleURLName: io.github.ata88.scribesync.read
+            CFBundleURLSchemes: [scribesync]
+        # Services menu: send a selected link or text with a link to the reading list
+        NSServices:
+          - NSMenuItem:
+              default: Auf dem Scribe lesen
+            NSMessage: readOnScribe
+            NSPortName: Scribe Sync
+            NSSendTypes: [public.url, public.utf8-plain-text, NSStringPboardType]
+            NSRequiredContext: {}
         CFBundleDocumentTypes:
           - CFBundleTypeName: Kindle Document
             CFBundleTypeRole: Viewer
