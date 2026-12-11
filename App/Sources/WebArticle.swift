@@ -84,7 +84,8 @@ final class WebArticleFetcher: NSObject, WKNavigationDelegate {
               let content = obj["content"], !content.isEmpty else { throw FetchError.noArticle }
         func value(_ k: String) -> String? { obj[k].flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : $0 } }
         let final = value("url").flatMap(URL.init(string:)) ?? url
-        return .article(ReaderArticle(title: value("title") ?? ReadingPlan.site(of: final), byline: value("byline"),
+        let title = value("title").map { ReadingPlan.cleanTitle($0, siteName: value("site"), url: final) }
+        return .article(ReaderArticle(title: title.flatMap { $0.isEmpty ? nil : $0 } ?? ReadingPlan.site(of: final), byline: value("byline"),
                                       siteName: value("site"), excerpt: value("excerpt"), published: value("published"),
                                       content: content, url: final))
     }

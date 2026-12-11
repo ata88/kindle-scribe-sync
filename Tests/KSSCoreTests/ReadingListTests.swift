@@ -60,6 +60,14 @@ import Testing
         #expect(ReadingPlan.site(of: URL(string: "https://www.spiegel.de/x")!) == "spiegel.de")
     }
 
+    @Test func titlesLoseTheSiteName() {
+        let u = URL(string: "https://blog.example.com/x")!
+        #expect(ReadingPlan.cleanTitle("Langsam lesen | Beispielblog", siteName: "Beispielblog", url: u) == "Langsam lesen")
+        #expect(ReadingPlan.cleanTitle("SPIEGEL – Die Lage am Morgen", siteName: nil, url: URL(string: "https://www.spiegel.de/a")!) == "Die Lage am Morgen")
+        #expect(ReadingPlan.cleanTitle("Warum wir lesen - ZEIT ONLINE", siteName: "ZEIT ONLINE", url: URL(string: "https://www.zeit.de/a")!) == "Warum wir lesen")
+        #expect(ReadingPlan.cleanTitle("Gnade – und was sie kostet", siteName: "Blog", url: u) == "Gnade – und was sie kostet", "a dash in the title stays")
+    }
+
     @Test func readerPageIsSafeAndMarginFree() {
         let a = ReaderArticle(title: "Ein <Titel>", byline: "Anna Beispiel", siteName: "Beispiel",
                               published: "2026-11-03T08:00:00Z",

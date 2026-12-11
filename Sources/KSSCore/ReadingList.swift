@@ -188,6 +188,28 @@ public enum ReadingPlan {
     /// The bookmarklet: sends the page that is open in the browser.
     public static let bookmarklet = "javascript:location.href='scribesync://read?url='+encodeURIComponent(location.href)"
 
+    /// „Langsam lesen | Beispielblog“ → „Langsam lesen“: the site's name is not part of the title.
+    public static func cleanTitle(_ title: String, siteName: String?, url: URL) -> String {
+        let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        let host = site(of: url).lowercased()
+        let hostName = host.split(separator: ".").first.map(String.init) ?? host
+        func isSite(_ part: String) -> Bool {
+            let p = part.trimmingCharacters(in: .whitespaces).lowercased()
+            guard !p.isEmpty else { return false }
+            let squeezed = p.replacingOccurrences(of: " ", with: "")
+            return p == siteName?.lowercased().trimmingCharacters(in: .whitespaces) || p == host
+                || squeezed == hostName || squeezed == host.replacingOccurrences(of: ".", with: "")
+                || host.hasPrefix(squeezed + ".")
+        }
+        for sep in [" | ", " – ", " — ", " - ", " · ", " :: "] {
+            let parts = t.components(separatedBy: sep)
+            guard parts.count >= 2 else { continue }
+            if isSite(parts.last!) { return parts.dropLast().joined(separator: sep).trimmingCharacters(in: .whitespaces) }
+            if isSite(parts.first!) { return parts.dropFirst().joined(separator: sep).trimmingCharacters(in: .whitespaces) }
+        }
+        return t
+    }
+
     public static func site(of url: URL) -> String {
         var host = url.host ?? ""
         if host.hasPrefix("www.") { host.removeFirst(4) }
@@ -234,13 +256,13 @@ public enum ReaderHTML {
         <html lang="\(english ? "en" : "de")"><head><meta charset="utf-8">
         <style>
         html, body { margin: 0; padding: 0; background: #fff; color: #000; }
-        body { font-family: "Iowan Old Style", Charter, Georgia, serif; font-size: \(fmt(fontSize))pt; line-height: 1.5;
+        body { font-family: "Iowan Old Style", Charter, Georgia, serif; font-size: \(fmt(fontSize))px; line-height: 1.5;
                -webkit-hyphens: auto; hyphens: auto; text-rendering: optimizeLegibility; }
-        .head { margin: 0 0 14pt 0; padding-bottom: 10pt; border-bottom: 0.6pt solid #000; }
-        .head .site { font: 600 \(fmt(fontSize * 0.68))pt "Avenir Next", Helvetica, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
-        .head h1 { font-size: \(fmt(fontSize * 1.75))pt; line-height: 1.18; margin: 4pt 0 6pt 0; font-weight: 700; -webkit-hyphens: manual; }
-        .head .meta { font: \(fmt(fontSize * 0.78))pt "Avenir Next", Helvetica, sans-serif; color: #222; }
-        .head .lede { font-style: italic; margin-top: 8pt; }
+        .head { margin: 0 0 14px 0; padding-bottom: 10px; border-bottom: 0.6px solid #000; }
+        .head .site { font: 600 \(fmt(fontSize * 0.68))px "Avenir Next", Helvetica, sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+        .head h1 { font-size: \(fmt(fontSize * 1.75))px; line-height: 1.18; margin: 4px 0 6px 0; font-weight: 700; -webkit-hyphens: manual; }
+        .head .meta { font: \(fmt(fontSize * 0.78))px "Avenir Next", Helvetica, sans-serif; color: #222; }
+        .head .lede { font-style: italic; margin-top: 8px; }
         p { margin: 0 0 0.75em 0; text-align: justify; }
         h1, h2, h3, h4, h5, h6 { line-height: 1.25; margin: 1.1em 0 0.4em 0; -webkit-hyphens: manual; }
         h2 { font-size: 1.32em; } h3 { font-size: 1.15em; } h4, h5, h6 { font-size: 1em; }
@@ -248,17 +270,17 @@ public enum ReaderHTML {
         img, svg, video, picture { max-width: 100% !important; height: auto !important; max-height: 470px; object-fit: contain;
                display: block; margin: 0.4em auto; }
         figure { margin: 0.8em 0; }
-        figcaption { font: \(fmt(fontSize * 0.75))pt "Avenir Next", Helvetica, sans-serif; color: #222; text-align: center; margin-top: 3pt; }
-        blockquote { margin: 0.8em 0; padding-left: 0.9em; border-left: 2pt solid #000; font-style: italic; }
+        figcaption { font: \(fmt(fontSize * 0.75))px "Avenir Next", Helvetica, sans-serif; color: #222; text-align: center; margin-top: 3px; }
+        blockquote { margin: 0.8em 0; padding-left: 0.9em; border-left: 2px solid #000; font-style: italic; }
         pre, code { font-family: Menlo, monospace; font-size: 0.82em; }
-        pre { white-space: pre-wrap; word-wrap: break-word; background: #f1f1f1; padding: 6pt; }
+        pre { white-space: pre-wrap; word-wrap: break-word; background: #f1f1f1; padding: 6px; }
         ul, ol { margin: 0 0 0.75em 0; padding-left: 1.3em; }
         li { margin: 0.15em 0; }
         table { border-collapse: collapse; width: 100%; font-size: 0.86em; margin: 0.6em 0; }
-        td, th { border: 0.5pt solid #444; padding: 3pt 4pt; vertical-align: top; }
-        hr { border: 0; border-top: 0.6pt solid #000; margin: 1em 0; }
-        .src { margin-top: 18pt; padding-top: 6pt; border-top: 0.4pt solid #000;
-               font: \(fmt(fontSize * 0.7))pt "Avenir Next", Helvetica, sans-serif; color: #222; word-break: break-all; }
+        td, th { border: 0.5px solid #444; padding: 3px 4px; vertical-align: top; }
+        hr { border: 0; border-top: 0.6px solid #000; margin: 1em 0; }
+        .src { margin-top: 18px; padding-top: 6px; border-top: 0.4px solid #000;
+               font: \(fmt(fontSize * 0.7))px "Avenir Next", Helvetica, sans-serif; color: #222; word-break: break-all; }
         </style></head><body>
         <div class="head">
         <div class="site">\(escape(site))</div>
