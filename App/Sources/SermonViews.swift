@@ -664,13 +664,15 @@ struct PassageNotesCard: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Label(L("Notizen zu diesen Bibelstellen"), systemImage: "book.closed").font(.headline)
                     // the sermon's passages, each opens in Logos
-                    FlowRow(spacing: 6) {
-                        ForEach(passages, id: \.self) { r in
-                            Button { BibleLinks.open(r) } label: {
-                                Pill(text: r.display(english: english), systemImage: "book.closed", tint: .brown)
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(passages, id: \.self) { r in
+                                Button { BibleLinks.open(r) } label: {
+                                    Pill(text: r.display(english: english), systemImage: "book.closed", tint: .brown)
+                                }
+                                .buttonStyle(.plain)
+                                .help(L("In Logos öffnen"))
                             }
-                            .buttonStyle(.plain)
-                            .help(L("In Logos öffnen"))
                         }
                     }
                     if hits.isEmpty {

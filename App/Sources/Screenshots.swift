@@ -253,11 +253,17 @@ enum Screenshots {
                 if i % 7 == 0 { NSApp.appearance = NSAppearance(named: i % 14 == 0 ? .darkAqua : .aqua) }
                 if i % 9 == 0 { model.sidebar = [SidebarItem.tasks, .all, .learning][(i / 9) % 3] }
                 if i % 13 == 0 { model.learningCategory = LearningCategory.allCases[(i / 13) % 4] }
-                if i % 17 == 0 { model.sidebar = .sermons; model.selectedSermonID = model.sermons.sermons.randomElement()?.id }
+                if i % 17 == 0, !model.sermons.sermons.isEmpty {   // every sermon in turn, with and without passages
+                    model.sidebar = .sermons
+                    model.selectedSermonID = model.sermons.sermons[(i / 17) % model.sermons.sermons.count].id
+                }
+                if i % 29 == 0 { model.sidebar = .readingList; model.readingList.selectedID = i % 58 == 0 ? nil : "demo-read-1" }
                 if i % 19 == 0 { model.showQuickOpen.toggle() }
                 if i % 23 == 0 { model.toast("Stress \(i)") }
                 model.scrollTarget = i % 2
                 await pause(0.15)
+                // where it was, should the next round hang
+                print("stress \(i): \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") sermon=\(model.selectedSermonID ?? "-") size=\(Int(main.frame.width))x\(Int(main.frame.height))")
             }
             print("stress done")
         }
