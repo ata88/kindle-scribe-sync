@@ -22,7 +22,19 @@ enum MarkdownParser {
 /// Inline formatting (**bold**, *italic*, `code`, uncertain words) plus the
 /// red dotted underline for words the spell checker does not know.
 enum InlineStyler {
+    private final class Box { let value: AttributedString; init(_ v: AttributedString) { value = v } }
+    private static let cache: NSCache<NSString, Box> = { let c = NSCache<NSString, Box>(); c.countLimit = 4000; return c }()
+
+    /// Cached: long notebooks lay out the same lines again on every scroll and resize.
     static func attributed(_ text: String, misspelled: Set<String>, base: Font = Theme.bodyFont) -> AttributedString {
+        let key = (misspelled.isEmpty ? text : text + "\u{1F}" + misspelled.sorted().joined(separator: ",")) as NSString
+        if let hit = cache.object(forKey: key) { return hit.value }
+        let value = build(text, misspelled: misspelled)
+        cache.setObject(Box(value), forKey: key)
+        return value
+    }
+
+    private static func build(_ text: String, misspelled: Set<String>) -> AttributedString {
         var result = AttributedString()
         var rest = Substring(text)
         // tokens: **bold**, *italic*, `code`
@@ -61,11 +73,29 @@ enum InlineStyler {
                 a[r].underlineStyle = Text.LineStyle(pattern: .dot, color: .red)
             }
         }
+        for ref in BibleRefs.find(in: s) {
+            guard let r = Range(ref.range, in: a), let url = BibleLinks.url(for: ref.ref) else { continue }
+            a[r].link = url
+            a[r].foregroundColor = Color.accentColor
+            a[r].underlineStyle = Text.LineStyle(pattern: .solid, color: Color.accentColor.opacity(0.35))
+        }
         for m in s.matches(of: #/\S*\[\?\]|\[unleserlich\]|\[illegible\]/#) {
             if let r = Range(m.range, in: a) {
                 a[r].backgroundColor = Color.yellow.opacity(0.28)
             }
         }
         return a
+    }
+}
+
+/// Where a Bible reference opens: in Logos when it is installed, otherwise on ref.ly (which hands over to
+/// Logos or Faithlife on any device).
+enum BibleLinks {
+    static let logosInstalled: Bool = NSWorkspace.shared.urlForApplication(toOpen: URL(string: "logosref:Bible.Jn3.16")!) != nil
+
+    static func url(for ref: BibleRange) -> URL? { logosInstalled ? ref.logosURL : ref.reflyURL }
+
+    static func open(_ ref: BibleRange) {
+        if let url = url(for: ref) { NSWorkspace.shared.open(url) }
     }
 }

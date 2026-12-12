@@ -177,6 +177,40 @@ enum Screenshots {
                 model.sidebar = .all
             }
         }
+        // the reading list: a page on the Scribe (real reader PDF), one on its way, one cleaned up
+        await prepareReadingListShowcase(model)
+        model.sidebar = .readingList
+        await pause(1.5)
+        capture(main, dir, "21-reading-list")
+        model.readingList.selectedID = nil
+        await pause(0.8)
+        capture(main, dir, "21b-reading-list-settings")
+        print("reading list: \(model.readingList.items.map { "\($0.state.rawValue) \($0.pages ?? 0)p" })")
+
+        // ⌘K quick open with a query, and the toast
+        model.showQuickOpen = false
+        render(QuickOpenSearchPreview(query: "Hirte").environmentObject(model).tint(Theme.accent),
+               size: NSSize(width: 680, height: 520), dir, "19-quick-open")
+        render(QuickOpenSearchPreview(query: "Joh 10").environmentObject(model).tint(Theme.accent),
+               size: NSSize(width: 680, height: 520), dir, "20b-quick-open-bible")
+        model.sidebar = .all
+        model.selectedNotebookID = "demo-quiet"
+        await pause(1.0)
+        capture(main, dir, "20-bible-refs")
+        if let s = model.sermons.sermons.first(where: { !$0.passages.isEmpty }) {
+            render(PassageNotesCard(sermon: s).environmentObject(model).tint(Theme.accent).padding(20).frame(width: 640),
+                   size: NSSize(width: 680, height: 420), dir, "20c-sermon-passage-notes")
+        }
+        print("bible: quick open \(QuickOpenView.search("Joh 10", model: model).count) hits, sermon passages \(model.sermons.sermons.map { $0.passages.count })")
+        model.selectedNotebookID = "demo-kickoff"
+        model.sidebar = .all
+        model.showQuickOpen = true
+        await pause(1.2)
+        capture(main, dir, "19b-quick-open-window")
+        model.showQuickOpen = false
+        model.toast("Text kopiert", symbol: "doc.on.doc")
+        await pause(0.6)
+        capture(main, dir, "19c-toast")
         render(SermonSettingsView(service: model.sermons).environmentObject(model).tint(Theme.accent),
                size: NSSize(width: 520, height: 640), dir, "18c-sermon-settings")
         if let s = model.sermons.sermons.first, let url = await model.sermons.preview(s), let doc = PDFDocument(url: url) {
@@ -219,9 +253,17 @@ enum Screenshots {
                 if i % 7 == 0 { NSApp.appearance = NSAppearance(named: i % 14 == 0 ? .darkAqua : .aqua) }
                 if i % 9 == 0 { model.sidebar = [SidebarItem.tasks, .all, .learning][(i / 9) % 3] }
                 if i % 13 == 0 { model.learningCategory = LearningCategory.allCases[(i / 13) % 4] }
-                if i % 17 == 0 { model.sidebar = .sermons; model.selectedSermonID = model.sermons.sermons.randomElement()?.id }
+                if i % 17 == 0, !model.sermons.sermons.isEmpty {   // every sermon in turn, with and without passages
+                    model.sidebar = .sermons
+                    model.selectedSermonID = model.sermons.sermons[(i / 17) % model.sermons.sermons.count].id
+                }
+                if i % 29 == 0 { model.sidebar = .readingList; model.readingList.selectedID = i % 58 == 0 ? nil : "demo-read-1" }
+                if i % 19 == 0 { model.showQuickOpen.toggle() }
+                if i % 23 == 0 { model.toast("Stress \(i)") }
                 model.scrollTarget = i % 2
                 await pause(0.15)
+                // where it was, should the next round hang
+                print("stress \(i): \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") sermon=\(model.selectedSermonID ?? "-") size=\(Int(main.frame.width))x\(Int(main.frame.height))")
             }
             print("stress done")
         }
@@ -244,6 +286,39 @@ enum Screenshots {
                 st.records[s.id] = r
             }
         }
+    }
+
+    private static func prepareReadingListShowcase(_ model: AppModel) async {
+        let rl = model.readingList
+        let now = Date()
+        let body = (1...14).map { i in
+            "<p>\(i == 1 ? "Wer auf Papier liest, liest anders." : "Absatz \(i).") Tiefes Lesen braucht Zeit und Ruhe – und einen Ort ohne Benachrichtigungen. Der Scribe ist so ein Ort: kein Feed, kein Werbebanner, nur der Text.</p>"
+        }.joined()
+        let page = "<html><head><title>Die Kunst des langsamen Lesens</title></head><body><nav>Start · Abo</nav><article><h1>Die Kunst des langsamen Lesens</h1><p class=\"byline\">Von Anna Beispiel</p><h2>Warum Papier anders wirkt</h2>\(body)<blockquote>Lesen ist Denken mit fremdem Gehirn.</blockquote></article></body></html>"
+        var sent = ReadingItem(id: "demo-read-1", url: "https://blog.example.com/langsam-lesen", title: "Die Kunst des langsamen Lesens",
+                               site: "blog.example.com", addedAt: now.addingTimeInterval(-3 * 86_400), state: .sent)
+        sent.sentAt = sent.addedAt; sent.kindleTitle = sent.title; sent.byline = "Anna Beispiel"
+        sent.excerpt = "Tiefes Lesen braucht Zeit und Ruhe – und einen Ort ohne Benachrichtigungen."
+        if let a = try? await WebArticleFetcher.extract(html: page, baseURL: URL(string: sent.url)!) {
+            var layout = SermonLayout(); layout.margin = .none
+            if let out = try? await SermonPDF.render(html: ReaderHTML.document(a), layout: layout, footer: "blog.example.com · " + a.title,
+                                                     ruledMargin: false, prepare: ReaderHTML.prepareScript, baseURL: a.url, pageScripts: false) {
+                try? out.data.write(to: rl.store.folder.appendingPathComponent(sent.id + ".pdf"))
+                sent.fileName = sent.id + ".pdf"; sent.pages = out.pages; sent.words = a.words
+            }
+        }
+        var pinned = ReadingItem(id: "demo-read-2", url: "https://theologie.example.org/psalm-23", title: "Psalm 23 im Zusammenhang gelesen",
+                                 site: "theologie.example.org", addedAt: now.addingTimeInterval(-12 * 86_400), state: .sent, pinned: true)
+        pinned.sentAt = pinned.addedAt; pinned.words = 2400; pinned.kindleTitle = pinned.title
+        var soon = ReadingItem(id: "demo-read-3", url: "https://news.example.com/kirche-und-ki", title: "Was KI für Gemeinden bedeutet",
+                               site: "news.example.com", addedAt: now.addingTimeInterval(-13 * 86_400), state: .sent)
+        soon.sentAt = soon.addedAt; soon.words = 1300; soon.kindleTitle = soon.title
+        let fetching = ReadingItem(id: "demo-read-4", url: "https://zeit.example.de/wissen/schlaf", title: "", site: "zeit.example.de", addedAt: now, state: .fetching)
+        var removed = ReadingItem(id: "demo-read-5", url: "https://blog.example.com/fokus", title: "Fokus in lauten Zeiten",
+                                  site: "blog.example.com", addedAt: now.addingTimeInterval(-20 * 86_400), state: .removed)
+        removed.removedAt = now.addingTimeInterval(-5 * 86_400)
+        rl.update { $0.items = [removed, soon, pinned, sent, fetching] }
+        rl.selectedID = sent.id
     }
 
     private static func pause(_ seconds: Double) async {
@@ -342,6 +417,16 @@ enum Screenshots {
                        status: .failed, error: "Das KI-Modell ist noch nicht geladen."),
         ]
         try? store.save(pending)
+
+        // quiet time: Bible references become links and lead to the sermon on the same passage
+        var quiet = NotebookRecord(id: "demo-quiet", title: "Stille Zeit", folderPath: ["Privat"], modificationTime: "1",
+                                   status: .done, syncedAt: Date().addingTimeInterval(-1800))
+        let quietPNG = page(["Stille Zeit", "Joh 10,11-14", "Ps 23"])
+        quiet.pages = [PageRecord(index: 0, imageHash: "q0",
+                                  imageFile: (try? store.writeImage(quietPNG, notebookID: quiet.id, name: "page-0001.png")) ?? "",
+                                  ocrText: "# Stille Zeit\nJoh 10,11-14 – der gute Hirte kennt die Seinen.\n\n- Vgl. Ps 23,1 und Hes 34,11\n- [ ] Röm 8,28 für Sonntag nachlesen\n\n> Er geht voran, nicht hinterher.",
+                                  status: .recognized, model: "Qwen 3.5 · 9B", recognizedAt: Date())]
+        try? store.save(quiet)
 
         var shopping = NotebookRecord(id: "demo-shopping", title: "Einkauf", modificationTime: "1", status: .done,
                                       syncedAt: Date().addingTimeInterval(-7200))

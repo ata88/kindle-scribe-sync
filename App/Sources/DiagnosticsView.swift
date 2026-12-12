@@ -6,13 +6,14 @@ import SwiftUI
 /// Everything the app does in the background, visible in one place.
 struct DiagnosticsView: View {
     @EnvironmentObject var model: AppModel
+    @ObservedObject private var activity = AppModel.shared.activity
     @State private var category: EventLog.Category?
     @State private var onlyProblems = false
     @State private var query = ""
 
     private var events: [EventLog.Event] {
         let q = query.lowercased()
-        return model.recentEvents.reversed().filter {
+        return activity.events.reversed().filter {
             (category == nil || $0.category == category) && (!onlyProblems || $0.level != .info)
                 && (q.isEmpty || $0.message.lowercased().contains(q))
         }

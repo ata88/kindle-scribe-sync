@@ -16,6 +16,7 @@ enum SidebarItem: Hashable {
     case sendToKindle, kindleLibrary
     case learning
     case sermons
+    case readingList
 
     var title: String {
         switch self {
@@ -28,6 +29,7 @@ enum SidebarItem: Hashable {
         case .kindleLibrary: return L("Kindle-Bibliothek")
         case .learning: return L("Lernen")
         case .sermons: return L("Predigten")
+        case .readingList: return L("Leseliste")
         }
     }
 
@@ -42,6 +44,7 @@ enum SidebarItem: Hashable {
         case .kindleLibrary: return "books.vertical.circle"
         case .learning: return "brain.head.profile"
         case .sermons: return "book.pages"
+        case .readingList: return "eyeglasses"
         }
     }
 }
@@ -71,6 +74,7 @@ final class AppModel: ObservableObject {
     let sendToKindle: SendToKindleService
     let kindleLibrary: KindleLibraryService
     let sermons: SermonService
+    let readingList: ReadingListService
     let updater = UpdaterController()
     let store: LibraryStore
     let learningStore: LearningStore
@@ -109,7 +113,10 @@ final class AppModel: ObservableObject {
     @Published private(set) var lastSyncResult = ""
     @Published private(set) var lastError: String?
     @Published private(set) var modelLoaded = false
-    @Published private(set) var recentEvents: [EventLog.Event] = []
+    /// The activity log lives in its own object: a new log line must not redraw the whole app.
+    let activity = ActivityFeed()
+    /// Short confirmations at the bottom of the window ("Text kopiert").
+    @Published private(set) var toastMessage: Toast?
     /// Text the model has read so far – separate object so only the views that show it redraw.
     let live = LivePreview()
     /// A page currently being edited (for the quit prompt).
@@ -135,17 +142,18 @@ final class AppModel: ObservableObject {
         }
         learningStore = LearningStore(root: store.root, knownWord: { w, c in KnownWords.shared.isKnown(w, context: c) })
         sermons = SermonService(root: store.root, log: log, sender: sendToKindle, library: kindleLibrary)
+        readingList = ReadingListService(root: store.root, log: log, sender: sendToKindle, library: kindleLibrary)
         log.observe { [weak self] event in
             Task { @MainActor in
                 guard let self else { return }
-                self.recentEvents.append(event)
-                if self.recentEvents.count > 3000 { self.recentEvents.removeFirst(500) }
+                self.activity.append(event)
             }
         }
         for publisher in [auth.objectWillChange.eraseToAnyPublisher(), models.objectWillChange.eraseToAnyPublisher(),
                           sendToKindle.objectWillChange.eraseToAnyPublisher(),
                           kindleLibrary.objectWillChange.eraseToAnyPublisher(),
                           sermons.objectWillChange.eraseToAnyPublisher(),
+                          readingList.objectWillChange.eraseToAnyPublisher(),
                           settings.objectWillChange.eraseToAnyPublisher(), power.objectWillChange.eraseToAnyPublisher(),
                           updater.objectWillChange.eraseToAnyPublisher()] {
             publisher.receive(on: RunLoop.main).sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
@@ -157,7 +165,7 @@ final class AppModel: ObservableObject {
     func start() {
         guard !started else { return }
         started = true
-        recentEvents = log.events
+        activity.events = log.events
         reloadNotebooks()
         refreshLearning()
         sermons.notebooks = { [weak self] in self?.notebooks ?? [] }
@@ -166,6 +174,7 @@ final class AppModel: ObservableObject {
             return try await self.recognizeImages(images, title: title)
         }
         sermons.start()
+        readingList.start()
         if selectedNotebookID == nil { selectedNotebookID = notebooks.first?.id }
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         log.log(.app, L("Scribe Sync %@ gestartet · %ld GB RAM · %@", v, ModelCatalog.physicalRAMGB, power.state.description))
@@ -208,6 +217,7 @@ final class AppModel: ObservableObject {
             await self.recropFiguresAfterUpdate()
             await self.repairDroppedAdditionsOnce()
             await self.cleanUpLearningOnce()
+            await self.applyPaperLinesOnce()
             try? await Task.sleep(for: .seconds(1.5))
             self.syncNow(reason: L("Programmstart"))
         }
@@ -229,6 +239,19 @@ final class AppModel: ObservableObject {
     }
 
     /// 1.2.2: text written below a corrected paragraph was dropped by the old merge – restore it once.
+    /// 1.5: blank lines of pages already read are set to those of the paper once.
+    private func applyPaperLinesOnce() async {
+        let key = "paperLinesRevision"
+        guard UserDefaults.standard.integer(forKey: key) < 1 else { return }
+        do {
+            try await makeEngine(offline: true).applyPaperLines()
+            UserDefaults.standard.set(1, forKey: key)
+            reloadNotebooks()
+        } catch {
+            log.log(.sync, error.localizedDescription, level: .warning)
+        }
+    }
+
     private func repairDroppedAdditionsOnce() async {
         let key = "repairedDroppedAdditions"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
@@ -278,6 +301,13 @@ final class AppModel: ObservableObject {
 
     @Published var lastSendRejections: [String] = []
 
+    /// A web page to read on the Scribe (bookmarklet, Services menu, dropped link, address field).
+    func readOnScribe(_ text: String) {
+        sidebar = .readingList
+        readingList.add(text)
+        showMainWindow()
+    }
+
     // Kindle library
     enum LibraryAction: Equatable {
         case rename(KindleLibraryItem), delete(KindleLibraryItem)
@@ -286,6 +316,8 @@ final class AppModel: ObservableObject {
     }
     @Published var selectedLibraryItem: String?
     @Published var selectedSermonID: String?
+    /// ⌘K quick open.
+    @Published var showQuickOpen = false
     @Published var showSermonSettings = false
 
     // learning from corrections
@@ -328,7 +360,7 @@ final class AppModel: ObservableObject {
         }
         var list: [NotebookRecord]
         switch sidebar ?? .all {
-        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning, .sermons: list = byDate
+        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning, .sermons, .readingList: list = byDate
         case .recent:
             let cutoff = Date().addingTimeInterval(-14 * 86_400)
             list = byDate.filter { ($0.syncedAt ?? .distantPast) > cutoff }
@@ -555,9 +587,17 @@ final class AppModel: ObservableObject {
     func saveCorrection(notebookID: String, page: Int, text: String, offerElsewhere: Bool = true) async {
         let before = notebook(notebookID)?.pages.first(where: { $0.index == page })?.text
         let activeBefore = Set(learning.rules.filter { $0.state == .active }.map(\.id))
+        // show it right away; saving and the Apple Notes update follow in the background
+        if let ni = notebooks.firstIndex(where: { $0.id == notebookID }),
+           let pi = notebooks[ni].pages.firstIndex(where: { $0.index == page }) {
+            var nb = notebooks[ni]
+            nb.pages[pi].userText = text == nb.pages[pi].ocrText ? nil : text
+            notebooks[ni] = nb
+        }
         let engine = makeEngine(offline: true)
         do {
             try await engine.saveCorrection(notebookID: notebookID, pageIndex: page, text: text)
+            if offerElsewhere && settings.notesEnabled { toast(L("Gesichert · in Notizen aktualisiert"), symbol: "checkmark.circle.fill") }
         } catch {
             lastError = error.localizedDescription
         }
@@ -766,6 +806,7 @@ final class AppModel: ObservableObject {
 
     func setTask(_ item: TaskItem, done: Bool) {
         guard let page = notebook(item.notebookID)?.pages.first(where: { $0.index == item.pageIndex }) else { return }
+        Haptics.tap()
         let text = Tasks.toggled(page.text, line: item.line, done: done)
         Task { await saveCorrection(notebookID: item.notebookID, page: item.pageIndex, text: text, offerElsewhere: false) }
     }
@@ -889,4 +930,39 @@ final class AppModel: ObservableObject {
         guard progress.total > 0 else { return nil }
         return min(1, Double(progress.done) / Double(progress.total))
     }
+}
+
+
+/// The activity log, observed only by the views that show it.
+@MainActor
+final class ActivityFeed: ObservableObject {
+    @Published var events: [EventLog.Event] = []
+    func append(_ e: EventLog.Event) {
+        events.append(e)
+        if events.count > 3000 { events.removeFirst(500) }
+    }
+}
+
+struct Toast: Equatable, Identifiable {
+    let id = UUID()
+    let text: String
+    let symbol: String
+}
+
+extension AppModel {
+    /// A short confirmation that fades out by itself.
+    func toast(_ text: String, symbol: String = "checkmark.circle.fill") {
+        let t = Toast(text: text, symbol: symbol)
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { toastMessage = t }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(1.6))
+            if toastMessage?.id == t.id { withAnimation(.easeOut(duration: 0.25)) { toastMessage = nil } }
+        }
+    }
+}
+
+/// A light tap on the trackpad for things that happen under the finger (ticking a box …).
+enum Haptics {
+    static func tap() { NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now) }
+    static func alignment() { NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) }
 }

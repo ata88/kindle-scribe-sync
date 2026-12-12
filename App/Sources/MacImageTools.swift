@@ -36,6 +36,24 @@ struct MacImageTools: ImageTools {
         return hasher.finalize().prefix(16).map { String(format: "%02x", $0) }.joined()
     }
 
+    /// The page scaled to `width` as 8-bit gray (for measuring its written lines).
+    func grayscale(_ png: Data, width: Int) -> InkDiff.Gray? {
+        guard let img = decode(png), img.width > 0 else { return nil }
+        let w = min(width, img.width), h = max(1, Int(Double(img.height) * Double(w) / Double(img.width)))
+        var pixels = [UInt8](repeating: 255, count: w * h)
+        let ok = pixels.withUnsafeMutableBytes { buf -> Bool in
+            guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
+            else { return false }
+            ctx.interpolationQuality = .medium
+            ctx.setFillColor(gray: 1, alpha: 1)
+            ctx.fill(CGRect(x: 0, y: 0, width: w, height: h))
+            ctx.draw(img, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        return ok ? InkDiff.Gray(width: w, height: h, pixels: pixels) : nil
+    }
+
     func pixelSize(_ png: Data) -> (width: Int, height: Int)? {
         guard let img = decode(png) else { return nil }
         return (img.width, img.height)

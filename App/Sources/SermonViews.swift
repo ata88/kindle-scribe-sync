@@ -197,6 +197,7 @@ struct SermonOverview: View {
                 header
                 statusCard(record)
                 notesCard(record)
+                PassageNotesCard(sermon: sermon)
                 versionsCard(record)
             }
             .padding(28)
@@ -637,5 +638,86 @@ struct DraftNoteRow: View {
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary.opacity(note.integrated ? 0.2 : 0.45)))
         .opacity(note.integrated ? 0.7 : 1)
+    }
+}
+
+/// Everything you ever wrote on the Scribe about the passages of this sermon – across all notebooks.
+struct PassageNotesCard: View {
+    @EnvironmentObject var model: AppModel
+    let sermon: Sermon
+
+    struct Hit: Identifiable {
+        let id: String
+        let notebookID: String
+        let notebook: String
+        let page: Int
+        let ref: BibleRange
+        let line: String
+    }
+
+    var body: some View {
+        let passages = sermon.passages
+        let english = Loc.current == "en"
+        if !passages.isEmpty {
+            let hits = Self.hits(for: passages, in: model.notebooks)
+            Surface(padding: 16) {
+                VStack(alignment: .leading, spacing: 12) {
+                    Label(L("Notizen zu diesen Bibelstellen"), systemImage: "book.closed").font(.headline)
+                    // the sermon's passages, each opens in Logos
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 6) {
+                            ForEach(passages, id: \.self) { r in
+                                Button { BibleLinks.open(r) } label: {
+                                    Pill(text: r.display(english: english), systemImage: "book.closed", tint: .brown)
+                                }
+                                .buttonStyle(.plain)
+                                .help(L("In Logos öffnen"))
+                            }
+                        }
+                    }
+                    if hits.isEmpty {
+                        Text(L("Noch keine Notizen vom Scribe, die diese Stellen erwähnen. Schreib z. B. „Joh 10,11“ in ein Notizbuch – es taucht dann hier auf."))
+                            .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        ForEach(hits.prefix(12)) { h in
+                            Button { model.open(notebookID: h.notebookID, page: h.page) } label: {
+                                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                    Text(h.ref.display(english: english))
+                                        .font(.caption.weight(.semibold)).foregroundStyle(.brown)
+                                        .frame(width: 92, alignment: .leading)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(h.line).lineLimit(2).foregroundStyle(.primary)
+                                        Text("\(h.notebook) · \(L("Seite %ld", h.page + 1))").font(.caption).foregroundStyle(.secondary)
+                                    }
+                                    Spacer(minLength: 0)
+                                    Image(systemName: "chevron.right").font(.caption).foregroundStyle(.tertiary)
+                                }
+                                .contentShape(Rectangle())
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        if hits.count > 12 {
+                            Text(L("und %ld weitere", hits.count - 12)).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    static func hits(for passages: [BibleRange], in notebooks: [NotebookRecord]) -> [Hit] {
+        var out: [Hit] = []
+        for nb in notebooks where nb.status != .deleted {
+            for p in nb.pages where p.status == .recognized {
+                for m in BibleRefs.find(in: p.text) where passages.contains(where: { $0.overlaps(m.ref) }) {
+                    let line = p.text[p.text.lineRange(for: m.range)]
+                        .trimmingCharacters(in: .whitespacesAndNewlines)
+                        .replacingOccurrences(of: "^[#>*•\\-\\s]*(\\[[ xX]\\])?\\s*", with: "", options: .regularExpression)
+                    out.append(Hit(id: "\(nb.id)#\(p.index)#\(m.range.lowerBound.utf16Offset(in: p.text))",
+                                   notebookID: nb.id, notebook: nb.title, page: p.index, ref: m.ref, line: line))
+                }
+            }
+        }
+        return out
     }
 }

@@ -124,6 +124,9 @@ jobs:
           if kill -0 $PID 2>/dev/null; then
             echo "== still running after 300 s – where it hangs:" >> shots.log
             sample $PID 3 -file sample.txt >/dev/null 2>&1; grep -E "^\s+[0-9]+ .*(ScribeSync|Scribe Sync|SwiftUI|AppKit)" sample.txt | head -60 >> shots.log
+            # the app's own frames in the hang (body and layout code of our views)
+            echo "== app frames:" >> shots.log; grep -E "\(in Scribe Sync\)" sample.txt | sed -E 's/^[ +!:|]*//' | sort | uniq -c | sort -rn | head -40 >> shots.log
+            cp sample.txt "$RUNNER_TEMP/shots/hang-sample.txt" 2>/dev/null || true
             kill -9 $PID
           fi
           wait $PID; echo "exit=$?" >> shots.log

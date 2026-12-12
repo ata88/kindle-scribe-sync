@@ -60,6 +60,11 @@ struct AppCommands: Commands {
             Button(L("Diagnose")) { openWindow(id: "diagnostics") }
                 .keyboardShortcut("d", modifiers: [.command, .option])
         }
+        CommandGroup(before: .sidebar) {
+            Button(L("Schnell öffnen …")) { model.showQuickOpen.toggle() }
+                .keyboardShortcut("k")
+            Divider()
+        }
         CommandGroup(after: .sidebar) {
             Button(L("Original ein-/ausblenden")) { model.showInspector.toggle() }
                 .keyboardShortcut("i", modifiers: [.command, .option])
@@ -88,13 +93,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Task { @MainActor in await Screenshots.run(into: dir) }
             return
         }
+        NSApp.servicesProvider = servicesProvider
+        NSUpdateDynamicServices()
         Task { @MainActor in AppModel.shared.start() }
     }
 
-    /// Files dropped on the Dock icon or opened with Scribe Sync go to the Kindle.
+    private let servicesProvider = ReadingListServiceProvider()
+
+    /// Files dropped on the Dock icon or opened with Scribe Sync go to the Kindle;
+    /// scribesync://read?url=… (the bookmarklet) puts a web page on the reading list.
     func application(_ application: NSApplication, open urls: [URL]) {
         guard !SelfTest.requested, !FigureLab.requested, Screenshots.requestedDirectory == nil else { return }
-        Task { @MainActor in AppModel.shared.sendToKindle(urls) }
+        let pages = urls.compactMap(ReadingPlan.urlFromScheme)
+        let files = urls.filter { $0.isFileURL }
+        Task { @MainActor in
+            for p in pages { AppModel.shared.readOnScribe(p.absoluteString) }
+            if !files.isEmpty { AppModel.shared.sendToKindle(files) }
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

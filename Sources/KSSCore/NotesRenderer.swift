@@ -122,7 +122,11 @@ public enum NotesRenderer {
     }
 
     static func inline(_ s: String) -> String {
-        var t = escape(s)
+        // Bible references become links that open in Logos (on the Mac and on the iPhone)
+        var t = BibleRefs.linked(escape(s)) { r, text in
+            guard let url = r.reflyURL else { return text }
+            return "<a href=\"\(url.absoluteString)\">\(text)</a>"
+        }
         t = t.replacing(/`([^`]+)`/) { "<tt>\($0.1)</tt>" }
         t = t.replacing(/\*\*([^*]+)\*\*/) { "<b>\($0.1)</b>" }
         t = t.replacing(/(^|[^*])\*([^*\s][^*]*)\*/) { "\($0.1)<i>\($0.2)</i>" }

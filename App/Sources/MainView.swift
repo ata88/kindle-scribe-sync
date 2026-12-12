@@ -18,6 +18,7 @@ struct MainView: View {
                 case .kindleLibrary: KindleLibraryListView(lib: model.kindleLibrary)
                 case .learning: LearningCategoryList()
                 case .sermons: SermonListView(service: model.sermons)
+                case .readingList: ReadingListView(service: model.readingList)
                 default: NotebookListView()
                 }
             }
@@ -26,6 +27,8 @@ struct MainView: View {
             DetailRoot()
         }
         .searchable(text: $model.search, placement: .sidebar, prompt: Text(L("Suchen")))
+        .overlay { ToastOverlay() }
+        .overlay { QuickOpenOverlay() }
         .modifier(LibraryActionsModifier())
         .toolbar {
             ToolbarItem(placement: .primaryAction) { SyncButton() }
@@ -51,7 +54,11 @@ struct SyncButton: View {
         Button {
             model.syncNow(reason: L("manuell"))
         } label: {
-            if model.isSyncing {
+            if #available(macOS 15.0, *) {
+                // the arrows turn while syncing – no jump to a spinner and back
+                Label(L("Synchronisieren"), systemImage: "arrow.triangle.2.circlepath")
+                    .symbolEffect(.rotate, options: .repeating, isActive: model.isSyncing)
+            } else if model.isSyncing {
                 ProgressView().controlSize(.small).frame(width: 18)
             } else {
                 Label(L("Synchronisieren"), systemImage: "arrow.triangle.2.circlepath")
@@ -59,6 +66,12 @@ struct SyncButton: View {
         }
         .help(L("Jetzt synchronisieren (⌘R)"))
         .disabled(model.isSyncing)
+        .onChange(of: model.isSyncing) { was, now in
+            // only when something happened – the every-few-minutes "all up to date" stays quiet
+            if was && !now && model.lastError == nil && model.lastSyncResult != L("Alles aktuell") {
+                model.toast(model.lastSyncResult, symbol: "checkmark.circle.fill")
+            }
+        }
     }
 }
 
@@ -81,6 +94,13 @@ struct SidebarView: View {
                     .dropDestination(for: URL.self) { urls, _ in model.sendToKindle(urls); return true }
                     .help(L("Dateien hierher ziehen, um sie an den Kindle zu senden"))
                 row(.kindleLibrary, count: nil)
+                row(.readingList, count: nil)
+                    .dropDestination(for: URL.self) { urls, _ in
+                        let web = urls.filter { !$0.isFileURL }
+                        web.forEach { model.readOnScribe($0.absoluteString) }
+                        return !web.isEmpty
+                    }
+                    .help(L("Links hierher ziehen, um die Webseite auf dem Scribe zu lesen"))
             }
             if model.sermons.source != .notFound || !model.sermons.state.records.isEmpty {
                 Section("Logos") {
@@ -149,6 +169,10 @@ struct SidebarStatus: View {
             .popover(isPresented: $showPanel, arrowEdge: .top) { ActivityPanel().environmentObject(model) }
         }
         .padding(10)
+        // the list scrolls underneath: never let its rows show through the cards
+        .background(alignment: .top) {
+            Rectangle().fill(.regularMaterial).overlay(alignment: .top) { Divider() }
+        }
         .animation(.snappy, value: model.attention)
     }
 }
@@ -289,7 +313,7 @@ struct NotebookListView: View {
         let list = model.listedNotebooks
         List(selection: $model.selectedNotebookID) {
             ForEach(list) { nb in
-                NotebookRow(notebook: nb).tag(nb.id)
+                NotebookRow(notebook: nb).equatable().tag(nb.id)
                     .contextMenu { NotebookActions(notebook: nb) }
             }
         }
@@ -308,7 +332,8 @@ struct NotebookListView: View {
     }
 }
 
-struct NotebookRow: View {
+/// Equatable: a row only redraws when its notebook changed, not on every app-wide update.
+struct NotebookRow: View, Equatable {
     let notebook: NotebookRecord
 
     private var snippet: String {
@@ -461,6 +486,8 @@ struct DetailRoot: View {
             LearningDetailView()
         } else if model.sidebar == .sermons {
             SermonDetailView(service: model.sermons)
+        } else if model.sidebar == .readingList {
+            ReadingDetailView(service: model.readingList)
         } else if needsSetup || model.notebooks.isEmpty {
             OnboardingView()
         } else if let nb = model.notebook(model.selectedNotebookID) {

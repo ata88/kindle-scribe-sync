@@ -41,9 +41,13 @@ public struct SermonBlock: Hashable, Sendable {
     public var reference: String?
     /// Where a passage or clipping is from (a Bible edition or a book).
     public var source: String?
+    /// The passage itself (for finding notes that mention it).
+    public var passage: BibleRange?
 
-    public init(kind: Kind, indent: Int = 0, paragraphs: [[InlineRun]], reference: String? = nil, source: String? = nil) {
+    public init(kind: Kind, indent: Int = 0, paragraphs: [[InlineRun]], reference: String? = nil, source: String? = nil,
+                passage: BibleRange? = nil) {
         self.kind = kind; self.indent = indent; self.paragraphs = paragraphs; self.reference = reference; self.source = source
+        self.passage = passage
     }
 
     public var plainText: String { paragraphs.map { $0.map(\.text).joined() }.joined(separator: "\n") }
@@ -91,6 +95,18 @@ public struct Sermon: Hashable, Sendable, Identifiable {
     }
 
     public var isEmpty: Bool { blocks.allSatisfy { $0.plainText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty } }
+
+    /// The Bible passages of the sermon: its passage blocks, its reference tags and references in its text.
+    public var passages: [BibleRange] {
+        var seen = Set<BibleRange>()
+        let fromBlocks = blocks.compactMap(\.passage)
+        let fromText = BibleRefs.passages(in: (tags + blocks.map(\.plainText)).joined(separator: "\n"))
+        let all = (fromBlocks + fromText).filter { seen.insert($0).inserted }
+        // the widest only: „Ps 23“ covers „Ps 23,1–4“
+        return all.enumerated().filter { i, r in
+            !all.enumerated().contains { j, o in j != i && r.isWithin(o) && !(o.isWithin(r) && j > i) }
+        }.map(\.element)
+    }
 }
 
 public enum LogosError: Error, LocalizedError, Equatable {
@@ -181,6 +197,7 @@ public enum LogosSermons {
         if let pj = r["PassageJson"]?.string, let obj = json(pj) as? [String: Any] {
             if let raw = (obj["reference"] as? [String: Any])?["raw"] as? String ?? obj["reference"] as? String {
                 b.reference = BibleReference.format(raw, english: english) ?? raw
+                b.passage = BibleRefs.fromLogos(raw)
             }
             b.source = resourceTitle(obj["resource"])
             if b.kind == .paragraph { b.kind = .passage }

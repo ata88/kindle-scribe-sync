@@ -7,6 +7,12 @@ public protocol ImageTools: Sendable {
     func pixelSize(_ png: Data) -> (width: Int, height: Int)?
     /// Crop a figure; implementations may tighten the box to the ink inside it.
     func cropFigure(_ png: Data, box: NormRect) -> (png: Data, box: NormRect)?
+    /// The page as an 8-bit gray image of the given width (for measuring its lines); nil if not available.
+    func grayscale(_ png: Data, width: Int) -> InkDiff.Gray?
+}
+
+extension ImageTools {
+    public func grayscale(_ png: Data, width: Int) -> InkDiff.Gray? { nil }
 }
 
 /// Writes a notebook into Apple Notes and returns the note's id.
@@ -317,6 +323,11 @@ public actor SyncEngine {
             let nbID = nb.id, pageIdx = page.index, partial = onPartialText
             var result = try await recognizer.recognize(png: png, context: ctx) { text in partial(nbID, pageIdx, text) }
             result.markdown = Merge.separateGluedContinuation(result.markdown, earlier: [page.ocrText, page.userText])
+            // blank lines as on the paper (the model likes to add one under a title)
+            if let gray = images.grayscale(png, width: 900),
+               let fixed = PaperLines.apply(result.markdown, gray: gray, figures: result.figures.map(\.box)) {
+                result.markdown = fixed
+            }
             // learned corrections: the raw reading is kept, so learning keeps seeing the model's mistakes
             page.rawText = nil
             page.autoFixes = nil
@@ -627,6 +638,34 @@ public actor SyncEngine {
         }
         log.log(.sync, L("Regel „%@“ → „%@“ vergessen", from, to))
         try await applyLearning()
+    }
+
+    /// Set the blank lines of pages already read to those of the paper (pages the user did not
+    /// correct). Returns the number of pages changed.
+    @discardableResult
+    public func applyPaperLines() async throws -> Int {
+        var changed = 0
+        for var nb in store.all() {
+            var touched = false
+            for i in nb.pages.indices {
+                let p = nb.pages[i]
+                guard p.status == .recognized, p.userText == nil, let ocr = p.ocrText,
+                      let png = store.readImage(p.imageFile), let gray = images.grayscale(png, width: 900),
+                      let fixed = PaperLines.apply(ocr, gray: gray, figures: p.figures.map(\.box)) else { continue }
+                nb.pages[i].ocrText = fixed
+                if let raw = p.rawText { nb.pages[i].rawText = PaperLines.apply(raw, gray: gray, figures: p.figures.map(\.box)) ?? raw }
+                touched = true
+                changed += 1
+            }
+            if touched {
+                try store.save(nb)
+                onChange(nb)
+                var report = SyncReport()
+                _ = try await publishIfNeeded(nb.id, report: &report)
+            }
+        }
+        if changed > 0 { log.log(.sync, L("Leerzeilen auf %ld Seite(n) an das Papier angepasst", changed)) }
+        return changed
     }
 
     /// Discard the recognition of one page and read it again on the next pass.
