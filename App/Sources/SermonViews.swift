@@ -431,6 +431,18 @@ struct PDFKitView: NSViewRepresentable {
     func updateNSView(_ v: PDFView, context: Context) {
         if v.document?.documentURL != url { v.document = PDFDocument(url: url) }
     }
+
+    /// Takes the space it is offered and never asks for more. PDFView reports the scaled page as its
+    /// size, and with autoScales a wider view scales the page up: in the main window SwiftUI then
+    /// widened the window to fit, again and again (6920 px in the 1.5.0 stress test), until AppKit
+    /// gave up with "more Update Constraints in Window passes than there are views".
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: PDFView, context: Context) -> CGSize? {
+        func finite(_ v: CGFloat?, _ fallback: CGFloat) -> CGFloat {
+            guard let v, v.isFinite else { return fallback }
+            return max(0, v)
+        }
+        return CGSize(width: finite(proposal.width, 320), height: finite(proposal.height, 420))
+    }
 }
 
 // MARK: - settings

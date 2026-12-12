@@ -635,6 +635,16 @@ struct ZoomableImage: NSViewRepresentable {
     }
 
     func updateNSView(_ nsView: NSScrollView, context: Context) {}
+
+    /// Takes the space it is offered, like the PDF preview: a view that fits its content to its width
+    /// must never report a size of its own, or the window grows with it.
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSScrollView, context: Context) -> CGSize? {
+        func finite(_ v: CGFloat?, _ fallback: CGFloat) -> CGFloat {
+            guard let v, v.isFinite else { return fallback }
+            return max(0, v)
+        }
+        return CGSize(width: finite(proposal.width, 320), height: finite(proposal.height, 420))
+    }
 }
 
 // MARK: - Editor

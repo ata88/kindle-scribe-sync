@@ -234,6 +234,15 @@ enum Screenshots {
         // stress: what users do all day – open/close the original, switch notebooks and appearance
         if CommandLine.arguments.contains("--stress") {
             let ids = ["demo-kickoff", "demo-ideas", "demo-pending", "demo-shopping"]
+            // a window wider or taller than the screen means a view pushes it: the start of the loop
+            // that ended 1.5.0's stress test at 6920 px – fail right away and name the view
+            func checkWindow(_ what: String) {
+                let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? main.frame
+                guard main.frame.width > screen.width + 2 || main.frame.height > screen.height + 2 else { return }
+                print("== window grew beyond the screen: \(Int(main.frame.width))x\(Int(main.frame.height)) on \(what), sidebar \(model.sidebar.map { "\($0)" } ?? "-")")
+                fflush(stdout)
+                exit(3)
+            }
             for i in 0..<450 {   // three times the day: the layout trouble it hunts shows up only now and then
                 if i % 25 == 0 { print("stress round \(i)") }
                 if i % 11 == 0 {
@@ -265,6 +274,7 @@ enum Screenshots {
                 await pause(0.15)
                 // where it was, should the next round hang
                 print("stress \(i): \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") sermon=\(model.selectedSermonID ?? "-") size=\(Int(main.frame.width))x\(Int(main.frame.height))")
+                checkWindow("stress \(i)")
             }
             print("stress done")
 
@@ -295,9 +305,31 @@ enum Screenshots {
                     print("sweep \(name) \(Int(w))x\(Int(h))")
                     main.setFrame(NSRect(x: screen.minX, y: screen.maxY - h, width: w, height: h), display: true)
                     await pause(0.25)
+                    checkWindow("sweep \(name)")
                 }
             }
             print("sweep done")
+
+            // the PDF previews in the main window, narrowed and widened in quick succession: a preview that
+            // scales its page to its width and reports that as its size pushes the window wider each time
+            var previews: [(String, () -> Void)] = [
+                ("reading-pdf", { model.sidebar = .readingList; model.readingList.selectedID = "demo-read-1" }),
+            ]
+            for s in model.sermons.sermons {
+                previews.append(("sermon \(s.title)", { model.sidebar = .sermons; model.selectedSermonID = s.id }))
+            }
+            for (name, show) in previews {
+                show()
+                for step in 0..<12 {
+                    let w = step % 2 == 0 ? minW : min(screen.width, minW + 44)
+                    let h = step % 3 == 0 ? minH : min(screen.height, minH + 25)
+                    print("pdf \(name) \(Int(w))x\(Int(h))")
+                    main.setFrame(NSRect(x: screen.minX, y: screen.maxY - h, width: w, height: h), display: true)
+                    await pause([0.05, 0.4, 0.15][step % 3])
+                    checkWindow("pdf \(name)")
+                }
+            }
+            print("pdf done")
 
             // the original at the narrowest window: open and close it on every notebook, quickly and
             // slowly, animated like the toolbar button, while the reader scrolls – the 1.5.0 hang
@@ -310,6 +342,7 @@ enum Screenshots {
                 print("inspector \(i) nb=\(model.selectedNotebookID ?? "-") shown=\(model.showInspector) \(Int(main.frame.width))x\(Int(main.frame.height))")
                 if i % 2 == 0 { withAnimation(.snappy) { model.showInspector.toggle() } } else { model.showInspector.toggle() }
                 await pause([0.02, 0.3, 0.08, 0.5, 0.15][i % 5])
+                checkWindow("inspector \(i)")
             }
             model.showInspector = false
             print("inspector done")
