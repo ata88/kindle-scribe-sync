@@ -1,0 +1,291 @@
+commit 3e1f2ef1051e8c86f23cd734ae748d9499561688 job app run 48973870912
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+
+== errors ==
+
+== tail ==
+== bundle
+ 63M	build/Build/Products/Release/Scribe Sync.app
+2.8M	build/Build/Products/Release/Scribe Sync.app/Contents/Frameworks
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/Info.plist
+ 55M	build/Build/Products/Release/Scribe Sync.app/Contents/MacOS
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/PkgInfo
+5.6M	build/Build/Products/Release/Scribe Sync.app/Contents/Resources
+== MacOS
+total 112920
+drwxr-xr-x  3 runner  staff        96 Dec 12 12:38 .
+drwxr-xr-x  7 runner  staff       224 Dec 12 12:37 ..
+-rwxr-xr-x  1 runner  staff  57812120 Dec 12 12:38 Scribe Sync
+== Frameworks
+libswiftCompatibilitySpan.dylib
+Sparkle.framework
+== Resources (bundles/metallib)
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/de.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/en.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-transformers_Hub.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-crypto_Crypto.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle
+== metallib anywhere
+-rw-r--r--  1 runner  staff  5469872 Dec 12 12:37 build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib
+== self-test
+PASS notes-applescript-compiles
+PASS bible-ref-link – https://ref.ly/Jn10.11-10.14
+PASS pixel-hash-stable – 8a8296d1f5b8fe087e8e5a5dc232049b
+PASS pixel-size – 1240x1754
+PASS figure-crop – crop 368x421 box NormRect(x0: 0.5774193548387097, y0: 0.5347776510832383, x1: 0.8741935483870967, y1: 0.7748004561003421)
+PASS flatten-white-background
+PASS notes-html-figure
+PASS dictionary-Haus – de: true
+PASS dictionary-Hasu – de: false
+PASS dictionary-Rat – de: true
+PASS dictionary-Buro – de: false
+PASS dictionary-Kubanetes – de: false
+PASS dictionary-fur – de: false
+PASS dictionary-house – en: true
+PASS logos-found
+PASS logos-read – ["Der gute Hirte", "Advent: Warten lernen", "Gnade für Müde", "Erntedank 2026"]
+PASS sermon-pdf-pages – 5 pages
+PASS sermon-pdf-size – (446.40000000000003, 595.2)
+PASS sermon-pdf-text – [858, 996, 1167, 537, 28] chars per page: PSALMEN, DIE TRAGEN Der gute Hirte Mo., 7. Dezember 2026 · Gemeinde Mitte · Gottesdienst Ps 23 · Joh 10,11-14 Aus Logos · Stand 12. Dez. 2026, 10:39 ✎ Notizen zu dieser Predigt: Notizbuch „Der gute Hirte“ auf dem Scribe. Diese Lesekopie wird bei Änderungen ersetzt. Einleitung: Wem vertraue ich? Wir 
+PASS draft-notes-found – p0 NormRect(x0: 0.6709090909090909, y0: 0.4201909959072306, x1: 0.9718181818181818, y1: 0.465893587994543); p1 NormRect(x0: 0.07727272727272727, y0: 0.5545702592087313, x1: 0.2827272727272727, y1: 0.6289222373806276)
+PASS draft-notes-context – ten, Freunden? Der 23. Psalm setzt einen ganz ande- ren Anfang. | Gedanke 5: Vertrauen wächst nicht im Kopf, sondern auf dem Weg. Wer dem Hirten folgt, lernt ihn kennen
+PASS draft-unchanged-no-notes – 0
+PASS readability-bundled
+PASS readability-article – Langsam lesen, 1171 words
+PASS reader-pdf-pages – 6 pages
+PASS reader-pdf-text – BEISPIELBLOG Langsam lesen Von Anna Beispiel · Beispielblog · 5 Min. Lesezeit Warum Papier anders wirkt Absatz 1: Wer auf dem Scribe liest, liest langsamer und gründlicher. Ohne Werbung, ohne Menüs, o
+PASS reader-pdf-complete – 40 of 40 paragraphs found
+PASS reading-url-scheme
+SELFTEST OK
+exit=0
+== send to kindle self-test
+PASS stk-request-signature
+PASS stk-request-complete
+== notes self-test
+PASS notes-created – x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p8
+PASS notes-images-new – images 2, empty 0, in order true
+INFO before update: name=Scribe Sync Selbsttestlookup error -1700 Can’t make length of «class body» of «class note» id "x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p8" of application "Notes" into type Unicode text. target=x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICFolder/p4 targetName=Scribe Sync Selbsttest findNote=ok inFolder=true
+PASS notes-updated-in-place – x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p8
+PASS notes-images-updated – images 2, empty 0, in order true
+NOTES SELFTEST OK
+exit=0
+== screenshots
+sweep sermon Erntedank 2026 1019x652
+sweep sermon Erntedank 2026 993x664
+sweep sermon Erntedank 2026 980x677
+sweep sermon Erntedank 2026 1010x654
+sweep done
+stress 411: sermons nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 412: sermons nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 413: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 414: all nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 415: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 416: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 417: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 418 resize 980x677 on all nb=demo-ideas inspector=false quickOpen=false
+stress 418: all nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 419: all nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 420: all nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 421: all nb=demo-ideas sermon=demo.p1/11 size=980x677
+stress 422: all nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 423: learning nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 424: learning nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress round 425
+stress 425: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 426: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 427: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 428: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 429 resize 1024x652 on sermons nb=demo-kickoff inspector=true quickOpen=true
+stress 429: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 430: sermons nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 431: sermons nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 432: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 433: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 434: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 435: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 436: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 437: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 438: readingList nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 439: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 440 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 440: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 441: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 442: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 443: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 444: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 445: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 446: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 447: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 448: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 449: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress done
+sweep all 980x652
+sweep all 1024x677
+sweep all 1002x657
+sweep all 984x672
+sweep all 1019x652
+sweep all 993x664
+sweep all 980x677
+sweep all 1010x654
+sweep quiet 980x652
+sweep quiet 1024x677
+sweep quiet 1002x657
+sweep quiet 984x672
+sweep quiet 1019x652
+sweep quiet 993x664
+sweep quiet 980x677
+sweep quiet 1010x654
+sweep tasks 980x652
+sweep tasks 1024x677
+sweep tasks 1002x657
+sweep tasks 984x672
+sweep tasks 1019x652
+sweep tasks 993x664
+sweep tasks 980x677
+sweep tasks 1010x654
+sweep learning 980x652
+sweep learning 1024x677
+sweep learning 1002x657
+sweep learning 984x672
+sweep learning 1019x652
+sweep learning 993x664
+sweep learning 980x677
+sweep learning 1010x654
+sweep send 980x652
+sweep send 1024x677
+sweep send 1002x657
+sweep send 984x672
+sweep send 1019x652
+sweep send 993x664
+sweep send 980x677
+sweep send 1010x654
+sweep library 980x652
+sweep library 1024x677
+sweep library 1002x657
+sweep library 984x672
+sweep library 1019x652
+sweep library 993x664
+sweep library 980x677
+sweep library 1010x654
+sweep reading-settings 980x652
+sweep reading-settings 1024x677
+sweep reading-settings 1002x657
+sweep reading-settings 984x672
+sweep reading-settings 1019x652
+sweep reading-settings 993x664
+sweep reading-settings 980x677
+sweep reading-settings 1010x654
+sweep reading-pdf 980x652
+sweep reading-pdf 1024x677
+sweep reading-pdf 1002x657
+sweep reading-pdf 984x672
+sweep reading-pdf 1019x652
+sweep reading-pdf 993x664
+sweep reading-pdf 980x677
+sweep reading-pdf 1010x654
+sweep reading-fetching 980x652
+sweep reading-fetching 1024x677
+sweep reading-fetching 1002x657
+sweep reading-fetching 984x672
+sweep reading-fetching 1019x652
+sweep reading-fetching 993x664
+sweep reading-fetching 980x677
+sweep reading-fetching 1010x654
+sweep sermon Der gute Hirte 980x652
+sweep sermon Der gute Hirte 1024x677
+sweep sermon Der gute Hirte 1002x657
+sweep sermon Der gute Hirte 984x672
+sweep sermon Der gute Hirte 1019x652
+sweep sermon Der gute Hirte 993x664
+sweep sermon Der gute Hirte 980x677
+sweep sermon Der gute Hirte 1010x654
+sweep sermon Advent: Warten lernen 980x652
+sweep sermon Advent: Warten lernen 1024x677
+sweep sermon Advent: Warten lernen 1002x657
+sweep sermon Advent: Warten lernen 984x672
+sweep sermon Advent: Warten lernen 1019x652
+sweep sermon Advent: Warten lernen 993x664
+sweep sermon Advent: Warten lernen 980x677
+sweep sermon Advent: Warten lernen 1010x654
+sweep sermon Gnade für Müde 980x652
+sweep sermon Gnade für Müde 1024x677
+sweep sermon Gnade für Müde 1002x657
+sweep sermon Gnade für Müde 984x672
+sweep sermon Gnade für Müde 1019x652
+sweep sermon Gnade für Müde 993x664
+sweep sermon Gnade für Müde 980x677
+sweep sermon Gnade für Müde 1010x654
+sweep sermon Erntedank 2026 980x652
+sweep sermon Erntedank 2026 1024x677
+sweep sermon Erntedank 2026 1002x657
+sweep sermon Erntedank 2026 984x672
+sweep sermon Erntedank 2026 1019x652
+sweep sermon Erntedank 2026 993x664
+sweep sermon Erntedank 2026 980x677
+sweep sermon Erntedank 2026 1010x654
+sweep done
+exit=0
+total 12936
+-rw-r--r--  1 runner  staff  216594 Dec 12 12:39 0-selftest-reader-1.png
+-rw-r--r--  1 runner  staff  252569 Dec 12 12:39 0-selftest-reader-2.png
+-rw-r--r--  1 runner  staff  132049 Dec 12 12:39 0-selftest-sermon-1.png
+-rw-r--r--  1 runner  staff  150667 Dec 12 12:39 0-selftest-sermon-2.png
+-rw-r--r--  1 runner  staff  174386 Dec 12 12:39 0-selftest-sermon-3.png
+-rw-r--r--@ 1 runner  staff  153995 Dec 12 12:40 1-reader-dark.png
+-rw-r--r--@ 1 runner  staff  159704 Dec 12 12:40 1-reader-light.png
+-rw-r--r--  1 runner  staff   82583 Dec 12 12:41 10-onboarding.png
+-rw-r--r--@ 1 runner  staff  122265 Dec 12 12:40 11-send-to-kindle-dark.png
+-rw-r--r--@ 1 runner  staff  123292 Dec 12 12:40 11-send-to-kindle-light.png
+-rw-r--r--@ 1 runner  staff   93843 Dec 12 12:40 12-kindle-library-dark.png
+-rw-r--r--@ 1 runner  staff   94797 Dec 12 12:40 12-kindle-library-light.png
+-rw-r--r--@ 1 runner  staff   96997 Dec 12 12:40 12a-kindle-library-signin.png
+-rw-r--r--@ 1 runner  staff  123398 Dec 12 12:40 13-learning-dark.png
+-rw-r--r--@ 1 runner  staff  125428 Dec 12 12:40 13-learning-light.png
+-rw-r--r--@ 1 runner  staff  137851 Dec 12 12:40 13b-learning-rules.png
+-rw-r--r--@ 1 runner  staff   96843 Dec 12 12:40 13c-learning-vocabulary.png
+-rw-r--r--@ 1 runner  staff   88483 Dec 12 12:40 13d-learning-style.png
+-rw-r--r--  1 runner  staff   32226 Dec 12 12:41 14-learned-popover.png
+-rw-r--r--  1 runner  staff   28614 Dec 12 12:41 15-propagation.png
+-rw-r--r--  1 runner  staff   24321 Dec 12 12:41 16-learning-chart.png
+-rw-r--r--  1 runner  staff  133478 Dec 12 12:41 17-sermon-pdf-1.png
+-rw-r--r--  1 runner  staff  151882 Dec 12 12:41 17-sermon-pdf-2.png
+-rw-r--r--  1 runner  staff  175713 Dec 12 12:41 17-sermon-pdf-3.png
+-rw-r--r--@ 1 runner  staff  157677 Dec 12 12:40 18-sermons-dark.png
+-rw-r--r--@ 1 runner  staff  158030 Dec 12 12:40 18-sermons-light.png
+-rw-r--r--@ 1 runner  staff  155054 Dec 12 12:40 18b-sermon-preview.png
+-rw-r--r--  1 runner  staff   63143 Dec 12 12:41 18c-sermon-settings.png
+-rw-r--r--@ 1 runner  staff  157183 Dec 12 12:41 18d-sermon-draft-notes.png
+-rw-r--r--  1 runner  staff   69401 Dec 12 12:41 18e-draft-notes-card.png
+-rw-r--r--  1 runner  staff   36938 Dec 12 12:41 19-quick-open.png
+-rw-r--r--@ 1 runner  staff  188640 Dec 12 12:41 19b-quick-open-window.png
+-rw-r--r--@ 1 runner  staff  170330 Dec 12 12:41 19c-toast.png
+-rw-r--r--@ 1 runner  staff  143066 Dec 12 12:40 2-reader-inspector-dark.png
+-rw-r--r--@ 1 runner  staff  150569 Dec 12 12:40 2-reader-inspector-light.png
+-rw-r--r--@ 1 runner  staff  137548 Dec 12 12:41 20-bible-refs.png
+-rw-r--r--  1 runner  staff   33307 Dec 12 12:41 20b-quick-open-bible.png
+-rw-r--r--  1 runner  staff   33461 Dec 12 12:41 20c-sermon-passage-notes.png
+-rw-r--r--@ 1 runner  staff  171608 Dec 12 12:41 21-reading-list.png
+-rw-r--r--@ 1 runner  staff  150435 Dec 12 12:41 21b-reading-list-settings.png
+-rw-r--r--@ 1 runner  staff  148229 Dec 12 12:40 2b-reader-inspector-page2.png
+-rw-r--r--@ 1 runner  staff  136095 Dec 12 12:40 3-figures-dark.png
+-rw-r--r--@ 1 runner  staff  148293 Dec 12 12:40 3-figures-light.png
+-rw-r--r--@ 1 runner  staff  130923 Dec 12 12:40 4-pending-dark.png
+-rw-r--r--@ 1 runner  staff  131295 Dec 12 12:40 4-pending-light.png
+-rw-r--r--@ 1 runner  staff  120332 Dec 12 12:40 5-tasks-dark.png
+-rw-r--r--@ 1 runner  staff  119878 Dec 12 12:40 5-tasks-light.png
+-rw-r--r--@ 1 runner  staff   83503 Dec 12 12:40 6-diagnostics.png
+-rw-r--r--  1 runner  staff   21727 Dec 12 12:40 7-settings-amazon.png
+-rw-r--r--  1 runner  staff   28575 Dec 12 12:40 7-settings-general.png
+-rw-r--r--  1 runner  staff   35696 Dec 12 12:40 7-settings-notes.png
+-rw-r--r--  1 runner  staff   46829 Dec 12 12:40 7-settings-recognition.png
+-rw-r--r--  1 runner  staff   45592 Dec 12 12:40 7-settings-sync.png
+-rw-r--r--  1 runner  staff   28382 Dec 12 12:40 7-settings-updates.png
+-rw-r--r--  1 runner  staff   40887 Dec 12 12:41 8-menubar.png
+-rw-r--r--  1 runner  staff   16504 Dec 12 12:41 9-activity.png
+-rw-r--r--  1 runner  staff  117629 Dec 12 12:39 reader-selftest.pdf
+-rw-r--r--  1 runner  staff  118897 Dec 12 12:39 sermon-selftest.pdf
+-rw-r--r--  1 runner  staff   42517 Dec 12 12:48 shots.log
