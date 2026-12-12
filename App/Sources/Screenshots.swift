@@ -298,6 +298,21 @@ enum Screenshots {
                 }
             }
             print("sweep done")
+
+            // the original at the narrowest window: open and close it on every notebook, quickly and
+            // slowly, animated like the toolbar button, while the reader scrolls – the 1.5.0 hang
+            main.setFrame(NSRect(x: screen.minX, y: screen.maxY - minH, width: minW, height: minH), display: true)
+            model.sidebar = .all
+            model.showInspector = false
+            for i in 0..<240 {
+                if i % 30 == 0 { model.selectedNotebookID = (ids + ["demo-quiet"])[(i / 30) % 5] }
+                if i % 3 == 0 { model.scrollTarget = i % 2 }
+                print("inspector \(i) nb=\(model.selectedNotebookID ?? "-") shown=\(model.showInspector) \(Int(main.frame.width))x\(Int(main.frame.height))")
+                if i % 2 == 0 { withAnimation(.snappy) { model.showInspector.toggle() } } else { model.showInspector.toggle() }
+                await pause([0.02, 0.3, 0.08, 0.5, 0.15][i % 5])
+            }
+            model.showInspector = false
+            print("inspector done")
         }
         exit(0)
     }
