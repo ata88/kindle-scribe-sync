@@ -41,6 +41,7 @@ enum Screenshots {
         main.setFrame(screen.insetBy(dx: 8, dy: 8), display: true)
         main.makeKeyAndOrderFront(nil)
         await pause(2)
+        watchWindowGrowth(main, model)
 
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             NSApp.appearance = NSAppearance(named: appearance)
@@ -348,6 +349,34 @@ enum Screenshots {
             print("inspector done")
         }
         exit(0)
+    }
+
+    /// The 1.5.0 crash: something made SwiftUI widen the window to 6920 px within one display cycle,
+    /// until AppKit gave up. When the window outgrows the screen, write down at once what asks for
+    /// the width – the state, every split view column and every hosting view that wants more than the screen.
+    private static func watchWindowGrowth(_ main: NSWindow, _ model: AppModel) {
+        var reports = 0
+        NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: main, queue: nil) { _ in
+            MainActor.assumeIsolated {
+                let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? .zero
+                guard reports < 4, main.frame.width > screen.width + 2 else { return }
+                reports += 1
+                print("== window grows: \(Int(main.frame.width))x\(Int(main.frame.height)) – sidebar \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") reading=\(model.readingList.selectedID ?? "-") sermon=\(model.selectedSermonID ?? "-") inspector=\(model.showInspector) quickOpen=\(model.showQuickOpen)")
+                func walk(_ v: NSView, _ depth: Int) {
+                    guard depth < 40 else { return }
+                    let name = String(describing: type(of: v))
+                    if let split = v as? NSSplitView {
+                        let cols = split.arrangedSubviews.map { "\(Int($0.frame.width))(fits \(Int($0.fittingSize.width)))" }
+                        print("   split depth \(depth): \(cols.joined(separator: " | "))")
+                    } else if name.contains("Hosting"), v.fittingSize.width > screen.width {
+                        print("   \(name) depth \(depth): frame \(Int(v.frame.width)) fits \(Int(v.fittingSize.width))")
+                    }
+                    v.subviews.forEach { walk($0, depth + 1) }
+                }
+                if let root = main.contentView?.superview ?? main.contentView { walk(root, 0) }
+                fflush(stdout)
+            }
+        }
     }
 
     /// Demo state of the sermon area: content seen a while ago, one sermon already on the Scribe.

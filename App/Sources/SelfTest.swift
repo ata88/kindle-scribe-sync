@@ -103,8 +103,8 @@ enum SelfTest {
     }
 
     /// The PDF preview and the scan in the main window must not ask for more width when they are given
-    /// more: PDFView scales the page to its width, and a size that follows the width made SwiftUI widen
-    /// the window again and again (1.5.0: 6920 px, then "more Update Constraints in Window passes").
+    /// more – a view whose size follows its width would make SwiftUI widen the window again and again
+    /// (1.5.0 crashed that way at 6920 px; these two were suspected and measured innocent).
     @MainActor
     private static func previewSizeTest() async -> Int {
         var failures = 0
