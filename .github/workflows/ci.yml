@@ -145,7 +145,7 @@ jobs:
           # the start (stress rounds, exception reason) and the end; the whole log goes with the screenshots
           cp shots.log "$RUNNER_TEMP/shots/shots.log" 2>/dev/null || true
           grep -E "^== uncaught exception" -A40 shots.log | head -45 | tee -a selftest.log
-          grep -E "^(stress [0-9]+:|sweep )" shots.log | tail -5 | tee -a selftest.log
+          grep -E "^(stress [0-9]+:|sweep |inspector )" shots.log | tail -5 | tee -a selftest.log
           tail -150 shots.log | tee -a selftest.log
           ls -l "$RUNNER_TEMP/shots" 2>&1 | tee -a selftest.log
           GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-log.sh selftest.log selftest-2-${{ matrix.os }} || true
