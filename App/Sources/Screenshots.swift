@@ -234,7 +234,7 @@ enum Screenshots {
         // stress: what users do all day – open/close the original, switch notebooks and appearance
         if CommandLine.arguments.contains("--stress") {
             let ids = ["demo-kickoff", "demo-ideas", "demo-pending", "demo-shopping"]
-            for i in 0..<150 {
+            for i in 0..<450 {   // three times the day: the layout trouble it hunts shows up only now and then
                 if i % 25 == 0 { print("stress round \(i)") }
                 if i % 11 == 0 {
                     // resize like a user can: setFrame ignores minSize, the mouse does not – so stay inside
@@ -244,6 +244,7 @@ enum Screenshots {
                     let minW = max(main.minSize.width, 980), minH = max(main.minSize.height, 652)
                     let w = i % 22 == 0 ? minW : min(screen.width, minW + 60)
                     let h = i % 33 == 0 ? minH : min(screen.height, minH + 40)
+                    print("stress \(i) resize \(Int(w))x\(Int(h)) on \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") inspector=\(model.showInspector) quickOpen=\(model.showQuickOpen)")
                     main.setFrame(NSRect(x: screen.minX, y: screen.maxY - h, width: w, height: h), display: true)
                 }
                 model.selectedNotebookID = ids[i % ids.count]
