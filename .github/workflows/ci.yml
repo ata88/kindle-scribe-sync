@@ -120,9 +120,9 @@ jobs:
           set +e
           SWIFT_BACKTRACE=enable=yes,interactive=no "$APP" --screenshots "$RUNNER_TEMP/shots" --stress > shots.log 2>&1 &
           PID=$!
-          for i in $(seq 1 300); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          for i in $(seq 1 1080); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           if kill -0 $PID 2>/dev/null; then
-            echo "== still running after 300 s – where it hangs:" >> shots.log
+            echo "== still running after 1080 s – where it hangs:" >> shots.log
             sample $PID 3 -file sample.txt >/dev/null 2>&1; grep -E "^\s+[0-9]+ .*(ScribeSync|Scribe Sync|SwiftUI|AppKit)" sample.txt | head -60 >> shots.log
             # the app's own frames in the hang (body and layout code of our views)
             echo "== app frames:" >> shots.log; grep -E "\(in Scribe Sync\)" sample.txt | sed -E 's/^[ +!:|]*//' | sort | uniq -c | sort -rn | head -40 >> shots.log
@@ -142,6 +142,11 @@ jobs:
             log show --last 10m --style compact --predicate 'process == "Scribe Sync"' 2>/dev/null \
               | grep -iE -A6 "uncaught exception|reason:|NSGenericException|Layout Window passes|Update Constraints|NSInternalInconsistency" | head -60 >> shots.log
           fi
+          # the start (stress rounds, exception reason) and the end; the whole log goes with the screenshots
+          cp shots.log "$RUNNER_TEMP/shots/shots.log" 2>/dev/null || true
+          grep -E "^== uncaught exception" -A40 shots.log | head -45 | tee -a selftest.log
+          grep -E "^(stress [0-9]+:|replay |toast-resize |sweep |pdf |inspector |== window grew)" shots.log | tail -5 | tee -a selftest.log
+          grep -E "^== window grows" -A60 shots.log | head -130 | tee -a selftest.log
           tail -150 shots.log | tee -a selftest.log
           ls -l "$RUNNER_TEMP/shots" 2>&1 | tee -a selftest.log
           GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-log.sh selftest.log selftest-2-${{ matrix.os }} || true

@@ -41,6 +41,7 @@ enum Screenshots {
         main.setFrame(screen.insetBy(dx: 8, dy: 8), display: true)
         main.makeKeyAndOrderFront(nil)
         await pause(2)
+        watchWindowGrowth(main, model)
 
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             NSApp.appearance = NSAppearance(named: appearance)
@@ -234,7 +235,16 @@ enum Screenshots {
         // stress: what users do all day – open/close the original, switch notebooks and appearance
         if CommandLine.arguments.contains("--stress") {
             let ids = ["demo-kickoff", "demo-ideas", "demo-pending", "demo-shopping"]
-            for i in 0..<150 {
+            // a window wider or taller than the screen means a view pushes it: the start of the loop
+            // that ended 1.5.0's stress test at 6920 px – fail right away and name the view
+            func checkWindow(_ what: String) {
+                let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? main.frame
+                guard main.frame.width > screen.width + 2 || main.frame.height > screen.height + 2 else { return }
+                print("== window grew beyond the screen: \(Int(main.frame.width))x\(Int(main.frame.height)) on \(what), sidebar \(model.sidebar.map { "\($0)" } ?? "-")")
+                fflush(stdout)
+                exit(3)
+            }
+            func stressRound(_ i: Int) async {
                 if i % 25 == 0 { print("stress round \(i)") }
                 if i % 11 == 0 {
                     // resize like a user can: setFrame ignores minSize, the mouse does not – so stay inside
@@ -244,6 +254,7 @@ enum Screenshots {
                     let minW = max(main.minSize.width, 980), minH = max(main.minSize.height, 652)
                     let w = i % 22 == 0 ? minW : min(screen.width, minW + 60)
                     let h = i % 33 == 0 ? minH : min(screen.height, minH + 40)
+                    print("stress \(i) resize \(Int(w))x\(Int(h)) on \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") inspector=\(model.showInspector) quickOpen=\(model.showQuickOpen)")
                     main.setFrame(NSRect(x: screen.minX, y: screen.maxY - h, width: w, height: h), display: true)
                 }
                 model.selectedNotebookID = ids[i % ids.count]
@@ -264,10 +275,163 @@ enum Screenshots {
                 await pause(0.15)
                 // where it was, should the next round hang
                 print("stress \(i): \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") sermon=\(model.selectedSermonID ?? "-") size=\(Int(main.frame.width))x\(Int(main.frame.height))")
+                if model.sidebar == .readingList, let split = findSplit(main.contentView) {
+                    print("   cols \(split.arrangedSubviews.map { "\(Int($0.frame.width))" }.joined(separator: "|"))")
+                }
+                checkWindow("stress \(i)")
+            }
+            // a resize while the toast fades out – the 1.5.0 crash: a global animated transaction (the toast
+            // fading 1.6 s after it appeared) made SwiftUI animate the window size, 44 px wider each pass,
+            // until AppKit gave up at 7008 px. Without the fix this hit at 1.76 s; it runs first, a crash ends the run
+            do {
+                let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? main.frame
+                let minW = max(main.minSize.width, 980), minH = max(main.minSize.height, 652)
+                func size(_ w: CGFloat) { main.setFrame(NSRect(x: screen.minX, y: screen.maxY - minH - 25, width: w, height: minH + 25), display: true) }
+                model.sidebar = .readingList; model.readingList.selectedID = "demo-read-1"
+                size(minW + 44); await pause(1)
+                for k in 0..<20 {
+                    let delay = 1.40 + 0.03 * Double(k)   // the toast fades out from 1.6 s on
+                    model.toast("Toast \(k)")
+                    await pause(delay)
+                    print("toast-resize \(k): resize \(String(format: "%.2f", delay)) s after a toast")
+                    size(minW); await pause(0.6); checkWindow("toast-resize \(k)")
+                    size(minW + 44); await pause(0.8)
+                }
+                print("toast-resize done")
+            }
+            for i in 0..<450 { await stressRound(i) }   // three times the day: the layout trouble it hunts shows up only now and then
+            // replay of the stretch where 1.5.0 crashed twice the same way (round 440, window at 6920 px): the
+            // quick-open palette open across a switch to the reading list, closed with a toast, then a resize
+            for rep in 0..<10 {
+                print("replay \(rep)")
+                for i in 418...440 { await stressRound(i) }
             }
             print("stress done")
+
+            // resize sweep: every view through many window sizes – a layout that feeds back into
+            // the window size loops or throws here, and the log names the view
+            let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? main.frame
+            let minW = max(main.minSize.width, 980), minH = max(main.minSize.height, 652)
+            var views: [(String, () -> Void)] = [
+                ("all", { model.sidebar = .all; model.selectedNotebookID = "demo-kickoff" }),
+                ("quiet", { model.sidebar = .all; model.selectedNotebookID = "demo-quiet" }),
+                ("tasks", { model.sidebar = .tasks }),
+                ("learning", { model.sidebar = .learning; model.learningCategory = .overview }),
+                ("send", { model.sidebar = .sendToKindle }),
+                ("library", { model.sidebar = .kindleLibrary }),
+                ("reading-settings", { model.sidebar = .readingList; model.readingList.selectedID = nil }),
+                ("reading-pdf", { model.sidebar = .readingList; model.readingList.selectedID = "demo-read-1" }),
+                ("reading-fetching", { model.sidebar = .readingList; model.readingList.selectedID = "demo-read-4" }),
+            ]
+            for s in model.sermons.sermons {
+                views.append(("sermon \(s.title)", { model.sidebar = .sermons; model.selectedSermonID = s.id }))
+            }
+            for (name, show) in views {
+                show()
+                await pause(0.4)
+                for step in 0..<8 {
+                    let w = minW + (screen.width - minW) * CGFloat([0, 1, 0.5, 0.1, 0.9, 0.3, 0, 0.7][step])
+                    let h = minH + (screen.height - minH) * CGFloat([0, 1, 0.2, 0.8, 0, 0.5, 1, 0.1][step])
+                    print("sweep \(name) \(Int(w))x\(Int(h))")
+                    main.setFrame(NSRect(x: screen.minX, y: screen.maxY - h, width: w, height: h), display: true)
+                    await pause(0.25)
+                    checkWindow("sweep \(name)")
+                }
+            }
+            print("sweep done")
+
+            // the PDF previews in the main window, narrowed and widened in quick succession: a preview that
+            // scales its page to its width and reports that as its size pushes the window wider each time
+            var previews: [(String, () -> Void)] = [
+                ("reading-pdf", { model.sidebar = .readingList; model.readingList.selectedID = "demo-read-1" }),
+            ]
+            for s in model.sermons.sermons {
+                previews.append(("sermon \(s.title)", { model.sidebar = .sermons; model.selectedSermonID = s.id }))
+            }
+            for (name, show) in previews {
+                show()
+                for step in 0..<12 {
+                    let w = step % 2 == 0 ? minW : min(screen.width, minW + 44)
+                    let h = step % 3 == 0 ? minH : min(screen.height, minH + 25)
+                    print("pdf \(name) \(Int(w))x\(Int(h))")
+                    main.setFrame(NSRect(x: screen.minX, y: screen.maxY - h, width: w, height: h), display: true)
+                    await pause([0.05, 0.4, 0.15][step % 3])
+                    checkWindow("pdf \(name)")
+                }
+            }
+            print("pdf done")
+
+            // the original at the narrowest window: open and close it on every notebook, quickly and
+            // slowly, animated like the toolbar button, while the reader scrolls – the 1.5.0 hang
+            main.setFrame(NSRect(x: screen.minX, y: screen.maxY - minH, width: minW, height: minH), display: true)
+            model.sidebar = .all
+            model.showInspector = false
+            for i in 0..<240 {
+                if i % 30 == 0 { model.selectedNotebookID = (ids + ["demo-quiet"])[(i / 30) % 5] }
+                if i % 3 == 0 { model.scrollTarget = i % 2 }
+                print("inspector \(i) nb=\(model.selectedNotebookID ?? "-") shown=\(model.showInspector) \(Int(main.frame.width))x\(Int(main.frame.height))")
+                if i % 2 == 0 { withAnimation(.snappy) { model.showInspector.toggle() } } else { model.showInspector.toggle() }
+                await pause([0.02, 0.3, 0.08, 0.5, 0.15][i % 5])
+                checkWindow("inspector \(i)")
+            }
+            model.showInspector = false
+            print("inspector done")
         }
         exit(0)
+    }
+
+    /// The 1.5.0 crash: something made SwiftUI widen the window to 6920 px within one display cycle,
+    /// until AppKit gave up. When the window outgrows the screen, write down at once what asks for
+    /// the width – the state, every split view column and every hosting view that wants more than the screen.
+    private static func findSplit(_ v: NSView?) -> NSSplitView? {
+        guard let v else { return nil }
+        if let s = v as? NSSplitView, s.arrangedSubviews.count == 3 { return s }
+        for sub in v.subviews { if let s = findSplit(sub) { return s } }
+        return nil
+    }
+
+    private static func watchWindowGrowth(_ main: NSWindow, _ model: AppModel) {
+        var reports = 0
+        NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: main, queue: nil) { _ in
+            MainActor.assumeIsolated {
+                let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? .zero
+                guard reports < 4, main.frame.width > screen.width + 2 else { return }
+                reports += 1
+                print("== window grows: \(Int(main.frame.width))x\(Int(main.frame.height)) – sidebar \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") reading=\(model.readingList.selectedID ?? "-") sermon=\(model.selectedSermonID ?? "-") inspector=\(model.showInspector) quickOpen=\(model.showQuickOpen)")
+                let responder = main.firstResponder
+                let field = (responder as? NSTextView).flatMap { $0.isFieldEditor ? $0.delegate : nil }
+                print("   focus: \(responder.map { String(describing: type(of: $0)) } ?? "none")\(field.map { " editing \(String(describing: type(of: $0)))" } ?? "")")
+                func walk(_ v: NSView, _ depth: Int) {
+                    guard depth < 40 else { return }
+                    let name = String(describing: type(of: v))
+                    if let split = v as? NSSplitView {
+                        let cols = split.arrangedSubviews.map { "\(Int($0.frame.width))(fits \(Int($0.fittingSize.width)))" }
+                        print("   split depth \(depth): \(cols.joined(separator: " | "))")
+                        // inside the list column: every view that reports more than the column's maximum
+                        if split.arrangedSubviews.count == 3 {
+                            var lines = 0
+                            func wide(_ w: NSView, _ d: Int) {
+                                guard lines < 45, d < depth + 30 else { return }
+                                let fit = w.fittingSize.width, intrinsic = w.intrinsicContentSize.width
+                                if fit > 440 || intrinsic > 440 || w.frame.width > 440 {
+                                    lines += 1
+                                    print("     \(String(repeating: " ", count: d - depth))\(type(of: w)) frame \(Int(w.frame.width)) fits \(Int(fit)) intrinsic \(Int(intrinsic)) constraints \(w.constraints.filter { $0.firstAttribute == .width }.map { "\($0.relation == .equal ? "=" : $0.relation == .lessThanOrEqual ? "<=" : ">=")\(Int($0.constant))@\(Int($0.priority.rawValue))" }.joined(separator: ","))")
+                                }
+                                w.subviews.forEach { wide($0, d + 1) }
+                            }
+                            wide(split.arrangedSubviews[1], depth + 1)
+                        }
+                    } else if name.contains("Hosting"), v.fittingSize.width > screen.width {
+                        print("   \(name) depth \(depth): frame \(Int(v.frame.width)) fits \(Int(v.fittingSize.width))")
+                    } else if v is NSTextField || v is NSTextView {
+                        print("   \(name) depth \(depth): frame \(Int(v.frame.width)) intrinsic \(Int(v.intrinsicContentSize.width)) fits \(Int(v.fittingSize.width))")
+                    }
+                    v.subviews.forEach { walk($0, depth + 1) }
+                }
+                if let root = main.contentView?.superview ?? main.contentView { walk(root, 0) }
+                fflush(stdout)
+            }
+        }
     }
 
     /// Demo state of the sermon area: content seen a while ago, one sermon already on the Scribe.

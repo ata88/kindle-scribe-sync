@@ -88,9 +88,20 @@ final class AppModel: ObservableObject {
     /// Page the reader should scroll to (set by tasks, search, notifications).
     @Published var scrollTarget: Int?
     @Published var search = ""
-    @Published var showInspector = false
+    /// The original opens on the page the reader shows. The page is set before the inspector opens,
+    /// in the same change: switching it while the split view folds the column out made AppKit lay the
+    /// window out again and again at the narrowest width (the hang in the 1.5.0 stress test).
+    @Published var showInspector = false {
+        willSet {
+            guard newValue, !showInspector, let page = readerVisiblePage,
+                  Date().timeIntervalSince(inspectorPickedAt) > 1.5, inspectorPage != page else { return }
+            inspectorPage = page
+        }
+    }
     /// Page shown in the original-scan inspector – chosen there or by scrolling the reader.
     @Published var inspectorPage = 0
+    /// Page at the top of the reader – not published: scrolling must not redraw the app.
+    var readerVisiblePage: Int?
     /// When the user last picked a page in the inspector; scrolling right after it does not override.
     var inspectorPickedAt = Date.distantPast
 
@@ -952,11 +963,14 @@ struct Toast: Equatable, Identifiable {
 extension AppModel {
     /// A short confirmation that fades out by itself.
     func toast(_ text: String, symbol: String = "checkmark.circle.fill") {
+        // no withAnimation here: the toast animates itself (ToastOverlay). A global animated transaction
+        // 1.6 s after the action is what crashed 1.5.0 – a window resize inside it made SwiftUI animate
+        // the window size, 44 px wider on every pass, until AppKit gave up
         let t = Toast(text: text, symbol: symbol)
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { toastMessage = t }
+        toastMessage = t
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.6))
-            if toastMessage?.id == t.id { withAnimation(.easeOut(duration: 0.25)) { toastMessage = nil } }
+            if toastMessage?.id == t.id { toastMessage = nil }
         }
     }
 }

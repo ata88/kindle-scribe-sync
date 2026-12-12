@@ -244,6 +244,8 @@ struct ToastOverlay: View {
                     .id(t.id)
             }
         }
+        // the animation belongs to the toast alone – never to the window (see AppModel.toast)
+        .animation(.spring(response: 0.35, dampingFraction: 0.85), value: model.toastMessage?.id)
         .allowsHitTesting(false)
     }
 }

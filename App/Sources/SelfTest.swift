@@ -5,6 +5,7 @@ import Foundation
 import ImageIO
 import PDFKit
 import KSSCore
+import SwiftUI
 import MLX
 import UniformTypeIdentifiers
 
@@ -90,6 +91,7 @@ enum SelfTest {
         // 5. sermons from Logos: read a database in Logos' layout and lay out the Scribe PDF
         failures += await sermonTest()
         failures += await readingListTest()
+        failures += await previewSizeTest()
 
         // 6. optional: real recognition with a small model of the same family
         if CommandLine.arguments.contains("--self-test-recognition") {
@@ -98,6 +100,65 @@ enum SelfTest {
 
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")
         return failures == 0 ? 0 : 1
+    }
+
+    /// The PDF preview and the scan in the main window must not ask for more width when they are given
+    /// more – a view whose size follows its width would make SwiftUI widen the window again and again
+    /// (1.5.0 crashed that way at 6920 px; these two were suspected and measured innocent).
+    @MainActor
+    private static func previewSizeTest() async -> Int {
+        var failures = 0
+        func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+            print("\(ok ? "PASS" : "FAIL") \(name)\(detail.isEmpty ? "" : " – \(detail)")")
+            if !ok { failures += 1 }
+        }
+        // a one-page PDF and a scan-sized PNG
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("kss-preview-\(UUID().uuidString)")
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let pdfURL = dir.appendingPathComponent("p.pdf")
+        var box = CGRect(x: 0, y: 0, width: 420, height: 595)
+        if let ctx = CGContext(pdfURL as CFURL, mediaBox: &box, nil) {
+            ctx.beginPDFPage(nil); ctx.setFillColor(gray: 0.2, alpha: 1); ctx.fill(CGRect(x: 40, y: 500, width: 300, height: 20))
+            ctx.endPDFPage(); ctx.closePDF()
+        }
+
+        /// width the view asks for (its minimum) after being laid out at `width`
+        func demand<V: View>(_ view: V, at width: CGFloat) async -> CGFloat {
+            let host = NSHostingView(rootView: view.frame(maxWidth: .infinity, maxHeight: .infinity))
+            host.frame = NSRect(x: 0, y: 0, width: width, height: 600)
+            host.layoutSubtreeIfNeeded()
+            try? await Task.sleep(for: .milliseconds(150))   // PDFView lays its pages out a moment later
+            host.layoutSubtreeIfNeeded()
+            return host.fittingSize.width
+        }
+
+        // what PDFView itself reports – for the record
+        let raw = PDFView(frame: NSRect(x: 0, y: 0, width: 500, height: 600))
+        raw.autoScales = true
+        raw.document = PDFDocument(url: pdfURL)
+        raw.layoutSubtreeIfNeeded()
+        let rawNarrow = raw.intrinsicContentSize.width
+        raw.frame.size.width = 2000
+        raw.layoutSubtreeIfNeeded()
+        print("INFO pdfview-intrinsic-width – at 500: \(rawNarrow), at 2000: \(raw.intrinsicContentSize.width)")
+
+        let pdfNarrow = await demand(PDFKitView(url: pdfURL), at: 500)
+        let pdfWide = await demand(PDFKitView(url: pdfURL), at: 2000)
+        check("pdf-preview-width-demand", pdfNarrow < 400 && pdfWide < 400,
+              "laid out at 500: asks \(Int(pdfNarrow)), at 2000: asks \(Int(pdfWide))")
+
+        let png = dir.appendingPathComponent("s.png")
+        if let img = CGContext(data: nil, width: 1240, height: 1754, bitsPerComponent: 8, bytesPerRow: 0,
+                               space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)?.makeImage(),
+           let dest = CGImageDestinationCreateWithURL(png as CFURL, UTType.png.identifier as CFString, 1, nil) {
+            CGImageDestinationAddImage(dest, img, nil); CGImageDestinationFinalize(dest)
+        }
+        let scanNarrow = await demand(ZoomableImage(url: png), at: 300)
+        let scanWide = await demand(ZoomableImage(url: png), at: 2000)
+        check("scan-preview-width-demand", scanNarrow < 400 && scanWide < 400,
+              "laid out at 300: asks \(Int(scanNarrow)), at 2000: asks \(Int(scanWide))")
+        return failures
     }
 
     /// A web page with menus, ads and a long article: Readability finds the article, the PDF
