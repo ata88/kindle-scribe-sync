@@ -54,11 +54,9 @@ struct SyncButton: View {
         Button {
             model.syncNow(reason: L("manuell"))
         } label: {
-            if #available(macOS 15.0, *) {
-                // the arrows turn while syncing – no jump to a spinner and back
-                Label(L("Synchronisieren"), systemImage: "arrow.triangle.2.circlepath")
-                    .symbolEffect(.rotate, options: .repeating, isActive: model.isSyncing)
-            } else if model.isSyncing {
+            // no symbol effect here: a toolbar item renders its image again on every layout pass, and an
+            // animated symbol in it took part in the layout loop of the 1.5.0 stress test
+            if model.isSyncing {
                 ProgressView().controlSize(.small).frame(width: 18)
             } else {
                 Label(L("Synchronisieren"), systemImage: "arrow.triangle.2.circlepath")

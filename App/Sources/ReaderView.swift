@@ -43,6 +43,7 @@ struct ReaderView: View {
             .defaultScrollAnchor(.top)
             .background(Theme.paper)
             .onAppear {
+                model.readerVisiblePage = nil
                 model.inspectorPage = model.scrollTarget ?? 0
                 jump(proxy)
             }
@@ -52,15 +53,14 @@ struct ReaderView: View {
                 revealed = Int.max
             }
             .onChange(of: visiblePage) { _, page in
+                // remembered quietly; the original picks it up when it opens
+                model.readerVisiblePage = page
                 // follow the reader – only while the original is shown (an app-wide change on every
                 // scrolled page would redraw far too much), and not right after a page was picked
                 // in the inspector (a short notebook cannot scroll page 2 to the top)
                 guard model.showInspector, let page, Date().timeIntervalSince(model.inspectorPickedAt) > 1.5,
                       model.inspectorPage != page else { return }
                 model.inspectorPage = page
-            }
-            .onChange(of: model.showInspector) { _, shown in
-                if shown, let page = visiblePage, Date().timeIntervalSince(model.inspectorPickedAt) > 1.5 { model.inspectorPage = page }
             }
             .onChange(of: model.scrollTarget) { _, _ in jump(proxy) }
         }

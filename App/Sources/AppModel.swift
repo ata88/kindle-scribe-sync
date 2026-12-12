@@ -88,9 +88,20 @@ final class AppModel: ObservableObject {
     /// Page the reader should scroll to (set by tasks, search, notifications).
     @Published var scrollTarget: Int?
     @Published var search = ""
-    @Published var showInspector = false
+    /// The original opens on the page the reader shows. The page is set before the inspector opens,
+    /// in the same change: switching it while the split view folds the column out made AppKit lay the
+    /// window out again and again at the narrowest width (the hang in the 1.5.0 stress test).
+    @Published var showInspector = false {
+        willSet {
+            guard newValue, !showInspector, let page = readerVisiblePage,
+                  Date().timeIntervalSince(inspectorPickedAt) > 1.5, inspectorPage != page else { return }
+            inspectorPage = page
+        }
+    }
     /// Page shown in the original-scan inspector – chosen there or by scrolling the reader.
     @Published var inspectorPage = 0
+    /// Page at the top of the reader – not published: scrolling must not redraw the app.
+    var readerVisiblePage: Int?
     /// When the user last picked a page in the inspector; scrolling right after it does not override.
     var inspectorPickedAt = Date.distantPast
 
