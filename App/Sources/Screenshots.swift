@@ -369,6 +369,9 @@ enum Screenshots {
                 guard reports < 4, main.frame.width > screen.width + 2 else { return }
                 reports += 1
                 print("== window grows: \(Int(main.frame.width))x\(Int(main.frame.height)) – sidebar \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") reading=\(model.readingList.selectedID ?? "-") sermon=\(model.selectedSermonID ?? "-") inspector=\(model.showInspector) quickOpen=\(model.showQuickOpen)")
+                let responder = main.firstResponder
+                let field = (responder as? NSTextView).flatMap { $0.isFieldEditor ? $0.delegate : nil }
+                print("   focus: \(responder.map { String(describing: type(of: $0)) } ?? "none")\(field.map { " editing \(String(describing: type(of: $0)))" } ?? "")")
                 func walk(_ v: NSView, _ depth: Int) {
                     guard depth < 40 else { return }
                     let name = String(describing: type(of: v))
@@ -377,6 +380,8 @@ enum Screenshots {
                         print("   split depth \(depth): \(cols.joined(separator: " | "))")
                     } else if name.contains("Hosting"), v.fittingSize.width > screen.width {
                         print("   \(name) depth \(depth): frame \(Int(v.frame.width)) fits \(Int(v.fittingSize.width))")
+                    } else if v is NSTextField || v is NSTextView {
+                        print("   \(name) depth \(depth): frame \(Int(v.frame.width)) intrinsic \(Int(v.intrinsicContentSize.width)) fits \(Int(v.fittingSize.width))")
                     }
                     v.subviews.forEach { walk($0, depth + 1) }
                 }
