@@ -280,28 +280,24 @@ enum Screenshots {
                 }
                 checkWindow("stress \(i)")
             }
-            // experiment first (the crash ends the run): does a resize during the toast's fade-out widen
-            // the window? E1 without a toast as control, E2 with the resize at varying times into the fade
+            // a resize while the toast fades out – the 1.5.0 crash: a global animated transaction (the toast
+            // fading 1.6 s after it appeared) made SwiftUI animate the window size, 44 px wider each pass,
+            // until AppKit gave up at 7008 px. Without the fix this hit at 1.76 s; it runs first, a crash ends the run
             do {
                 let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? main.frame
                 let minW = max(main.minSize.width, 980), minH = max(main.minSize.height, 652)
                 func size(_ w: CGFloat) { main.setFrame(NSRect(x: screen.minX, y: screen.maxY - minH - 25, width: w, height: minH + 25), display: true) }
                 model.sidebar = .readingList; model.readingList.selectedID = "demo-read-1"
                 size(minW + 44); await pause(1)
-                for k in 0..<12 {
-                    print("exp E1 \(k): resize without toast")
-                    size(minW); await pause(0.6); checkWindow("exp E1 \(k)")
-                    size(minW + 44); await pause(0.6)
-                }
                 for k in 0..<20 {
-                    let delay = 1.40 + 0.03 * Double(k)   // the toast fades out from 1.6 s to 1.85 s
-                    model.toast("Experiment \(k)")
+                    let delay = 1.40 + 0.03 * Double(k)   // the toast fades out from 1.6 s on
+                    model.toast("Toast \(k)")
                     await pause(delay)
-                    print("exp E2 \(k): resize \(String(format: "%.2f", delay)) s after a toast")
-                    size(minW); await pause(0.6); checkWindow("exp E2 \(k)")
+                    print("toast-resize \(k): resize \(String(format: "%.2f", delay)) s after a toast")
+                    size(minW); await pause(0.6); checkWindow("toast-resize \(k)")
                     size(minW + 44); await pause(0.8)
                 }
-                print("exp done")
+                print("toast-resize done")
             }
             for i in 0..<450 { await stressRound(i) }   // three times the day: the layout trouble it hunts shows up only now and then
             // replay of the stretch where 1.5.0 crashed twice the same way (round 440, window at 6920 px): the

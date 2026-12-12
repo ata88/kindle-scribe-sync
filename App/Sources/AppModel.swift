@@ -963,11 +963,14 @@ struct Toast: Equatable, Identifiable {
 extension AppModel {
     /// A short confirmation that fades out by itself.
     func toast(_ text: String, symbol: String = "checkmark.circle.fill") {
+        // no withAnimation here: the toast animates itself (ToastOverlay). A global animated transaction
+        // 1.6 s after the action is what crashed 1.5.0 – a window resize inside it made SwiftUI animate
+        // the window size, 44 px wider on every pass, until AppKit gave up
         let t = Toast(text: text, symbol: symbol)
-        withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { toastMessage = t }
+        toastMessage = t
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.6))
-            if toastMessage?.id == t.id { withAnimation(.easeOut(duration: 0.25)) { toastMessage = nil } }
+            if toastMessage?.id == t.id { toastMessage = nil }
         }
     }
 }

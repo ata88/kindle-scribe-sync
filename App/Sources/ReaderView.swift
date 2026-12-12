@@ -101,10 +101,12 @@ struct ReaderView: View {
         withAnimation(.snappy) { proxy.scrollTo(target, anchor: .top) }
         DispatchQueue.main.async { model.scrollTarget = nil }
         guard notebook.pages.count > 1 else { return }
-        withAnimation(.easeOut(duration: 0.2)) { flashPage = target }
+        // the glow animates itself (PageSection): a global animation a moment after the jump would
+        // animate a window resize happening then as well – see AppModel.toast
+        flashPage = target
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(1.3))
-            withAnimation(.easeOut(duration: 0.7)) { if flashPage == target { flashPage = nil } }
+            if flashPage == target { flashPage = nil }
         }
     }
 }
@@ -191,6 +193,7 @@ struct PageSection: View, Equatable {
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .fill(Theme.accent.opacity(highlighted ? 0.10 : 0))
                 .padding(.horizontal, -14).padding(.vertical, -4)
+                .animation(.easeOut(duration: highlighted ? 0.2 : 0.7), value: highlighted)
         }
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
