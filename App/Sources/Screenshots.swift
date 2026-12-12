@@ -244,7 +244,7 @@ enum Screenshots {
                 fflush(stdout)
                 exit(3)
             }
-            for i in 0..<450 {   // three times the day: the layout trouble it hunts shows up only now and then
+            func stressRound(_ i: Int) async {
                 if i % 25 == 0 { print("stress round \(i)") }
                 if i % 11 == 0 {
                     // resize like a user can: setFrame ignores minSize, the mouse does not – so stay inside
@@ -276,6 +276,13 @@ enum Screenshots {
                 // where it was, should the next round hang
                 print("stress \(i): \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") sermon=\(model.selectedSermonID ?? "-") size=\(Int(main.frame.width))x\(Int(main.frame.height))")
                 checkWindow("stress \(i)")
+            }
+            for i in 0..<450 { await stressRound(i) }   // three times the day: the layout trouble it hunts shows up only now and then
+            // replay of the stretch where 1.5.0 crashed twice the same way (round 440, window at 6920 px): the
+            // quick-open palette open across a switch to the reading list, closed with a toast, then a resize
+            for rep in 0..<10 {
+                print("replay \(rep)")
+                for i in 418...440 { await stressRound(i) }
             }
             print("stress done")
 
