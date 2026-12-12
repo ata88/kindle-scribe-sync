@@ -1,0 +1,292 @@
+commit 768b1824d39cab24a9404b315fe80ca6b495f7eb job app run 48978574055
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+
+== errors ==
+
+== tail ==
+== bundle
+ 63M	build/Build/Products/Release/Scribe Sync.app
+2.8M	build/Build/Products/Release/Scribe Sync.app/Contents/Frameworks
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/Info.plist
+ 55M	build/Build/Products/Release/Scribe Sync.app/Contents/MacOS
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/PkgInfo
+5.6M	build/Build/Products/Release/Scribe Sync.app/Contents/Resources
+== MacOS
+total 112928
+drwxr-xr-x  3 runner  staff        96 Dec 12 13:24 .
+drwxr-xr-x  7 runner  staff       224 Dec 12 13:23 ..
+-rwxr-xr-x  1 runner  staff  57818584 Dec 12 13:24 Scribe Sync
+== Frameworks
+libswiftCompatibilitySpan.dylib
+Sparkle.framework
+== Resources (bundles/metallib)
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/de.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/en.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-transformers_Hub.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-crypto_Crypto.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle
+== metallib anywhere
+-rw-r--r--  1 runner  staff  5469872 Dec 12 13:23 build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib
+== self-test
+2026-12-12 13:25:30.857 Scribe Sync[18457:52258] NSSpellServer findMisspelledWordInString timed out, index is 0
+PASS notes-applescript-compiles
+PASS bible-ref-link – https://ref.ly/Jn10.11-10.14
+PASS pixel-hash-stable – 8a8296d1f5b8fe087e8e5a5dc232049b
+PASS pixel-size – 1240x1754
+PASS figure-crop – crop 368x421 box NormRect(x0: 0.5774193548387097, y0: 0.5347776510832383, x1: 0.8741935483870967, y1: 0.7748004561003421)
+PASS flatten-white-background
+PASS notes-html-figure
+PASS dictionary-Haus – de: true
+PASS dictionary-Hasu – de: false
+PASS dictionary-Rat – de: true
+PASS dictionary-Buro – de: false
+PASS dictionary-Kubanetes – de: false
+PASS dictionary-fur – de: false
+PASS dictionary-house – en: true
+PASS logos-found
+PASS logos-read – ["Der gute Hirte", "Advent: Warten lernen", "Gnade für Müde", "Erntedank 2026"]
+PASS sermon-pdf-pages – 5 pages
+PASS sermon-pdf-size – (446.40000000000003, 595.2)
+PASS sermon-pdf-text – [858, 996, 1167, 537, 28] chars per page: PSALMEN, DIE TRAGEN Der gute Hirte Mo., 7. Dezember 2026 · Gemeinde Mitte · Gottesdienst Ps 23 · Joh 10,11-14 Aus Logos · Stand 12. Dez. 2026, 11:25 ✎ Notizen zu dieser Predigt: Notizbuch „Der gute Hirte“ auf dem Scribe. Diese Lesekopie wird bei Änderungen ersetzt. Einleitung: Wem vertraue ich? Wir 
+PASS draft-notes-found – p0 NormRect(x0: 0.6709090909090909, y0: 0.4201909959072306, x1: 0.9718181818181818, y1: 0.465893587994543); p1 NormRect(x0: 0.07727272727272727, y0: 0.5545702592087313, x1: 0.2827272727272727, y1: 0.6289222373806276)
+PASS draft-notes-context – ten, Freunden? Der 23. Psalm setzt einen ganz ande- ren Anfang. | Gedanke 5: Vertrauen wächst nicht im Kopf, sondern auf dem Weg. Wer dem Hirten folgt, lernt ihn kennen
+PASS draft-unchanged-no-notes – 0
+PASS readability-bundled
+PASS readability-article – Langsam lesen, 1171 words
+PASS reader-pdf-pages – 6 pages
+PASS reader-pdf-text – BEISPIELBLOG Langsam lesen Von Anna Beispiel · Beispielblog · 5 Min. Lesezeit Warum Papier anders wirkt Absatz 1: Wer auf dem Scribe liest, liest langsamer und gründlicher. Ohne Werbung, ohne Menüs, o
+PASS reader-pdf-complete – 40 of 40 paragraphs found
+PASS reading-url-scheme
+SELFTEST OK
+exit=0
+== send to kindle self-test
+PASS stk-request-signature
+PASS stk-request-complete
+== notes self-test
+PASS notes-created – x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p8
+PASS notes-images-new – images 2, empty 0, in order true
+INFO before update: name=Scribe Sync Selbsttestlookup error -1700 Can’t make length of «class body» of «class note» id "x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p8" of application "Notes" into type Unicode text. target=x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICFolder/p5 targetName=Scribe Sync Selbsttest findNote=ok inFolder=true
+PASS notes-updated-in-place – x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p8
+PASS notes-images-updated – images 2, empty 0, in order true
+NOTES SELFTEST OK
+exit=0
+== screenshots
+inspector 236 nb=demo-pending shown=false 980x652
+inspector 237 nb=demo-pending shown=true 980x652
+inspector 238 nb=demo-pending shown=false 980x652
+inspector 239 nb=demo-pending shown=false 980x652
+inspector done
+inspector 92 nb=demo-shopping shown=false 980x652
+inspector 93 nb=demo-shopping shown=true 980x652
+inspector 94 nb=demo-shopping shown=true 980x652
+inspector 95 nb=demo-shopping shown=false 980x652
+inspector 96 nb=demo-shopping shown=true 980x652
+inspector 97 nb=demo-shopping shown=false 980x652
+inspector 98 nb=demo-shopping shown=true 980x652
+inspector 99 nb=demo-shopping shown=true 980x652
+inspector 100 nb=demo-shopping shown=false 980x652
+inspector 101 nb=demo-shopping shown=true 980x652
+inspector 102 nb=demo-shopping shown=false 980x652
+inspector 103 nb=demo-shopping shown=true 980x652
+inspector 104 nb=demo-shopping shown=true 980x652
+inspector 105 nb=demo-shopping shown=false 980x652
+inspector 106 nb=demo-shopping shown=true 980x652
+inspector 107 nb=demo-shopping shown=false 980x652
+inspector 108 nb=demo-shopping shown=true 980x652
+inspector 109 nb=demo-shopping shown=true 980x652
+inspector 110 nb=demo-shopping shown=false 980x652
+inspector 111 nb=demo-shopping shown=true 980x652
+inspector 112 nb=demo-shopping shown=false 980x652
+inspector 113 nb=demo-shopping shown=true 980x652
+inspector 114 nb=demo-shopping shown=true 980x652
+inspector 115 nb=demo-shopping shown=false 980x652
+inspector 116 nb=demo-shopping shown=true 980x652
+inspector 117 nb=demo-shopping shown=false 980x652
+inspector 118 nb=demo-shopping shown=true 980x652
+inspector 119 nb=demo-shopping shown=true 980x652
+inspector 120 nb=demo-quiet shown=false 980x652
+inspector 121 nb=demo-quiet shown=true 980x652
+inspector 122 nb=demo-quiet shown=true 980x652
+inspector 123 nb=demo-quiet shown=false 980x652
+inspector 124 nb=demo-quiet shown=false 980x652
+inspector 125 nb=demo-quiet shown=true 980x652
+inspector 126 nb=demo-quiet shown=false 980x652
+inspector 127 nb=demo-quiet shown=true 980x652
+inspector 128 nb=demo-quiet shown=false 980x652
+inspector 129 nb=demo-quiet shown=false 980x652
+inspector 130 nb=demo-quiet shown=true 980x652
+inspector 131 nb=demo-quiet shown=false 980x652
+inspector 132 nb=demo-quiet shown=true 980x652
+inspector 133 nb=demo-quiet shown=false 980x652
+inspector 134 nb=demo-quiet shown=false 980x652
+inspector 135 nb=demo-quiet shown=true 980x652
+inspector 136 nb=demo-quiet shown=false 980x652
+inspector 137 nb=demo-quiet shown=true 980x652
+inspector 138 nb=demo-quiet shown=false 980x652
+inspector 139 nb=demo-quiet shown=false 980x652
+inspector 140 nb=demo-quiet shown=true 980x652
+inspector 141 nb=demo-quiet shown=false 980x652
+inspector 142 nb=demo-quiet shown=true 980x652
+inspector 143 nb=demo-quiet shown=false 980x652
+inspector 144 nb=demo-quiet shown=false 980x652
+inspector 145 nb=demo-quiet shown=true 980x652
+inspector 146 nb=demo-quiet shown=false 980x652
+inspector 147 nb=demo-quiet shown=true 980x652
+inspector 148 nb=demo-quiet shown=false 980x652
+inspector 149 nb=demo-quiet shown=false 980x652
+inspector 150 nb=demo-kickoff shown=true 980x652
+inspector 151 nb=demo-kickoff shown=false 980x652
+inspector 152 nb=demo-kickoff shown=true 980x652
+inspector 153 nb=demo-kickoff shown=false 980x652
+inspector 154 nb=demo-kickoff shown=true 980x652
+inspector 155 nb=demo-kickoff shown=false 980x652
+inspector 156 nb=demo-kickoff shown=true 980x652
+inspector 157 nb=demo-kickoff shown=false 980x652
+inspector 158 nb=demo-kickoff shown=true 980x652
+inspector 159 nb=demo-kickoff shown=true 980x652
+inspector 160 nb=demo-kickoff shown=false 980x652
+inspector 161 nb=demo-kickoff shown=true 980x652
+inspector 162 nb=demo-kickoff shown=false 980x652
+inspector 163 nb=demo-kickoff shown=true 980x652
+inspector 164 nb=demo-kickoff shown=true 980x652
+inspector 165 nb=demo-kickoff shown=false 980x652
+inspector 166 nb=demo-kickoff shown=true 980x652
+inspector 167 nb=demo-kickoff shown=false 980x652
+inspector 168 nb=demo-kickoff shown=true 980x652
+inspector 169 nb=demo-kickoff shown=true 980x652
+inspector 170 nb=demo-kickoff shown=false 980x652
+inspector 171 nb=demo-kickoff shown=true 980x652
+inspector 172 nb=demo-kickoff shown=false 980x652
+inspector 173 nb=demo-kickoff shown=true 980x652
+inspector 174 nb=demo-kickoff shown=true 980x652
+inspector 175 nb=demo-kickoff shown=false 980x652
+inspector 176 nb=demo-kickoff shown=true 980x652
+inspector 177 nb=demo-kickoff shown=false 980x652
+inspector 178 nb=demo-kickoff shown=true 980x652
+inspector 179 nb=demo-kickoff shown=true 980x652
+inspector 180 nb=demo-ideas shown=false 980x652
+inspector 181 nb=demo-ideas shown=true 980x652
+inspector 182 nb=demo-ideas shown=false 980x652
+inspector 183 nb=demo-ideas shown=true 980x652
+inspector 184 nb=demo-ideas shown=false 980x652
+inspector 185 nb=demo-ideas shown=true 980x652
+inspector 186 nb=demo-ideas shown=false 980x652
+inspector 187 nb=demo-ideas shown=true 980x652
+inspector 188 nb=demo-ideas shown=false 980x652
+inspector 189 nb=demo-ideas shown=false 980x652
+inspector 190 nb=demo-ideas shown=true 980x652
+inspector 191 nb=demo-ideas shown=false 980x652
+inspector 192 nb=demo-ideas shown=true 980x652
+inspector 193 nb=demo-ideas shown=false 980x652
+inspector 194 nb=demo-ideas shown=false 980x652
+inspector 195 nb=demo-ideas shown=true 980x652
+inspector 196 nb=demo-ideas shown=false 980x652
+inspector 197 nb=demo-ideas shown=true 980x652
+inspector 198 nb=demo-ideas shown=false 980x652
+inspector 199 nb=demo-ideas shown=false 980x652
+inspector 200 nb=demo-ideas shown=true 980x652
+inspector 201 nb=demo-ideas shown=false 980x652
+inspector 202 nb=demo-ideas shown=true 980x652
+inspector 203 nb=demo-ideas shown=false 980x652
+inspector 204 nb=demo-ideas shown=false 980x652
+inspector 205 nb=demo-ideas shown=true 980x652
+inspector 206 nb=demo-ideas shown=false 980x652
+inspector 207 nb=demo-ideas shown=true 980x652
+inspector 208 nb=demo-ideas shown=false 980x652
+inspector 209 nb=demo-ideas shown=false 980x652
+inspector 210 nb=demo-pending shown=true 980x652
+inspector 211 nb=demo-pending shown=false 980x652
+inspector 212 nb=demo-pending shown=true 980x652
+inspector 213 nb=demo-pending shown=false 980x652
+inspector 214 nb=demo-pending shown=false 980x652
+inspector 215 nb=demo-pending shown=true 980x652
+inspector 216 nb=demo-pending shown=false 980x652
+inspector 217 nb=demo-pending shown=true 980x652
+inspector 218 nb=demo-pending shown=false 980x652
+inspector 219 nb=demo-pending shown=false 980x652
+inspector 220 nb=demo-pending shown=true 980x652
+inspector 221 nb=demo-pending shown=false 980x652
+inspector 222 nb=demo-pending shown=true 980x652
+inspector 223 nb=demo-pending shown=false 980x652
+inspector 224 nb=demo-pending shown=false 980x652
+inspector 225 nb=demo-pending shown=true 980x652
+inspector 226 nb=demo-pending shown=false 980x652
+inspector 227 nb=demo-pending shown=true 980x652
+inspector 228 nb=demo-pending shown=false 980x652
+inspector 229 nb=demo-pending shown=false 980x652
+inspector 230 nb=demo-pending shown=true 980x652
+inspector 231 nb=demo-pending shown=false 980x652
+inspector 232 nb=demo-pending shown=true 980x652
+inspector 233 nb=demo-pending shown=false 980x652
+inspector 234 nb=demo-pending shown=false 980x652
+inspector 235 nb=demo-pending shown=true 980x652
+inspector 236 nb=demo-pending shown=false 980x652
+inspector 237 nb=demo-pending shown=true 980x652
+inspector 238 nb=demo-pending shown=false 980x652
+inspector 239 nb=demo-pending shown=false 980x652
+inspector done
+exit=0
+total 12952
+-rw-r--r--  1 runner  staff  216594 Dec 12 13:25 0-selftest-reader-1.png
+-rw-r--r--  1 runner  staff  252569 Dec 12 13:25 0-selftest-reader-2.png
+-rw-r--r--  1 runner  staff  131884 Dec 12 13:25 0-selftest-sermon-1.png
+-rw-r--r--  1 runner  staff  150667 Dec 12 13:25 0-selftest-sermon-2.png
+-rw-r--r--  1 runner  staff  174386 Dec 12 13:25 0-selftest-sermon-3.png
+-rw-r--r--@ 1 runner  staff  154187 Dec 12 13:26 1-reader-dark.png
+-rw-r--r--@ 1 runner  staff  159704 Dec 12 13:26 1-reader-light.png
+-rw-r--r--  1 runner  staff   82583 Dec 12 13:27 10-onboarding.png
+-rw-r--r--@ 1 runner  staff  122265 Dec 12 13:27 11-send-to-kindle-dark.png
+-rw-r--r--@ 1 runner  staff  123292 Dec 12 13:26 11-send-to-kindle-light.png
+-rw-r--r--@ 1 runner  staff   93702 Dec 12 13:27 12-kindle-library-dark.png
+-rw-r--r--@ 1 runner  staff   94689 Dec 12 13:26 12-kindle-library-light.png
+-rw-r--r--@ 1 runner  staff   96997 Dec 12 13:26 12a-kindle-library-signin.png
+-rw-r--r--@ 1 runner  staff  123398 Dec 12 13:27 13-learning-dark.png
+-rw-r--r--@ 1 runner  staff  125428 Dec 12 13:26 13-learning-light.png
+-rw-r--r--@ 1 runner  staff  137851 Dec 12 13:26 13b-learning-rules.png
+-rw-r--r--@ 1 runner  staff   96843 Dec 12 13:26 13c-learning-vocabulary.png
+-rw-r--r--@ 1 runner  staff   88483 Dec 12 13:26 13d-learning-style.png
+-rw-r--r--  1 runner  staff   32226 Dec 12 13:27 14-learned-popover.png
+-rw-r--r--  1 runner  staff   28614 Dec 12 13:27 15-propagation.png
+-rw-r--r--  1 runner  staff   24321 Dec 12 13:27 16-learning-chart.png
+-rw-r--r--  1 runner  staff  133030 Dec 12 13:27 17-sermon-pdf-1.png
+-rw-r--r--  1 runner  staff  151730 Dec 12 13:27 17-sermon-pdf-2.png
+-rw-r--r--  1 runner  staff  175496 Dec 12 13:27 17-sermon-pdf-3.png
+-rw-r--r--@ 1 runner  staff  157119 Dec 12 13:27 18-sermons-dark.png
+-rw-r--r--@ 1 runner  staff  157371 Dec 12 13:26 18-sermons-light.png
+-rw-r--r--@ 1 runner  staff  154624 Dec 12 13:26 18b-sermon-preview.png
+-rw-r--r--  1 runner  staff   63143 Dec 12 13:27 18c-sermon-settings.png
+-rw-r--r--@ 1 runner  staff  156090 Dec 12 13:27 18d-sermon-draft-notes.png
+-rw-r--r--  1 runner  staff   69401 Dec 12 13:27 18e-draft-notes-card.png
+-rw-r--r--  1 runner  staff   36938 Dec 12 13:27 19-quick-open.png
+-rw-r--r--@ 1 runner  staff  188640 Dec 12 13:27 19b-quick-open-window.png
+-rw-r--r--@ 1 runner  staff  170330 Dec 12 13:27 19c-toast.png
+-rw-r--r--@ 1 runner  staff  143228 Dec 12 13:26 2-reader-inspector-dark.png
+-rw-r--r--@ 1 runner  staff  150643 Dec 12 13:26 2-reader-inspector-light.png
+-rw-r--r--@ 1 runner  staff  137548 Dec 12 13:27 20-bible-refs.png
+-rw-r--r--  1 runner  staff   33307 Dec 12 13:27 20b-quick-open-bible.png
+-rw-r--r--  1 runner  staff   33461 Dec 12 13:27 20c-sermon-passage-notes.png
+-rw-r--r--@ 1 runner  staff  171668 Dec 12 13:27 21-reading-list.png
+-rw-r--r--@ 1 runner  staff  150419 Dec 12 13:27 21b-reading-list-settings.png
+-rw-r--r--@ 1 runner  staff  148349 Dec 12 13:26 2b-reader-inspector-page2.png
+-rw-r--r--@ 1 runner  staff  136277 Dec 12 13:27 3-figures-dark.png
+-rw-r--r--@ 1 runner  staff  148293 Dec 12 13:26 3-figures-light.png
+-rw-r--r--@ 1 runner  staff  131053 Dec 12 13:27 4-pending-dark.png
+-rw-r--r--@ 1 runner  staff  131295 Dec 12 13:26 4-pending-light.png
+-rw-r--r--@ 1 runner  staff  120332 Dec 12 13:27 5-tasks-dark.png
+-rw-r--r--@ 1 runner  staff  119871 Dec 12 13:26 5-tasks-light.png
+-rw-r--r--@ 1 runner  staff   83449 Dec 12 13:27 6-diagnostics.png
+-rw-r--r--  1 runner  staff   21727 Dec 12 13:27 7-settings-amazon.png
+-rw-r--r--  1 runner  staff   28575 Dec 12 13:27 7-settings-general.png
+-rw-r--r--  1 runner  staff   35696 Dec 12 13:27 7-settings-notes.png
+-rw-r--r--  1 runner  staff   46829 Dec 12 13:27 7-settings-recognition.png
+-rw-r--r--  1 runner  staff   45592 Dec 12 13:27 7-settings-sync.png
+-rw-r--r--  1 runner  staff   28319 Dec 12 13:27 7-settings-updates.png
+-rw-r--r--  1 runner  staff   40887 Dec 12 13:27 8-menubar.png
+-rw-r--r--  1 runner  staff   16504 Dec 12 13:27 9-activity.png
+-rw-r--r--  1 runner  staff  117629 Dec 12 13:25 reader-selftest.pdf
+-rw-r--r--  1 runner  staff  118542 Dec 12 13:25 sermon-selftest.pdf
+-rw-r--r--  1 runner  staff   54147 Dec 12 13:36 shots.log
