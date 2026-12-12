@@ -90,6 +90,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
         if let dir = Screenshots.requestedDirectory {
+            // an AppKit exception kills the run: say which and where, before the process is gone
+            NSSetUncaughtExceptionHandler { e in
+                print("== uncaught exception: \(e.name.rawValue): \(e.reason ?? "-")")
+                e.callStackSymbols.prefix(60).forEach { print("   \($0)") }
+                fflush(stdout)
+            }
             Task { @MainActor in await Screenshots.run(into: dir) }
             return
         }
