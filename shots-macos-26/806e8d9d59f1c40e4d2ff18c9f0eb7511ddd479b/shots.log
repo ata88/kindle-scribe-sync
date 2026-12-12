@@ -1,0 +1,1019 @@
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+screen (0.0, 60.0, 1024.0, 677.0) default window (22.0, 74.0, 980.0, 652.0)
+capturing 1-reader-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-light (screencapture)
+capturing 2-reader-inspector-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-light (screencapture)
+capturing 2b-reader-inspector-page2 …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2b-reader-inspector-page2 (screencapture)
+inspector page after picking page 2: 2
+capturing 3-figures-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-light (screencapture)
+capturing 4-pending-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-light (screencapture)
+capturing 5-tasks-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-light (screencapture)
+capturing 11-send-to-kindle-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-light (screencapture)
+capturing 12a-kindle-library-signin …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12a-kindle-library-signin (screencapture)
+capturing 12-kindle-library-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-light (screencapture)
+capturing 13-learning-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-light (screencapture)
+learning: 7 rules, 0 words, 34 auto fixes
+capturing 13b-learning-rules …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13b-learning-rules (screencapture)
+capturing 13c-learning-vocabulary …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13c-learning-vocabulary (screencapture)
+capturing 13d-learning-style …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13d-learning-style (screencapture)
+capturing 18-sermons-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18-sermons-light (screencapture)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+capturing 18b-sermon-preview …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18b-sermon-preview (screencapture)
+sermons: 4, source ok(db: file:///Users/runner/work/_temp/shots-home/Library/LogosDemo/Documents/demo.p1/Documents/Sermon/Sermon.db, readAt: 2026-12-12 15:56:33 +0000)
+capturing 1-reader-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-dark (screencapture)
+capturing 2-reader-inspector-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-dark (screencapture)
+capturing 3-figures-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-dark (screencapture)
+capturing 4-pending-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-dark (screencapture)
+capturing 5-tasks-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-dark (screencapture)
+capturing 11-send-to-kindle-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-dark (screencapture)
+capturing 12-kindle-library-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-dark (screencapture)
+capturing 13-learning-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-dark (screencapture)
+capturing 18-sermons-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18-sermons-dark (screencapture)
+capturing 6-diagnostics …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 6-diagnostics (screencapture)
+saved 7-settings-general
+saved 7-settings-sync
+saved 7-settings-recognition
+saved 7-settings-notes
+saved 7-settings-amazon
+saved 7-settings-updates
+saved 8-menubar
+saved 9-activity
+saved 10-onboarding
+saved 14-learned-popover
+draft notes imported: 3
+capturing 18d-sermon-draft-notes …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18d-sermon-draft-notes (screencapture)
+saved 18e-draft-notes-card
+capturing 21-reading-list …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 21-reading-list (screencapture)
+capturing 21b-reading-list-settings …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 21b-reading-list-settings (screencapture)
+reading list: ["fetching 0p", "sent 3p", "sent 0p", "sent 0p", "removed 0p"]
+saved 19-quick-open
+saved 20b-quick-open-bible
+capturing 20-bible-refs …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 20-bible-refs (screencapture)
+saved 20c-sermon-passage-notes
+bible: quick open 2 hits, sermon passages [2, 1, 0, 0]
+capturing 19b-quick-open-window …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 19b-quick-open-window (screencapture)
+capturing 19c-toast …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 19c-toast (screencapture)
+saved 18c-sermon-settings
+sermon pdf: 5 pages
+saved 16-learning-chart
+saved 15-propagation
+screenshots written to /Users/runner/work/_temp/shots
+stress round 0
+stress 0 resize 980x652 on all nb=demo-kickoff inspector=false quickOpen=false
+stress 0: readingList nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 1: readingList nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 2: readingList nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 3: readingList nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 4: readingList nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 5: readingList nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 6: readingList nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 7: readingList nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 8: readingList nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 9: all nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 10: all nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 11 resize 1024x677 on all nb=demo-pending inspector=true quickOpen=true
+stress 11: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 12: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 13: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 14: all nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 15: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 16: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 17: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x677
+stress 18: learning nb=demo-pending sermon=demo.p1/12 size=1024x677
+stress 19: learning nb=demo-shopping sermon=demo.p1/12 size=1024x677
+stress 20: learning nb=demo-kickoff sermon=demo.p1/12 size=1024x677
+stress 21: learning nb=demo-ideas sermon=demo.p1/12 size=1024x677
+stress 22 resize 980x677 on learning nb=demo-ideas inspector=false quickOpen=false
+stress 22: learning nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 23: learning nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 24: learning nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress round 25
+stress 25: learning nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 26: learning nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 27: tasks nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 28: tasks nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 29: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 30: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 31: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 32: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 33 resize 1024x652 on readingList nb=demo-kickoff inspector=true quickOpen=false
+stress 33: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 34: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 35: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 36: all nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 37: all nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 38: all nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 39: all nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 40: all nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 41: all nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 42: all nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 43: all nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 44 resize 980x677 on all nb=demo-shopping inspector=false quickOpen=true
+stress 44: all nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 45: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 46: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 47: learning nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 48: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 49: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress round 50
+stress 50: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 51: sermons nb=demo-shopping sermon=demo.p1/14 size=980x677
+stress 52: sermons nb=demo-kickoff sermon=demo.p1/14 size=980x677
+stress 53: sermons nb=demo-ideas sermon=demo.p1/14 size=980x677
+stress 54: tasks nb=demo-pending sermon=demo.p1/14 size=980x677
+stress 55 resize 1024x677 on tasks nb=demo-pending inspector=true quickOpen=true
+stress 55: tasks nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 56: tasks nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 57: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 58: readingList nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 59: readingList nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 60: readingList nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 61: readingList nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 62: readingList nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 63: all nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 64: all nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 65: all nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 66 resize 980x652 on all nb=demo-ideas inspector=false quickOpen=false
+stress 66: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 67: all nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 68: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 69: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 70: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 71: sermons nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 72: learning nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 73: learning nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 74: learning nb=demo-pending sermon=demo.p1/11 size=980x652
+stress round 75
+stress 75: learning nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 76: learning nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 77 resize 1024x677 on learning nb=demo-kickoff inspector=true quickOpen=true
+stress 77: learning nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 78: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 79: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 80: learning nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 81: tasks nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 82: tasks nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 83: tasks nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 84: tasks nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 85: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x677
+stress 86: sermons nb=demo-pending sermon=demo.p1/12 size=1024x677
+stress 87: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x677
+stress 88 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=true
+stress 88: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 89: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 90: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 91: all nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 92: all nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 93: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 94: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 95: all nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 96: all nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 97: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 98: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 99 resize 1024x652 on all nb=demo-pending inspector=true quickOpen=false
+stress 99: learning nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress round 100
+stress 100: learning nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 101: learning nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 102: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 103: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 104: sermons nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 105: sermons nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 106: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 107: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 108: tasks nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 109: tasks nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 110 resize 980x677 on tasks nb=demo-ideas inspector=false quickOpen=false
+stress 110: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 111: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 112: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 113: tasks nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 114: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 115: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 116: readingList nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 117: all nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 118: all nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 119: sermons nb=demo-shopping sermon=demo.p1/14 size=980x677
+stress 120: sermons nb=demo-kickoff sermon=demo.p1/14 size=980x677
+stress 121 resize 1024x677 on sermons nb=demo-kickoff inspector=true quickOpen=true
+stress 121: sermons nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 122: sermons nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 123: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 124: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress round 125
+stress 125: sermons nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 126: learning nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 127: learning nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 128: learning nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 129: learning nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 130: learning nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 131: learning nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 132 resize 980x652 on learning nb=demo-shopping inspector=false quickOpen=true
+stress 132: learning nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 133: learning nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 134: learning nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 135: tasks nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 136: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 137: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 138: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 139: sermons nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 140: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 141: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 142: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 143 resize 1024x677 on sermons nb=demo-pending inspector=true quickOpen=false
+stress 143: sermons nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 144: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 145: readingList nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 146: readingList nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 147: readingList nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 148: readingList nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 149: readingList nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress round 150
+stress 150: readingList nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 151: readingList nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 152: readingList nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 153: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x677
+stress 154 resize 980x677 on sermons nb=demo-ideas inspector=false quickOpen=true
+stress 154: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 155: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 156: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 157: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 158: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 159: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 160: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 161: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 162: tasks nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 163: tasks nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 164: tasks nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 165 resize 1024x652 on tasks nb=demo-kickoff inspector=true quickOpen=true
+stress 165: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 166: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 167: tasks nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 168: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 169: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 170: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 171: all nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 172: all nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 173: all nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 174: readingList nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress round 175
+stress 175: readingList nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 176 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 176: readingList nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 177: readingList nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 178: readingList nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 179: readingList nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 180: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 181: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 182: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 183: learning nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 184: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 185: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 186: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 187 resize 1024x677 on learning nb=demo-pending inspector=true quickOpen=false
+stress 187: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 188: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 189: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 190: tasks nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 191: tasks nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 192: tasks nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 193: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 194: tasks nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 195: tasks nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 196: tasks nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 197: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 198 resize 980x652 on tasks nb=demo-ideas inspector=false quickOpen=true
+stress 198: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 199: all nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress round 200
+stress 200: all nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 201: all nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 202: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 203: readingList nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 204: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 205: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 206: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 207: learning nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 208: learning nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 209 resize 1024x677 on learning nb=demo-kickoff inspector=true quickOpen=true
+stress 209: learning nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 210: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 211: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 212: learning nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 213: learning nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 214: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 215: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 216: tasks nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 217: tasks nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 218: tasks nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 219: tasks nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 220 resize 980x677 on tasks nb=demo-shopping inspector=false quickOpen=false
+stress 220: tasks nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 221: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 222: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 223: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 224: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress round 225
+stress 225: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 226: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 227: all nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 228: all nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 229: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 230: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 231 resize 1024x652 on all nb=demo-pending inspector=true quickOpen=true
+stress 231: all nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 232: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 233: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 234: learning nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 235: learning nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 236: learning nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 237: learning nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 238: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 239: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 240: sermons nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 241: sermons nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 242 resize 980x677 on sermons nb=demo-ideas inspector=false quickOpen=true
+stress 242: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 243: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 244: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 245: tasks nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 246: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 247: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 248: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 249: tasks nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress round 250
+stress 250: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 251: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 252: all nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 253 resize 1024x677 on all nb=demo-kickoff inspector=true quickOpen=false
+stress 253: all nb=demo-ideas sermon=demo.p1/13 size=1024x677
+stress 254: all nb=demo-pending sermon=demo.p1/13 size=1024x677
+stress 255: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 256: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 257: sermons nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 258: sermons nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 259: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 260: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 261: readingList nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 262: readingList nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 263: readingList nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 264 resize 980x652 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 264: readingList nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 265: readingList nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 266: readingList nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 267: readingList nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 268: readingList nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 269: readingList nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 270: tasks nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 271: tasks nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 272: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 273: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 274: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress round 275
+stress 275 resize 1024x677 on sermons nb=demo-pending inspector=true quickOpen=true
+stress 275: sermons nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 276: sermons nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 277: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 278: sermons nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 279: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 280: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 281: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 282: all nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 283: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 284: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 285: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 286 resize 980x677 on all nb=demo-ideas inspector=false quickOpen=false
+stress 286: all nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 287: all nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 288: learning nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 289: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 290: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 291: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 292: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 293: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 294: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 295: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 296: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 297 resize 1024x652 on readingList nb=demo-kickoff inspector=true quickOpen=false
+stress 297: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 298: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 299: tasks nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress round 300
+stress 300: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 301: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 302: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 303: tasks nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 304: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 305: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 306: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 307: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 308 resize 980x677 on sermons nb=demo-shopping inspector=false quickOpen=true
+stress 308: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 309: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 310: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 311: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 312: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 313: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 314: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 315: learning nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 316: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 317: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 318: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 319 resize 1024x677 on learning nb=demo-pending inspector=true quickOpen=true
+stress 319: readingList nb=demo-shopping sermon=demo.p1/13 size=1024x677
+stress 320: readingList nb=demo-kickoff sermon=demo.p1/13 size=1024x677
+stress 321: readingList nb=demo-ideas sermon=demo.p1/13 size=1024x677
+stress 322: readingList nb=demo-pending sermon=demo.p1/13 size=1024x677
+stress 323: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 324: tasks nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress round 325
+stress 325: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 326: tasks nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 327: tasks nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 328: tasks nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 329: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 330 resize 980x652 on tasks nb=demo-ideas inspector=false quickOpen=false
+stress 330: tasks nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 331: tasks nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 332: tasks nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 333: all nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 334: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 335: all nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 336: all nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 337: all nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 338: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 339: all nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 340: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 341 resize 1024x677 on sermons nb=demo-kickoff inspector=true quickOpen=false
+stress 341: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 342: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 343: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 344: learning nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 345: learning nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 346: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 347: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 348: readingList nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 349: readingList nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress round 350
+stress 350: readingList nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 351: tasks nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 352 resize 980x677 on tasks nb=demo-shopping inspector=false quickOpen=true
+stress 352: tasks nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 353: tasks nb=demo-ideas sermon=demo.p1/11 size=980x677
+stress 354: tasks nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 355: tasks nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 356: tasks nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 357: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 358: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 359: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 360: all nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 361: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 362: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 363 resize 1024x652 on all nb=demo-pending inspector=true quickOpen=false
+stress 363: all nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 364: all nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 365: all nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 366: all nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 367: all nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 368: all nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 369: learning nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 370: learning nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 371: learning nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 372: learning nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 373: learning nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 374 resize 980x677 on learning nb=demo-ideas inspector=false quickOpen=false
+stress 374: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress round 375
+stress 375: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 376: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 377: readingList nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 378: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 379: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 380: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 381: tasks nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 382: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 383: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 384: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 385 resize 1024x677 on tasks nb=demo-kickoff inspector=true quickOpen=true
+stress 385: tasks nb=demo-ideas sermon=demo.p1/13 size=1024x677
+stress 386: tasks nb=demo-pending sermon=demo.p1/13 size=1024x677
+stress 387: all nb=demo-shopping sermon=demo.p1/13 size=1024x677
+stress 388: all nb=demo-kickoff sermon=demo.p1/13 size=1024x677
+stress 389: all nb=demo-ideas sermon=demo.p1/13 size=1024x677
+stress 390: all nb=demo-pending sermon=demo.p1/13 size=1024x677
+stress 391: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 392: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 393: sermons nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 394: sermons nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 395: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 396 resize 980x652 on sermons nb=demo-shopping inspector=false quickOpen=true
+stress 396: learning nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 397: learning nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 398: learning nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 399: learning nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress round 400
+stress 400: learning nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 401: learning nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 402: learning nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 403: learning nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 404: learning nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 405: tasks nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 406: readingList nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 407 resize 1024x677 on readingList nb=demo-pending inspector=true quickOpen=false
+stress 407: readingList nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 408: sermons nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 409: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 410: sermons nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 411: sermons nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 412: sermons nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 413: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 414: all nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 415: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 416: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 417: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 418 resize 980x677 on all nb=demo-ideas inspector=false quickOpen=false
+stress 418: all nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 419: all nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 420: all nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 421: all nb=demo-ideas sermon=demo.p1/11 size=980x677
+stress 422: all nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 423: learning nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 424: learning nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress round 425
+stress 425: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 426: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 427: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 428: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 429 resize 1024x652 on sermons nb=demo-kickoff inspector=true quickOpen=true
+stress 429: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 430: sermons nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 431: sermons nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 432: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 433: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 434: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 435: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 436: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 437: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 438: readingList nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 439: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 440 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 440: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 441: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 442: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 443: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 444: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 445: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 446: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 447: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 448: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 449: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+replay 0
+stress 418 resize 980x677 on sermons nb=demo-ideas inspector=false quickOpen=false
+stress 418: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 419: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 420: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 421: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 422: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 423: learning nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 424: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress round 425
+stress 425: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 426: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 427: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 428: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 429 resize 1024x652 on sermons nb=demo-kickoff inspector=true quickOpen=true
+stress 429: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 430: sermons nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 431: sermons nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 432: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 433: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 434: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 435: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 436: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 437: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 438: readingList nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 439: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 440 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 440: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+replay 1
+stress 418 resize 980x677 on readingList nb=demo-kickoff inspector=true quickOpen=false
+stress 418: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 419: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 420: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 421: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 422: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 423: learning nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 424: learning nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress round 425
+stress 425: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 426: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 427: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 428: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 429 resize 1024x652 on sermons nb=demo-kickoff inspector=false quickOpen=true
+stress 429: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 430: sermons nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 431: sermons nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 432: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 433: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 434: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 435: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 436: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 437: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 438: readingList nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 439: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 440 resize 980x677 on readingList nb=demo-shopping inspector=true quickOpen=false
+stress 440: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+replay 2
+stress 418 resize 980x677 on readingList nb=demo-kickoff inspector=false quickOpen=false
+stress 418: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 419: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 420: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 421: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 422: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 423: learning nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 424: learning nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress round 425
+stress 425: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 426: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 427: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 428: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 429 resize 1024x652 on sermons nb=demo-kickoff inspector=true quickOpen=true
+stress 429: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 430: sermons nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 431: sermons nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 432: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 433: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 434: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 435: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 436: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 437: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 438: readingList nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 439: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 440 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 440: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+replay 3
+stress 418 resize 980x677 on readingList nb=demo-kickoff inspector=true quickOpen=false
+stress 418: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 419: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 420: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 421: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 422: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 423: learning nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 424: learning nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress round 425
+stress 425: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 426: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 427: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 428: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 429 resize 1024x652 on sermons nb=demo-kickoff inspector=false quickOpen=true
+stress 429: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 430: sermons nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 431: sermons nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 432: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 433: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 434: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 435: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 436: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 437: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 438: readingList nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 439: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 440 resize 980x677 on readingList nb=demo-shopping inspector=true quickOpen=false
+== window grows: 1068x627 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/12 inspector=true quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 543(fits 177)
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1112x627 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/12 inspector=true quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 587(fits 177)
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1156x627 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/12 inspector=true quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 631(fits 177)
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1200x627 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/12 inspector=true quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 675(fits 177)
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+*** Terminating app due to uncaught exception 'NSGenericException', reason: 'The window has been marked as needing another Update Constraints in Window pass, but it has already had more Update Constraints in Window passes than there are views in the window. 
+<SwiftUI.AppKitWindow: 0x1086c17a0> 0x34 (52) {{0, 110}, {7008, 627}} en'
+*** First throw call stack:
+(
+	0   CoreFoundation                      0x000000018ee00240 __exceptionPreprocess + 176
+	1   libobjc.A.dylib                     0x000000018e87a91c objc_exception_throw + 88
+	2   CoreFoundation                      0x000000018ee00130 +[NSException exceptionWithName:reason:userInfo:] + 0
+	3   AppKit                              0x0000000193e2b458 -[NSWindow(NSDisplayCycle) _postWindowNeedsUpdateConstraints] + 1716
+	4   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	5   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	6   AppKit                              0x000000019427d138 -[_NSConstraintBasedLayoutHostingView _informContainerThatSubviewsNeedUpdateConstraints] + 52
+	7   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	8   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	9   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	10  AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	11  AppKit                              0x00000001931e9ec0 -[NSView setNeedsUpdateConstraints:] + 468
+	12  SwiftUI                             0x00000001c49a99b4 $s7SwiftUI13NSHostingViewC14setNeedsUpdateyyF + 176
+	13  SwiftUI                             0x00000001c49bd190 $s7SwiftUI13NSHostingViewC13requestUpdate5afterySd_tF + 676
+	14  SwiftUICore                         0x000000023ce9a9e8 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE20invalidateProperties_14mayDeferUpdateyAA0cdE6ValuesV_SbtFyyXEfU_ + 228
+	15  SwiftUICore                         0x000000023ce99b54 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE20invalidateProperties_14mayDeferUpdateyAA0cdE6ValuesV_SbtF + 192
+	16  SwiftUI                             0x00000001c49aa9b4 $s7SwiftUI13NSHostingViewC24invalidateSafeAreaInsets33_32B6F54841135BB466A5C1362EB89D05LLyyF + 288
+	17  SwiftUI                             0x00000001c49be0f0 $s7SwiftUI13NSHostingViewC14didChangeValue6forKeyySS_tF + 228
+	18  SwiftUI                             0x00000001c49be254 $s7SwiftUI13NSHostingViewC14didChangeValue6forKeyySS_tFTo + 68
+	19  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+	20  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+	21  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+	22  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+	23  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+	24  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+	25  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+	26  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+	27  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+	28  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+	29  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+	30  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+	31  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+	32  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+	33  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+	34  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+	35  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+	36  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+	37  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+	38  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+	39  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+	40  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+	41  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+	42  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+	43  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+	44  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+	45  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+	46  AppKit                              0x00000001931f9898 -[NSView setFrameSize:] + 644
+	47  AppKit                              0x0000000193212a60 -[NSThemeFrame setFrameSize:] + 264
+	48  AppKit                              0x00000001932123a0 -[NSWindow _oldPlaceWindow:fromServer:] + 612
+	49  AppKit                              0x0000000193211868 -[NSWindow _setFrameCommon:display:fromServer:] + 1876
+	50  SwiftUI                             0x00000001c49b66d8 $s7SwiftUI13NSHostingViewC24updateAnimatedWindowSizeyySo6CGSizeVF + 152
+	51  SwiftUI                             0x00000001c49a4b0c $s7SwiftUI13NSHostingViewC15windowDidLayoutyyF + 300
+	52  SwiftUI                             0x00000001c49b6910 $s7SwiftUI13NSHostingViewC15windowDidLayoutyyFTo + 28
+	53  CoreFoundation                      0x000000018ed86a3c __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 148
+	54  CoreFoundation                      0x000000018ee1310c ___CFXRegistrationPost_block_invoke + 92
+	55  CoreFoundation                      0x000000018ee13050 _CFXRegistrationPost + 440
+	56  CoreFoundation                      0x000000018ed5544c _CFXNotificationPost + 740
+	57  Foundation                          0x000000019058d4b4 -[NSNotificationCenter postNotificationName:object:userInfo:] + 88
+	58  AppKit                              0x00000001941d7b90 -[NSWindow(NSConstraintBasedLayoutInternal) layoutIfNeeded] + 272
+	59  AppKit                              0x0000000193272e60 __NSWindowGetDisplayCycleObserverForLayout_block_invoke + 364
+	60  AppKit                              0x0000000193272364 NSDisplayCycleObserverInvoke + 168
+	61  AppKit                              0x0000000193271fe0 NSDisplayCycleFlush + 656
+	62  QuartzCore                          0x0000000198dd7d9c _ZN2CA11Transaction19run_commit_handlersE18CATransactionPhase + 120
+	63  QuartzCore                          0x0000000198dd63d8 _ZN2CA11Transaction6commitEv + 324
+	64  QuartzCore                          0x0000000198fd42bc _ZN2CA11Transaction25flush_as_runloop_observerEb + 140
+	65  AppKit                              0x0000000193b090c8 stepTransactionFlush + 220
+	66  UpdateCycle                         0x0000000286a9e2f4 _ZN2UC10DriverCore18continueProcessingEv + 84
+	67  CoreFoundation                      0x000000018ed91fb0 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28
+	68  CoreFoundation                      0x000000018ed91f44 __CFRunLoopDoSource0 + 172
+	69  CoreFoundation                      0x000000018ed91cb0 __CFRunLoopDoSources0 + 232
+	70  CoreFoundation                      0x000000018ed908d4 __CFRunLoopRun + 820
+	71  CoreFoundation                      0x000000018ee63508 _CFRunLoopRunSpecificWithOptions + 532
+	72  HIToolbox                           0x000000019bb8d560 RunCurrentEventLoopInMode + 320
+	73  HIToolbox                           0x000000019bb908bc 
+== uncaught exception: NSGenericException: The window has been marked as needing another Update Constraints in Window pass, but it has already had more Update Constraints in Window passes than there are views in the window. 
+<SwiftUI.AppKitWindow: 0x1086c17a0> 0x34 (52) {{0, 110}, {7008, 627}} en
+   0   CoreFoundation                      0x000000018ee00240 __exceptionPreprocess + 176
+   1   libobjc.A.dylib                     0x000000018e87a91c objc_exception_throw + 88
+   2   CoreFoundation                      0x000000018ee00130 +[NSException exceptionWithName:reason:userInfo:] + 0
+   3   AppKit                              0x0000000193e2b458 -[NSWindow(NSDisplayCycle) _postWindowNeedsUpdateConstraints] + 1716
+   4   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   5   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   6   AppKit                              0x000000019427d138 -[_NSConstraintBasedLayoutHostingView _informContainerThatSubviewsNeedUpdateConstraints] + 52
+   7   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   8   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   9   AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   10  AppKit                              0x00000001931e9f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   11  AppKit                              0x00000001931e9ec0 -[NSView setNeedsUpdateConstraints:] + 468
+   12  SwiftUI                             0x00000001c49a99b4 $s7SwiftUI13NSHostingViewC14setNeedsUpdateyyF + 176
+   13  SwiftUI                             0x00000001c49bd190 $s7SwiftUI13NSHostingViewC13requestUpdate5afterySd_tF + 676
+   14  SwiftUICore                         0x000000023ce9a9e8 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE20invalidateProperties_14mayDeferUpdateyAA0cdE6ValuesV_SbtFyyXEfU_ + 228
+   15  SwiftUICore                         0x000000023ce99b54 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE20invalidateProperties_14mayDeferUpdateyAA0cdE6ValuesV_SbtF + 192
+   16  SwiftUI                             0x00000001c49aa9b4 $s7SwiftUI13NSHostingViewC24invalidateSafeAreaInsets33_32B6F54841135BB466A5C1362EB89D05LLyyF + 288
+   17  SwiftUI                             0x00000001c49be0f0 $s7SwiftUI13NSHostingViewC14didChangeValue6forKeyySS_tF + 228
+   18  SwiftUI                             0x00000001c49be254 $s7SwiftUI13NSHostingViewC14didChangeValue6forKeyySS_tFTo + 68
+   19  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+   20  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+   21  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+   22  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+   23  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+   24  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+   25  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+   26  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+   27  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+   28  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+   29  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+   30  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+   31  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+   32  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+   33  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+   34  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+   35  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+   36  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+   37  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+   38  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+   39  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+   40  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+   41  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+   42  AppKit                              0x00000001941604b0 __reusableDependencyContextForKey_block_invoke + 140
+   43  CoreFoundation                      0x000000018ed58b30 __CFSetApplyFunction_block_invoke + 28
+   44  CoreFoundation                      0x000000018ed58960 CFBasicHashApply + 144
+   45  CoreFoundation                      0x000000018ed588a0 CFSetApplyFunction + 228
+   46  AppKit                              0x00000001931f9898 -[NSView setFrameSize:] + 644
+   47  AppKit                              0x0000000193212a60 -[NSThemeFrame setFrameSize:] + 264
+   48  AppKit                              0x00000001932123a0 -[NSWindow _oldPlaceWindow:fromServer:] + 612
+   49  AppKit                              0x0000000193211868 -[NSWindow _setFrameCommon:display:fromServer:] + 1876
+   50  SwiftUI                             0x00000001c49b66d8 $s7SwiftUI13NSHostingViewC24updateAnimatedWindowSizeyySo6CGSizeVF + 152
+   51  SwiftUI                             0x00000001c49a4b0c $s7SwiftUI13NSHostingViewC15windowDidLayoutyyF + 300
+   52  SwiftUI                             0x00000001c49b6910 $s7SwiftUI13NSHostingViewC15windowDidLayoutyyFTo + 28
+   53  CoreFoundation                      0x000000018ed86a3c __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 148
+   54  CoreFoundation                      0x000000018ee1310c ___CFXRegistrationPost_block_invoke + 92
+   55  CoreFoundation                      0x000000018ee13050 _CFXRegistrationPost + 440
+   56  CoreFoundation                      0x000000018ed5544c _CFXNotificationPost + 740
+   57  Foundation                          0x000000019058d4b4 -[NSNotificationCenter postNotificationName:object:userInfo:] + 88
+   58  AppKit                              0x00000001941d7b90 -[NSWindow(NSConstraintBasedLayoutInternal) layoutIfNeeded] + 272
+   59  AppKit                              0x0000000193272e60 __NSWindowGetDisplayCycleObserverForLayout_block_invoke + 364
+libc++abi: terminating due to uncaught exception of type NSException
+exit=134
+== crash reports: /Library/Logs/DiagnosticReports: bsdtar_2026-11-30-052251_Ankas-Virtual-Machine.diag coresymbolicationd_2026-12-12-160651_sjc22-bt147-76cbc299-1e2d-48fb-acef-39de60c28a86-42C9A1C49BFA.diag curl_2026-11-30-052502_Ankas-Virtual-Machine.diag DiagnosticLogs mds_stores_2026-11-30-043223_Ankas-Virtual-Machine.diag mds_stores_2026-11-30-053431_Ankas-Virtual-Machine.diag mds_stores_2026-12-12-155245_sjc22-bt147-76cbc299-1e2d-48fb-acef-39de60c28a86-42C9A1C49BFA.diag Retired shutdown_stall_2026-11-30-052208_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-11-30-053725_Ankas-Virtual-Machine.shutdownStall STExtractionService.privileged_2026-11-30-044513_Ankas-Virtual-Machine.diag system_installd_2026-11-29-202043_Ankas-Virtual-Machine.diag unxip_2026-11-30-043902_Ankas-Virtual-Machine.diag update_dyld_sim_shared_cache_2026-11-30-044839_Ankas-Virtual-Machine.diag  /Users/runner/Library/Logs/DiagnosticReports: Retired Scribe Sync-2026-12-12-160701.ips 
+exception: EXC_CRASH SIGABRT 
+keys: uptime, procRole, version, userID, deployVersion, modelCode, coalitionID, osVersion, captureTime, codeSigningMonitor, incident, pid, translated, cpuType, procLaunch, procStartAbsTime, procExitAbsTime, procName, procPath, bundleInfo, storeInfo, parentProc, parentPid, coalitionName, crashReporterKey, appleIntelligenceStatus, developerMode, responsiblePid, responsibleProc, codeSigningID, codeSigningTeamID, codeSigningFlags, codeSigningValidationCategory, codeSigningTrustLevel, codeSigningAuxiliaryInfo, instructionByteStream, bootSessionUUID, sip, exception, termination, asi, extMods, lastExceptionBacktrace, faultingThread, threads, usedImages, sharedCache, vmSummary, legacyInfo, logWritingSignature, roots_installed, bug_type, trmStatus, trialInfo
+asi: {"libsystem_c.dylib": ["abort() called"]}
+termination: {"flags": 0, "code": 6, "namespace": "SIGNAL", "indicator": "Abort trap: 6", "byProc": "Scribe Sync", "byPid": 27496}
+text /lastExceptionBacktrace[0]/symbol : __exceptionPreprocess
+text /lastExceptionBacktrace[1]/symbol : objc_exception_throw
+text /lastExceptionBacktrace[2]/symbol : +[NSException exceptionWithName:reason:userInfo:]
+text /threads[0]/frames[8]/symbol : objc_exception_rethrow
+crashing thread:  com.apple.main-thread
+  libsystem_kernel.dylib       __pthread_kill
+  libsystem_pthread.dylib      pthread_kill
+  libsystem_c.dylib            abort
+  libc++abi.dylib              __abort_message
+  libc++abi.dylib              demangling_terminate_handler()
+  libobjc.A.dylib              _objc_terminate()
+  libc++abi.dylib              std::__terminate(void (*)())
+  libc++abi.dylib              __cxa_rethrow
+  libobjc.A.dylib              objc_exception_rethrow
+  AppKit                       __NSWindowGetDisplayCycleObserverForLayout_block_invoke
+  AppKit                       NSDisplayCycleObserverInvoke
+  AppKit                       NSDisplayCycleFlush
+  QuartzCore                   CA::Transaction::run_commit_handlers(CATransactionPhase)
+  QuartzCore                   CA::Transaction::commit()
+  QuartzCore                   CA::Transaction::flush_as_runloop_observer(bool)
+  AppKit                       stepTransactionFlush
+  UpdateCycle                  UC::DriverCore::continueProcessing()
+  CoreFoundation               __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__
+  CoreFoundation               __CFRunLoopDoSource0
+  CoreFoundation               __CFRunLoopDoSources0
+  CoreFoundation               __CFRunLoopRun
+  CoreFoundation               _CFRunLoopRunSpecificWithOptions
+  HIToolbox                    RunCurrentEventLoopInMode
+  HIToolbox                    ReceiveNextEventCommon
+  HIToolbox                    _BlockUntilNextEventMatchingListInMode
+  AppKit                       _DPSBlockUntilNextEventMatchingListInMode
+  AppKit                       _DPSNextEvent
+  AppKit                       -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]
+  AppKit                       -[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]
+  AppKit                       -[NSApplication run]
+  AppKit                       NSApplicationMain
+  SwiftUI                      specialized runApp(_:)
+  SwiftUI                      runApp<A>(_:)
+  SwiftUI                      static App.main()
+  Scribe Sync                  static ScribeSyncApp.$main() ScribeSyncApp.swift:None
+  Scribe Sync                  main ScribeSyncApp.swift:None
+  dyld                         start
+== system log
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:37.580 E  Scribe Sync[27496:12596] [com.apple.CFPasteboard:general] WebContent[29856] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1fcdb20d0> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1fcdb2210> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:37.586 E  Scribe Sync[27496:12596] [com.apple.CFPasteboard:general] WebContent[29856] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1fcdb20d0> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1fcdb2210> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:37.592 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[29856] [0xa00e20280] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-12-12 15:57:37.593 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[29856] [0xa00e20280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-12 15:57:37.593 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[29856] [0xa00e20280] invalidated after a failed init
+2026-12-12 15:57:37.628 Df Scribe Sync[27496:12596] [com.apple.AppKit:AutomaticTermination] WebContent[29856] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-12 15:57:37.638 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[29856] [0xa00e203c0] activating connection: mach=true listener=false peer=false name=com.apple.tccd.system
+2026-12-12 15:57:37.638 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[29856] [0xa00e203c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+--
+2026-12-12 15:57:38.805 Df Scribe Sync[27496:12596] [com.apple.WebKit:ProcessSuspension] 0x119080cd0 - [PID=29856] ProcessThrottler::updateThrottleStateIfNeeded: sending ProcessDidResume IPC because the WebProcess is still processing request to suspend=2 (probable wakeup reason: WebPage_Close)
+2026-12-12 15:57:38.805 Df Scribe Sync[27496:12596] [com.apple.WebKit:ProcessSuspension] 0x119080c40 - [PID=29856] WebProcessProxy::sendProcessDidResume:
+2026-12-12 15:57:38.805 Df Scribe Sync[27496:12596] [com.apple.WebKit:Process] 0x119080c40 - [PID=29856] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-12 15:57:38.806 Df Scribe Sync[27496:13157] [com.apple.WebKit:ProcessSuspension] WebContent[29856] 0x10a070100 - [sessionID=1] WebProcess::processDidResume:
+2026-12-12 15:57:38.806 Df Scribe Sync[27496:13157] [com.apple.WebKit:ProcessSuspension] WebContent[29856] 0x10a070100 - [sessionID=1] WebProcess::cancelMarkAllLayersVolatile:
+2026-12-12 15:57:38.806 Df Scribe Sync[27496:13157] [com.apple.WebKit:Layers] WebContent[29856] 0xa00818008 - [webPageID=27] WebPage::cancelMarkLayersVolatile:
+2026-12-12 15:57:38.806 Df Scribe Sync[27496:13157] [com.apple.WebKit:ProcessSuspension] WebContent[29856] 0x10a070100 - [sessionID=1] WebProcess::unfreezeAllLayerTrees: WebProcess is unfreezing all layer trees
+--
+161-27496-711: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 1.
+161-27496-711: invalidation reason: 1}
+2026-12-12 15:57:38.836 Df Scribe Sync[27496:12596] [com.apple.WebKit:ProcessSuspension] 0x1190e01e0 - ProcessAssertion: RBS IndefiniteBackground assertion for process with PID=29856 was invalidated
+2026-12-12 15:57:38.836 Df Scribe Sync[27496:12596] [com.apple.WebKit:ProcessSuspension] 0x1190e01e0 - ProcessAssertion::processAssertionWasInvalidated() PID=29856
+2026-12-12 15:57:39.252 A  Scribe Sync[27496:12596] (CoreFoundation) Loading Preferences From System CFPrefsD
+2026-12-12 15:57:39.274 A  Scribe Sync[27496:12596] (Security) SecItemCopyMatching
+2026-12-12 15:57:39.274 A  Scribe Sync[27496:12596] (Security) SecItemCopyMatching_ios
+2026-12-12 15:57:39.505 A  Scribe Sync[27496:12596] (Security) SecItemCopyMatching
+--
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:43.508 E  Scribe Sync[27496:12596] [com.apple.CFPasteboard:general] WebContent[30208] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1fcdb20d0> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1fcdb2210> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:43.514 E  Scribe Sync[27496:12596] [com.apple.CFPasteboard:general] WebContent[30208] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1fcdb20d0> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1fcdb2210> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:43.522 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[30208] [0x886e50280] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-12-12 15:57:43.522 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[30208] [0x886e50280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-12 15:57:43.522 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[30208] [0x886e50280] invalidated after a failed init
+2026-12-12 15:57:43.540 Df Scribe Sync[27496:12596] [com.apple.AppKit:AutomaticTermination] WebContent[30208] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-12 15:57:43.559 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[30208] [0x886e503c0] activating connection: mach=true listener=false peer=false name=com.apple.tccd.system
+2026-12-12 15:57:43.559 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[30208] [0x886e503c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+--
+2026-12-12 15:57:44.561 Df Scribe Sync[27496:12596] [com.apple.WebKit:ProcessSuspension] 0x119080cd0 - [PID=30208] ProcessThrottler::updateThrottleStateIfNeeded: sending ProcessDidResume IPC because the WebProcess is still processing request to suspend=3 (probable wakeup reason: WebPage_Close)
+2026-12-12 15:57:44.561 Df Scribe Sync[27496:12596] [com.apple.WebKit:ProcessSuspension] 0x119080c40 - [PID=30208] WebProcessProxy::sendProcessDidResume:
+2026-12-12 15:57:44.561 Df Scribe Sync[27496:12596] [com.apple.WebKit:Process] 0x119080c40 - [PID=30208] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-12 15:57:44.561 Df Scribe Sync[27496:12596] (WebKit) WebContent[30212] Installed launch log hook
+2026-12-12 15:57:44.561 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[30212] [0x1029b2c40] activating connection: mach=false listener=true peer=false name=(anonymous)
+2026-12-12 15:57:44.561 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[30212] [0x1029b2c40] Connection returned listener port: 0x2103
+2026-12-12 15:57:44.561 Df Scribe Sync[27496:12596] [com.apple.xpc:connection] WebContent[30212] [0x1029b2d80] activating connection: mach=false listener=false peer=false name=(anonymous)
+--
+161-27496-712: invalidation reason: 1
+161-27496-713: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 2.
+161-27496-712: invalidation reason: 1
