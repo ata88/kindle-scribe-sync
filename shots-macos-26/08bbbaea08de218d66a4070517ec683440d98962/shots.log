@@ -1,0 +1,1039 @@
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+screen (0.0, 60.0, 1024.0, 677.0) default window (22.0, 74.0, 980.0, 652.0)
+capturing 1-reader-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-light (screencapture)
+capturing 2-reader-inspector-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-light (screencapture)
+capturing 2b-reader-inspector-page2 …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2b-reader-inspector-page2 (screencapture)
+inspector page after picking page 2: 2
+capturing 3-figures-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-light (screencapture)
+capturing 4-pending-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-light (screencapture)
+capturing 5-tasks-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-light (screencapture)
+capturing 11-send-to-kindle-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-light (screencapture)
+capturing 12a-kindle-library-signin …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12a-kindle-library-signin (screencapture)
+capturing 12-kindle-library-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-light (screencapture)
+capturing 13-learning-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-light (screencapture)
+learning: 7 rules, 0 words, 34 auto fixes
+capturing 13b-learning-rules …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13b-learning-rules (screencapture)
+capturing 13c-learning-vocabulary …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13c-learning-vocabulary (screencapture)
+capturing 13d-learning-style …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13d-learning-style (screencapture)
+capturing 18-sermons-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18-sermons-light (screencapture)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+capturing 18b-sermon-preview …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18b-sermon-preview (screencapture)
+sermons: 4, source ok(db: file:///Users/runner/work/_temp/shots-home/Library/LogosDemo/Documents/demo.p1/Documents/Sermon/Sermon.db, readAt: 2026-12-12 14:14:40 +0000)
+capturing 1-reader-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-dark (screencapture)
+capturing 2-reader-inspector-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-dark (screencapture)
+capturing 3-figures-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-dark (screencapture)
+capturing 4-pending-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-dark (screencapture)
+capturing 5-tasks-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-dark (screencapture)
+capturing 11-send-to-kindle-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-dark (screencapture)
+capturing 12-kindle-library-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-dark (screencapture)
+capturing 13-learning-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-dark (screencapture)
+capturing 18-sermons-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18-sermons-dark (screencapture)
+capturing 6-diagnostics …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 6-diagnostics (screencapture)
+saved 7-settings-general
+saved 7-settings-sync
+saved 7-settings-recognition
+saved 7-settings-notes
+saved 7-settings-amazon
+saved 7-settings-updates
+saved 8-menubar
+saved 9-activity
+saved 10-onboarding
+saved 14-learned-popover
+draft notes imported: 3
+capturing 18d-sermon-draft-notes …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18d-sermon-draft-notes (screencapture)
+saved 18e-draft-notes-card
+capturing 21-reading-list …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 21-reading-list (screencapture)
+capturing 21b-reading-list-settings …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 21b-reading-list-settings (screencapture)
+reading list: ["fetching 0p", "sent 3p", "sent 0p", "sent 0p", "removed 0p"]
+saved 19-quick-open
+saved 20b-quick-open-bible
+capturing 20-bible-refs …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 20-bible-refs (screencapture)
+saved 20c-sermon-passage-notes
+bible: quick open 2 hits, sermon passages [2, 1, 0, 0]
+capturing 19b-quick-open-window …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 19b-quick-open-window (screencapture)
+capturing 19c-toast …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 19c-toast (screencapture)
+saved 18c-sermon-settings
+sermon pdf: 5 pages
+saved 16-learning-chart
+saved 15-propagation
+screenshots written to /Users/runner/work/_temp/shots
+stress round 0
+stress 0 resize 980x652 on all nb=demo-kickoff inspector=false quickOpen=false
+stress 0: readingList nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 1: readingList nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 2: readingList nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 3: readingList nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 4: readingList nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 5: readingList nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 6: readingList nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 7: readingList nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 8: readingList nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 9: all nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 10: all nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 11 resize 1024x677 on all nb=demo-pending inspector=true quickOpen=true
+stress 11: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 12: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 13: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 14: all nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 15: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 16: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 17: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x677
+stress 18: learning nb=demo-pending sermon=demo.p1/12 size=1024x677
+stress 19: learning nb=demo-shopping sermon=demo.p1/12 size=1024x677
+stress 20: learning nb=demo-kickoff sermon=demo.p1/12 size=1024x677
+stress 21: learning nb=demo-ideas sermon=demo.p1/12 size=1024x677
+stress 22 resize 980x677 on learning nb=demo-ideas inspector=false quickOpen=false
+stress 22: learning nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 23: learning nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 24: learning nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress round 25
+stress 25: learning nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 26: learning nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 27: tasks nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 28: tasks nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 29: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 30: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 31: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 32: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 33 resize 1024x652 on readingList nb=demo-kickoff inspector=true quickOpen=false
+stress 33: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 34: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 35: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 36: all nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 37: all nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 38: all nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 39: all nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 40: all nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 41: all nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 42: all nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 43: all nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 44 resize 980x677 on all nb=demo-shopping inspector=false quickOpen=true
+stress 44: all nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 45: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 46: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 47: learning nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 48: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 49: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress round 50
+stress 50: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 51: sermons nb=demo-shopping sermon=demo.p1/14 size=980x677
+stress 52: sermons nb=demo-kickoff sermon=demo.p1/14 size=980x677
+stress 53: sermons nb=demo-ideas sermon=demo.p1/14 size=980x677
+stress 54: tasks nb=demo-pending sermon=demo.p1/14 size=980x677
+stress 55 resize 1024x677 on tasks nb=demo-pending inspector=true quickOpen=true
+stress 55: tasks nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 56: tasks nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 57: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 58: readingList nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 59: readingList nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 60: readingList nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 61: readingList nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 62: readingList nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 63: all nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 64: all nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 65: all nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 66 resize 980x652 on all nb=demo-ideas inspector=false quickOpen=false
+stress 66: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 67: all nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 68: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 69: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 70: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 71: sermons nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 72: learning nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 73: learning nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 74: learning nb=demo-pending sermon=demo.p1/11 size=980x652
+stress round 75
+stress 75: learning nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 76: learning nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 77 resize 1024x677 on learning nb=demo-kickoff inspector=true quickOpen=true
+stress 77: learning nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 78: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 79: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 80: learning nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 81: tasks nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 82: tasks nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 83: tasks nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 84: tasks nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 85: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x677
+stress 86: sermons nb=demo-pending sermon=demo.p1/12 size=1024x677
+stress 87: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x677
+stress 88 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=true
+stress 88: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 89: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 90: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 91: all nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 92: all nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 93: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 94: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 95: all nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 96: all nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 97: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 98: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 99 resize 1024x652 on all nb=demo-pending inspector=true quickOpen=false
+stress 99: learning nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress round 100
+stress 100: learning nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 101: learning nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 102: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 103: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 104: sermons nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 105: sermons nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 106: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 107: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 108: tasks nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 109: tasks nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 110 resize 980x677 on tasks nb=demo-ideas inspector=false quickOpen=false
+stress 110: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 111: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 112: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 113: tasks nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 114: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 115: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 116: readingList nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 117: all nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 118: all nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 119: sermons nb=demo-shopping sermon=demo.p1/14 size=980x677
+stress 120: sermons nb=demo-kickoff sermon=demo.p1/14 size=980x677
+stress 121 resize 1024x677 on sermons nb=demo-kickoff inspector=true quickOpen=true
+stress 121: sermons nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 122: sermons nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 123: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 124: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress round 125
+stress 125: sermons nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 126: learning nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 127: learning nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 128: learning nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 129: learning nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 130: learning nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 131: learning nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 132 resize 980x652 on learning nb=demo-shopping inspector=false quickOpen=true
+stress 132: learning nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 133: learning nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 134: learning nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 135: tasks nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 136: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 137: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 138: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 139: sermons nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 140: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 141: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 142: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 143 resize 1024x677 on sermons nb=demo-pending inspector=true quickOpen=false
+stress 143: sermons nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 144: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 145: readingList nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 146: readingList nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 147: readingList nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 148: readingList nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 149: readingList nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress round 150
+stress 150: readingList nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 151: readingList nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 152: readingList nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 153: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x677
+stress 154 resize 980x677 on sermons nb=demo-ideas inspector=false quickOpen=true
+stress 154: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 155: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 156: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 157: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 158: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 159: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 160: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 161: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 162: tasks nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 163: tasks nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 164: tasks nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 165 resize 1024x652 on tasks nb=demo-kickoff inspector=true quickOpen=true
+stress 165: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 166: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 167: tasks nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 168: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 169: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 170: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 171: all nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 172: all nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 173: all nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 174: readingList nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress round 175
+stress 175: readingList nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 176 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 176: readingList nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 177: readingList nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 178: readingList nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 179: readingList nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 180: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 181: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 182: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 183: learning nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 184: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 185: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 186: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 187 resize 1024x677 on learning nb=demo-pending inspector=true quickOpen=false
+stress 187: sermons nb=demo-shopping sermon=demo.p1/14 size=980x677
+stress 188: sermons nb=demo-kickoff sermon=demo.p1/14 size=980x677
+stress 189: tasks nb=demo-ideas sermon=demo.p1/14 size=980x677
+stress 190: tasks nb=demo-pending sermon=demo.p1/14 size=980x677
+stress 191: tasks nb=demo-shopping sermon=demo.p1/14 size=980x677
+stress 192: tasks nb=demo-kickoff sermon=demo.p1/14 size=980x677
+stress 193: tasks nb=demo-ideas sermon=demo.p1/14 size=980x677
+stress 194: tasks nb=demo-pending sermon=demo.p1/14 size=980x677
+stress 195: tasks nb=demo-shopping sermon=demo.p1/14 size=980x677
+stress 196: tasks nb=demo-kickoff sermon=demo.p1/14 size=980x677
+stress 197: tasks nb=demo-ideas sermon=demo.p1/14 size=980x677
+stress 198 resize 980x652 on tasks nb=demo-ideas inspector=false quickOpen=true
+stress 198: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 199: all nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress round 200
+stress 200: all nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 201: all nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 202: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 203: readingList nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 204: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 205: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 206: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress 207: learning nb=demo-shopping sermon=demo.p1/11 size=980x652
+stress 208: learning nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 209 resize 1024x677 on learning nb=demo-kickoff inspector=true quickOpen=true
+stress 209: learning nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 210: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 211: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 212: learning nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 213: learning nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 214: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 215: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 216: tasks nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 217: tasks nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 218: tasks nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 219: tasks nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 220 resize 980x677 on tasks nb=demo-shopping inspector=false quickOpen=false
+stress 220: tasks nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 221: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 222: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 223: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 224: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress round 225
+stress 225: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 226: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 227: all nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 228: all nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 229: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 230: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 231 resize 1024x652 on all nb=demo-pending inspector=true quickOpen=true
+stress 231: all nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 232: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 233: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 234: learning nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 235: learning nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 236: learning nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 237: learning nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 238: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 239: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 240: sermons nb=demo-kickoff sermon=demo.p1/13 size=1024x652
+stress 241: sermons nb=demo-ideas sermon=demo.p1/13 size=1024x652
+stress 242 resize 980x677 on sermons nb=demo-ideas inspector=false quickOpen=true
+stress 242: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 243: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 244: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 245: tasks nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 246: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 247: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 248: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 249: tasks nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress round 250
+stress 250: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 251: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 252: all nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 253 resize 1024x677 on all nb=demo-kickoff inspector=true quickOpen=false
+stress 253: all nb=demo-ideas sermon=demo.p1/13 size=1024x677
+stress 254: all nb=demo-pending sermon=demo.p1/13 size=1024x677
+stress 255: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 256: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 257: sermons nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 258: sermons nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 259: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 260: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 261: readingList nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 262: readingList nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 263: readingList nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 264 resize 980x652 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 264: readingList nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 265: readingList nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 266: readingList nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 267: readingList nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 268: readingList nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 269: readingList nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 270: tasks nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 271: tasks nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 272: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 273: sermons nb=demo-ideas sermon=demo.p1/11 size=980x652
+stress 274: sermons nb=demo-pending sermon=demo.p1/11 size=980x652
+stress round 275
+stress 275 resize 1024x677 on sermons nb=demo-pending inspector=true quickOpen=true
+stress 275: sermons nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 276: sermons nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 277: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 278: sermons nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 279: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 280: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 281: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 282: all nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 283: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 284: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 285: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 286 resize 980x677 on all nb=demo-ideas inspector=false quickOpen=false
+stress 286: all nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 287: all nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 288: learning nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 289: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 290: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 291: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 292: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 293: readingList nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 294: readingList nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 295: readingList nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 296: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 297 resize 1024x652 on readingList nb=demo-kickoff inspector=true quickOpen=false
+stress 297: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 298: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 299: tasks nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress round 300
+stress 300: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 301: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 302: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 303: tasks nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 304: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 305: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 306: sermons nb=demo-pending sermon=demo.p1/13 size=1024x652
+stress 307: sermons nb=demo-shopping sermon=demo.p1/13 size=1024x652
+stress 308 resize 980x677 on sermons nb=demo-shopping inspector=false quickOpen=true
+stress 308: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 309: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 310: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 311: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 312: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 313: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 314: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 315: learning nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 316: learning nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 317: learning nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 318: learning nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 319 resize 1024x677 on learning nb=demo-pending inspector=true quickOpen=true
+stress 319: readingList nb=demo-shopping sermon=demo.p1/13 size=1024x677
+stress 320: readingList nb=demo-kickoff sermon=demo.p1/13 size=1024x677
+stress 321: readingList nb=demo-ideas sermon=demo.p1/13 size=1024x677
+stress 322: readingList nb=demo-pending sermon=demo.p1/13 size=1024x677
+stress 323: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 324: tasks nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress round 325
+stress 325: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 326: tasks nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 327: tasks nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 328: tasks nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 329: tasks nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 330 resize 980x652 on tasks nb=demo-ideas inspector=false quickOpen=false
+stress 330: tasks nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 331: tasks nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 332: tasks nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 333: all nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 334: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 335: all nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 336: all nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 337: all nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 338: all nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 339: all nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 340: sermons nb=demo-kickoff sermon=demo.p1/11 size=980x652
+stress 341 resize 1024x677 on sermons nb=demo-kickoff inspector=true quickOpen=false
+stress 341: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 342: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 343: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 344: learning nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 345: learning nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 346: learning nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 347: learning nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 348: readingList nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 349: readingList nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress round 350
+stress 350: readingList nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 351: tasks nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 352 resize 980x677 on tasks nb=demo-shopping inspector=false quickOpen=true
+stress 352: tasks nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 353: tasks nb=demo-ideas sermon=demo.p1/11 size=980x677
+stress 354: tasks nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 355: tasks nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 356: tasks nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 357: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 358: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 359: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 360: all nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 361: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 362: all nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 363 resize 1024x652 on all nb=demo-pending inspector=true quickOpen=false
+stress 363: all nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 364: all nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 365: all nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 366: all nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 367: all nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 368: all nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 369: learning nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 370: learning nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 371: learning nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 372: learning nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 373: learning nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 374 resize 980x677 on learning nb=demo-ideas inspector=false quickOpen=false
+stress 374: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress round 375
+stress 375: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 376: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 377: readingList nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 378: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 379: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 380: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 381: tasks nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 382: tasks nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 383: tasks nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 384: tasks nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 385 resize 1024x677 on tasks nb=demo-kickoff inspector=true quickOpen=true
+stress 385: tasks nb=demo-ideas sermon=demo.p1/13 size=1024x677
+stress 386: tasks nb=demo-pending sermon=demo.p1/13 size=1024x677
+stress 387: all nb=demo-shopping sermon=demo.p1/13 size=1024x677
+stress 388: all nb=demo-kickoff sermon=demo.p1/13 size=1024x677
+stress 389: all nb=demo-ideas sermon=demo.p1/13 size=1024x677
+stress 390: all nb=demo-pending sermon=demo.p1/13 size=1024x677
+stress 391: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 392: sermons nb=demo-kickoff sermon=demo.p1/14 size=1024x677
+stress 393: sermons nb=demo-ideas sermon=demo.p1/14 size=1024x677
+stress 394: sermons nb=demo-pending sermon=demo.p1/14 size=1024x677
+stress 395: sermons nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 396 resize 980x652 on sermons nb=demo-shopping inspector=false quickOpen=true
+stress 396: learning nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 397: learning nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 398: learning nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 399: learning nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress round 400
+stress 400: learning nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 401: learning nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 402: learning nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 403: learning nb=demo-shopping sermon=demo.p1/14 size=980x652
+stress 404: learning nb=demo-kickoff sermon=demo.p1/14 size=980x652
+stress 405: tasks nb=demo-ideas sermon=demo.p1/14 size=980x652
+stress 406: readingList nb=demo-pending sermon=demo.p1/14 size=980x652
+stress 407 resize 1024x677 on readingList nb=demo-pending inspector=true quickOpen=false
+stress 407: readingList nb=demo-shopping sermon=demo.p1/14 size=1024x677
+stress 408: sermons nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 409: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 410: sermons nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 411: sermons nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 412: sermons nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 413: sermons nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 414: all nb=demo-pending sermon=demo.p1/11 size=1024x677
+stress 415: all nb=demo-shopping sermon=demo.p1/11 size=1024x677
+stress 416: all nb=demo-kickoff sermon=demo.p1/11 size=1024x677
+stress 417: all nb=demo-ideas sermon=demo.p1/11 size=1024x677
+stress 418 resize 980x677 on all nb=demo-ideas inspector=false quickOpen=false
+stress 418: all nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 419: all nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 420: all nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress 421: all nb=demo-ideas sermon=demo.p1/11 size=980x677
+stress 422: all nb=demo-pending sermon=demo.p1/11 size=980x677
+stress 423: learning nb=demo-shopping sermon=demo.p1/11 size=980x677
+stress 424: learning nb=demo-kickoff sermon=demo.p1/11 size=980x677
+stress round 425
+stress 425: sermons nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 426: sermons nb=demo-pending sermon=demo.p1/12 size=980x677
+stress 427: sermons nb=demo-shopping sermon=demo.p1/12 size=980x677
+stress 428: sermons nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 429 resize 1024x652 on sermons nb=demo-kickoff inspector=true quickOpen=true
+stress 429: sermons nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 430: sermons nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 431: sermons nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 432: tasks nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 433: tasks nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 434: tasks nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 435: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 436: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 437: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 438: readingList nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 439: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 440 resize 980x677 on readingList nb=demo-shopping inspector=false quickOpen=false
+stress 440: readingList nb=demo-kickoff sermon=demo.p1/12 size=980x677
+stress 441: all nb=demo-ideas sermon=demo.p1/12 size=980x677
+stress 442: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 443: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 444: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 445: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress 446: sermons nb=demo-pending sermon=demo.p1/13 size=980x677
+stress 447: sermons nb=demo-shopping sermon=demo.p1/13 size=980x677
+stress 448: sermons nb=demo-kickoff sermon=demo.p1/13 size=980x677
+stress 449: sermons nb=demo-ideas sermon=demo.p1/13 size=980x677
+stress done
+sweep all 980x652
+sweep all 1024x677
+sweep all 1002x657
+sweep all 984x672
+sweep all 1019x652
+sweep all 993x664
+sweep all 980x677
+sweep all 1010x654
+sweep quiet 980x652
+sweep quiet 1024x677
+sweep quiet 1002x657
+sweep quiet 984x672
+sweep quiet 1019x652
+sweep quiet 993x664
+sweep quiet 980x677
+sweep quiet 1010x654
+sweep tasks 980x652
+sweep tasks 1024x677
+sweep tasks 1002x657
+sweep tasks 984x672
+sweep tasks 1019x652
+sweep tasks 993x664
+sweep tasks 980x677
+sweep tasks 1010x654
+sweep learning 980x652
+sweep learning 1024x677
+sweep learning 1002x657
+sweep learning 984x672
+sweep learning 1019x652
+sweep learning 993x664
+sweep learning 980x677
+sweep learning 1010x654
+sweep send 980x652
+sweep send 1024x677
+sweep send 1002x657
+sweep send 984x672
+sweep send 1019x652
+sweep send 993x664
+sweep send 980x677
+sweep send 1010x654
+sweep library 980x652
+sweep library 1024x677
+sweep library 1002x657
+sweep library 984x672
+sweep library 1019x652
+sweep library 993x664
+sweep library 980x677
+sweep library 1010x654
+sweep reading-settings 980x652
+sweep reading-settings 1024x677
+sweep reading-settings 1002x657
+sweep reading-settings 984x672
+sweep reading-settings 1019x652
+sweep reading-settings 993x664
+sweep reading-settings 980x677
+sweep reading-settings 1010x654
+sweep reading-pdf 980x652
+sweep reading-pdf 1024x677
+sweep reading-pdf 1002x657
+sweep reading-pdf 984x672
+sweep reading-pdf 1019x652
+sweep reading-pdf 993x664
+sweep reading-pdf 980x677
+sweep reading-pdf 1010x654
+sweep reading-fetching 980x652
+sweep reading-fetching 1024x677
+sweep reading-fetching 1002x657
+sweep reading-fetching 984x672
+sweep reading-fetching 1019x652
+sweep reading-fetching 993x664
+sweep reading-fetching 980x677
+sweep reading-fetching 1010x654
+sweep sermon Der gute Hirte 980x652
+sweep sermon Der gute Hirte 1024x677
+sweep sermon Der gute Hirte 1002x657
+sweep sermon Der gute Hirte 984x672
+sweep sermon Der gute Hirte 1019x652
+sweep sermon Der gute Hirte 993x664
+sweep sermon Der gute Hirte 980x677
+sweep sermon Der gute Hirte 1010x654
+sweep sermon Advent: Warten lernen 980x652
+sweep sermon Advent: Warten lernen 1024x677
+sweep sermon Advent: Warten lernen 1002x657
+sweep sermon Advent: Warten lernen 984x672
+sweep sermon Advent: Warten lernen 1019x652
+sweep sermon Advent: Warten lernen 993x664
+sweep sermon Advent: Warten lernen 980x677
+sweep sermon Advent: Warten lernen 1010x654
+sweep sermon Gnade für Müde 980x652
+sweep sermon Gnade für Müde 1024x677
+sweep sermon Gnade für Müde 1002x657
+sweep sermon Gnade für Müde 984x672
+sweep sermon Gnade für Müde 1019x652
+sweep sermon Gnade für Müde 993x664
+sweep sermon Gnade für Müde 980x677
+sweep sermon Gnade für Müde 1010x654
+sweep sermon Erntedank 2026 980x652
+sweep sermon Erntedank 2026 1024x677
+sweep sermon Erntedank 2026 1002x657
+sweep sermon Erntedank 2026 984x672
+sweep sermon Erntedank 2026 1019x652
+sweep sermon Erntedank 2026 993x664
+sweep sermon Erntedank 2026 980x677
+sweep sermon Erntedank 2026 1010x654
+sweep done
+pdf reading-pdf 980x652
+pdf reading-pdf 1024x677
+pdf reading-pdf 980x677
+pdf reading-pdf 1024x652
+pdf reading-pdf 980x677
+pdf reading-pdf 1024x677
+pdf reading-pdf 980x652
+pdf reading-pdf 1024x677
+pdf reading-pdf 980x677
+pdf reading-pdf 1024x652
+pdf reading-pdf 980x677
+pdf reading-pdf 1024x677
+pdf sermon Der gute Hirte 980x652
+pdf sermon Der gute Hirte 1024x677
+pdf sermon Der gute Hirte 980x677
+pdf sermon Der gute Hirte 1024x652
+pdf sermon Der gute Hirte 980x677
+pdf sermon Der gute Hirte 1024x677
+pdf sermon Der gute Hirte 980x652
+pdf sermon Der gute Hirte 1024x677
+pdf sermon Der gute Hirte 980x677
+pdf sermon Der gute Hirte 1024x652
+pdf sermon Der gute Hirte 980x677
+pdf sermon Der gute Hirte 1024x677
+pdf sermon Advent: Warten lernen 980x652
+pdf sermon Advent: Warten lernen 1024x677
+pdf sermon Advent: Warten lernen 980x677
+pdf sermon Advent: Warten lernen 1024x652
+pdf sermon Advent: Warten lernen 980x677
+pdf sermon Advent: Warten lernen 1024x677
+pdf sermon Advent: Warten lernen 980x652
+pdf sermon Advent: Warten lernen 1024x677
+pdf sermon Advent: Warten lernen 980x677
+pdf sermon Advent: Warten lernen 1024x652
+pdf sermon Advent: Warten lernen 980x677
+pdf sermon Advent: Warten lernen 1024x677
+pdf sermon Gnade für Müde 980x652
+pdf sermon Gnade für Müde 1024x677
+pdf sermon Gnade für Müde 980x677
+pdf sermon Gnade für Müde 1024x652
+pdf sermon Gnade für Müde 980x677
+pdf sermon Gnade für Müde 1024x677
+pdf sermon Gnade für Müde 980x652
+pdf sermon Gnade für Müde 1024x677
+pdf sermon Gnade für Müde 980x677
+pdf sermon Gnade für Müde 1024x652
+pdf sermon Gnade für Müde 980x677
+pdf sermon Gnade für Müde 1024x677
+pdf sermon Erntedank 2026 980x652
+pdf sermon Erntedank 2026 1024x677
+pdf sermon Erntedank 2026 980x677
+pdf sermon Erntedank 2026 1024x652
+pdf sermon Erntedank 2026 980x677
+pdf sermon Erntedank 2026 1024x677
+pdf sermon Erntedank 2026 980x652
+pdf sermon Erntedank 2026 1024x677
+pdf sermon Erntedank 2026 980x677
+pdf sermon Erntedank 2026 1024x652
+pdf sermon Erntedank 2026 980x677
+pdf sermon Erntedank 2026 1024x677
+pdf done
+inspector 0 nb=demo-kickoff shown=false 980x652
+inspector 1 nb=demo-kickoff shown=true 980x652
+inspector 2 nb=demo-kickoff shown=true 980x652
+inspector 3 nb=demo-kickoff shown=false 980x652
+inspector 4 nb=demo-kickoff shown=false 980x652
+inspector 5 nb=demo-kickoff shown=true 980x652
+inspector 6 nb=demo-kickoff shown=false 980x652
+inspector 7 nb=demo-kickoff shown=true 980x652
+inspector 8 nb=demo-kickoff shown=false 980x652
+inspector 9 nb=demo-kickoff shown=false 980x652
+inspector 10 nb=demo-kickoff shown=true 980x652
+inspector 11 nb=demo-kickoff shown=false 980x652
+inspector 12 nb=demo-kickoff shown=true 980x652
+inspector 13 nb=demo-kickoff shown=false 980x652
+inspector 14 nb=demo-kickoff shown=false 980x652
+inspector 15 nb=demo-kickoff shown=true 980x652
+inspector 16 nb=demo-kickoff shown=false 980x652
+inspector 17 nb=demo-kickoff shown=true 980x652
+inspector 18 nb=demo-kickoff shown=false 980x652
+inspector 19 nb=demo-kickoff shown=false 980x652
+inspector 20 nb=demo-kickoff shown=true 980x652
+inspector 21 nb=demo-kickoff shown=false 980x652
+inspector 22 nb=demo-kickoff shown=true 980x652
+inspector 23 nb=demo-kickoff shown=false 980x652
+inspector 24 nb=demo-kickoff shown=false 980x652
+inspector 25 nb=demo-kickoff shown=true 980x652
+inspector 26 nb=demo-kickoff shown=false 980x652
+inspector 27 nb=demo-kickoff shown=true 980x652
+inspector 28 nb=demo-kickoff shown=false 980x652
+inspector 29 nb=demo-kickoff shown=false 980x652
+inspector 30 nb=demo-ideas shown=true 980x652
+inspector 31 nb=demo-ideas shown=false 980x652
+inspector 32 nb=demo-ideas shown=false 980x652
+inspector 33 nb=demo-ideas shown=true 980x652
+inspector 34 nb=demo-ideas shown=true 980x652
+inspector 35 nb=demo-ideas shown=false 980x652
+inspector 36 nb=demo-ideas shown=true 980x652
+inspector 37 nb=demo-ideas shown=false 980x652
+inspector 38 nb=demo-ideas shown=true 980x652
+inspector 39 nb=demo-ideas shown=true 980x652
+inspector 40 nb=demo-ideas shown=false 980x652
+inspector 41 nb=demo-ideas shown=true 980x652
+inspector 42 nb=demo-ideas shown=false 980x652
+inspector 43 nb=demo-ideas shown=true 980x652
+inspector 44 nb=demo-ideas shown=true 980x652
+inspector 45 nb=demo-ideas shown=false 980x652
+inspector 46 nb=demo-ideas shown=true 980x652
+inspector 47 nb=demo-ideas shown=false 980x652
+inspector 48 nb=demo-ideas shown=true 980x652
+inspector 49 nb=demo-ideas shown=true 980x652
+inspector 50 nb=demo-ideas shown=false 980x652
+inspector 51 nb=demo-ideas shown=true 980x652
+inspector 52 nb=demo-ideas shown=false 980x652
+inspector 53 nb=demo-ideas shown=true 980x652
+inspector 54 nb=demo-ideas shown=true 980x652
+inspector 55 nb=demo-ideas shown=false 980x652
+inspector 56 nb=demo-ideas shown=true 980x652
+inspector 57 nb=demo-ideas shown=false 980x652
+inspector 58 nb=demo-ideas shown=true 980x652
+inspector 59 nb=demo-ideas shown=true 980x652
+inspector 60 nb=demo-pending shown=false 980x652
+inspector 61 nb=demo-pending shown=true 980x652
+inspector 62 nb=demo-pending shown=false 980x652
+inspector 63 nb=demo-pending shown=true 980x652
+inspector 64 nb=demo-pending shown=true 980x652
+inspector 65 nb=demo-pending shown=false 980x652
+inspector 66 nb=demo-pending shown=true 980x652
+inspector 67 nb=demo-pending shown=false 980x652
+inspector 68 nb=demo-pending shown=true 980x652
+inspector 69 nb=demo-pending shown=true 980x652
+inspector 70 nb=demo-pending shown=false 980x652
+inspector 71 nb=demo-pending shown=true 980x652
+inspector 72 nb=demo-pending shown=false 980x652
+inspector 73 nb=demo-pending shown=true 980x652
+inspector 74 nb=demo-pending shown=true 980x652
+inspector 75 nb=demo-pending shown=false 980x652
+inspector 76 nb=demo-pending shown=true 980x652
+inspector 77 nb=demo-pending shown=false 980x652
+inspector 78 nb=demo-pending shown=true 980x652
+inspector 79 nb=demo-pending shown=true 980x652
+inspector 80 nb=demo-pending shown=false 980x652
+inspector 81 nb=demo-pending shown=true 980x652
+inspector 82 nb=demo-pending shown=false 980x652
+inspector 83 nb=demo-pending shown=true 980x652
+inspector 84 nb=demo-pending shown=true 980x652
+inspector 85 nb=demo-pending shown=false 980x652
+inspector 86 nb=demo-pending shown=true 980x652
+inspector 87 nb=demo-pending shown=false 980x652
+inspector 88 nb=demo-pending shown=true 980x652
+inspector 89 nb=demo-pending shown=true 980x652
+inspector 90 nb=demo-shopping shown=false 980x652
+inspector 91 nb=demo-shopping shown=true 980x652
+inspector 92 nb=demo-shopping shown=false 980x652
+inspector 93 nb=demo-shopping shown=true 980x652
+inspector 94 nb=demo-shopping shown=false 980x652
+inspector 95 nb=demo-shopping shown=true 980x652
+inspector 96 nb=demo-shopping shown=false 980x652
+inspector 97 nb=demo-shopping shown=true 980x652
+inspector 98 nb=demo-shopping shown=false 980x652
+inspector 99 nb=demo-shopping shown=false 980x652
+inspector 100 nb=demo-shopping shown=true 980x652
+inspector 101 nb=demo-shopping shown=false 980x652
+inspector 102 nb=demo-shopping shown=true 980x652
+inspector 103 nb=demo-shopping shown=false 980x652
+inspector 104 nb=demo-shopping shown=false 980x652
+inspector 105 nb=demo-shopping shown=true 980x652
+inspector 106 nb=demo-shopping shown=false 980x652
+inspector 107 nb=demo-shopping shown=true 980x652
+inspector 108 nb=demo-shopping shown=false 980x652
+inspector 109 nb=demo-shopping shown=false 980x652
+inspector 110 nb=demo-shopping shown=true 980x652
+inspector 111 nb=demo-shopping shown=false 980x652
+inspector 112 nb=demo-shopping shown=true 980x652
+inspector 113 nb=demo-shopping shown=false 980x652
+inspector 114 nb=demo-shopping shown=false 980x652
+inspector 115 nb=demo-shopping shown=true 980x652
+inspector 116 nb=demo-shopping shown=false 980x652
+inspector 117 nb=demo-shopping shown=true 980x652
+inspector 118 nb=demo-shopping shown=false 980x652
+inspector 119 nb=demo-shopping shown=false 980x652
+inspector 120 nb=demo-quiet shown=true 980x652
+inspector 121 nb=demo-quiet shown=false 980x652
+inspector 122 nb=demo-quiet shown=false 980x652
+inspector 123 nb=demo-quiet shown=true 980x652
+inspector 124 nb=demo-quiet shown=true 980x652
+inspector 125 nb=demo-quiet shown=false 980x652
+inspector 126 nb=demo-quiet shown=true 980x652
+inspector 127 nb=demo-quiet shown=false 980x652
+inspector 128 nb=demo-quiet shown=true 980x652
+inspector 129 nb=demo-quiet shown=true 980x652
+inspector 130 nb=demo-quiet shown=false 980x652
+inspector 131 nb=demo-quiet shown=true 980x652
+inspector 132 nb=demo-quiet shown=false 980x652
+inspector 133 nb=demo-quiet shown=true 980x652
+inspector 134 nb=demo-quiet shown=true 980x652
+inspector 135 nb=demo-quiet shown=false 980x652
+inspector 136 nb=demo-quiet shown=true 980x652
+inspector 137 nb=demo-quiet shown=false 980x652
+inspector 138 nb=demo-quiet shown=true 980x652
+inspector 139 nb=demo-quiet shown=true 980x652
+inspector 140 nb=demo-quiet shown=false 980x652
+inspector 141 nb=demo-quiet shown=true 980x652
+inspector 142 nb=demo-quiet shown=false 980x652
+inspector 143 nb=demo-quiet shown=true 980x652
+inspector 144 nb=demo-quiet shown=true 980x652
+inspector 145 nb=demo-quiet shown=false 980x652
+inspector 146 nb=demo-quiet shown=true 980x652
+inspector 147 nb=demo-quiet shown=false 980x652
+inspector 148 nb=demo-quiet shown=true 980x652
+inspector 149 nb=demo-quiet shown=true 980x652
+inspector 150 nb=demo-kickoff shown=false 980x652
+inspector 151 nb=demo-kickoff shown=true 980x652
+inspector 152 nb=demo-kickoff shown=true 980x652
+inspector 153 nb=demo-kickoff shown=false 980x652
+inspector 154 nb=demo-kickoff shown=false 980x652
+inspector 155 nb=demo-kickoff shown=true 980x652
+inspector 156 nb=demo-kickoff shown=false 980x652
+inspector 157 nb=demo-kickoff shown=true 980x652
+inspector 158 nb=demo-kickoff shown=false 980x652
+inspector 159 nb=demo-kickoff shown=false 980x652
+inspector 160 nb=demo-kickoff shown=true 980x652
+inspector 161 nb=demo-kickoff shown=false 980x652
+inspector 162 nb=demo-kickoff shown=true 980x652
+inspector 163 nb=demo-kickoff shown=false 980x652
+inspector 164 nb=demo-kickoff shown=false 980x652
+inspector 165 nb=demo-kickoff shown=true 980x652
+inspector 166 nb=demo-kickoff shown=false 980x652
+inspector 167 nb=demo-kickoff shown=true 980x652
+inspector 168 nb=demo-kickoff shown=false 980x652
+inspector 169 nb=demo-kickoff shown=false 980x652
+inspector 170 nb=demo-kickoff shown=true 980x652
+inspector 171 nb=demo-kickoff shown=false 980x652
+inspector 172 nb=demo-kickoff shown=true 980x652
+inspector 173 nb=demo-kickoff shown=false 980x652
+inspector 174 nb=demo-kickoff shown=false 980x652
+inspector 175 nb=demo-kickoff shown=true 980x652
+inspector 176 nb=demo-kickoff shown=false 980x652
+inspector 177 nb=demo-kickoff shown=true 980x652
+inspector 178 nb=demo-kickoff shown=false 980x652
+inspector 179 nb=demo-kickoff shown=false 980x652
+inspector 180 nb=demo-ideas shown=true 980x652
+inspector 181 nb=demo-ideas shown=false 980x652
+inspector 182 nb=demo-ideas shown=false 980x652
+inspector 183 nb=demo-ideas shown=true 980x652
+inspector 184 nb=demo-ideas shown=true 980x652
+inspector 185 nb=demo-ideas shown=false 980x652
+inspector 186 nb=demo-ideas shown=true 980x652
+inspector 187 nb=demo-ideas shown=false 980x652
+inspector 188 nb=demo-ideas shown=true 980x652
+inspector 189 nb=demo-ideas shown=true 980x652
+inspector 190 nb=demo-ideas shown=false 980x652
+inspector 191 nb=demo-ideas shown=true 980x652
+inspector 192 nb=demo-ideas shown=false 980x652
+inspector 193 nb=demo-ideas shown=true 980x652
+inspector 194 nb=demo-ideas shown=true 980x652
+inspector 195 nb=demo-ideas shown=false 980x652
+inspector 196 nb=demo-ideas shown=true 980x652
+inspector 197 nb=demo-ideas shown=false 980x652
+inspector 198 nb=demo-ideas shown=true 980x652
+inspector 199 nb=demo-ideas shown=true 980x652
+inspector 200 nb=demo-ideas shown=false 980x652
+inspector 201 nb=demo-ideas shown=true 980x652
+inspector 202 nb=demo-ideas shown=false 980x652
+inspector 203 nb=demo-ideas shown=true 980x652
+inspector 204 nb=demo-ideas shown=true 980x652
+inspector 205 nb=demo-ideas shown=false 980x652
+inspector 206 nb=demo-ideas shown=true 980x652
+inspector 207 nb=demo-ideas shown=false 980x652
+inspector 208 nb=demo-ideas shown=true 980x652
+inspector 209 nb=demo-ideas shown=true 980x652
+inspector 210 nb=demo-pending shown=false 980x652
+inspector 211 nb=demo-pending shown=true 980x652
+inspector 212 nb=demo-pending shown=false 980x652
+inspector 213 nb=demo-pending shown=true 980x652
+inspector 214 nb=demo-pending shown=true 980x652
+inspector 215 nb=demo-pending shown=false 980x652
+inspector 216 nb=demo-pending shown=true 980x652
+inspector 217 nb=demo-pending shown=false 980x652
+inspector 218 nb=demo-pending shown=true 980x652
+inspector 219 nb=demo-pending shown=true 980x652
+inspector 220 nb=demo-pending shown=false 980x652
+inspector 221 nb=demo-pending shown=true 980x652
+inspector 222 nb=demo-pending shown=false 980x652
+inspector 223 nb=demo-pending shown=true 980x652
+inspector 224 nb=demo-pending shown=true 980x652
+inspector 225 nb=demo-pending shown=false 980x652
+inspector 226 nb=demo-pending shown=true 980x652
+inspector 227 nb=demo-pending shown=false 980x652
+inspector 228 nb=demo-pending shown=true 980x652
+inspector 229 nb=demo-pending shown=true 980x652
+inspector 230 nb=demo-pending shown=false 980x652
+inspector 231 nb=demo-pending shown=true 980x652
+inspector 232 nb=demo-pending shown=false 980x652
+inspector 233 nb=demo-pending shown=true 980x652
+inspector 234 nb=demo-pending shown=true 980x652
+inspector 235 nb=demo-pending shown=false 980x652
+inspector 236 nb=demo-pending shown=true 980x652
+inspector 237 nb=demo-pending shown=false 980x652
+inspector 238 nb=demo-pending shown=true 980x652
+inspector 239 nb=demo-pending shown=true 980x652
+inspector done
+exit=0
