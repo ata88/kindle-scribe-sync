@@ -1,0 +1,10 @@
+commit aec886d6a4535380f5d9aa9c0de4c62f2cb22873 job app run 48972012147
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+
+== errors ==
+
+== tail ==
