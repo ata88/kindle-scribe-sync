@@ -1,0 +1,528 @@
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+screen (0.0, 60.0, 1024.0, 677.0) default window (22.0, 74.0, 980.0, 652.0)
+capturing 1-reader-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-light (screencapture)
+capturing 2-reader-inspector-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-light (screencapture)
+capturing 2b-reader-inspector-page2 …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2b-reader-inspector-page2 (screencapture)
+inspector page after picking page 2: 2
+capturing 3-figures-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-light (screencapture)
+capturing 4-pending-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-light (screencapture)
+capturing 5-tasks-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-light (screencapture)
+capturing 11-send-to-kindle-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-light (screencapture)
+capturing 12a-kindle-library-signin …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12a-kindle-library-signin (screencapture)
+capturing 12-kindle-library-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-light (screencapture)
+capturing 13-learning-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-light (screencapture)
+learning: 7 rules, 0 words, 34 auto fixes
+capturing 13b-learning-rules …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13b-learning-rules (screencapture)
+capturing 13c-learning-vocabulary …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13c-learning-vocabulary (screencapture)
+capturing 13d-learning-style …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13d-learning-style (screencapture)
+capturing 18-sermons-light …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18-sermons-light (screencapture)
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+capturing 18b-sermon-preview …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18b-sermon-preview (screencapture)
+sermons: 4, source ok(db: file:///Users/runner/work/_temp/shots-home/Library/LogosDemo/Documents/demo.p1/Documents/Sermon/Sermon.db, readAt: 2026-12-12 16:45:01 +0000)
+capturing 1-reader-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 1-reader-dark (screencapture)
+capturing 2-reader-inspector-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 2-reader-inspector-dark (screencapture)
+capturing 3-figures-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 3-figures-dark (screencapture)
+capturing 4-pending-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 4-pending-dark (screencapture)
+capturing 5-tasks-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 5-tasks-dark (screencapture)
+capturing 11-send-to-kindle-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 11-send-to-kindle-dark (screencapture)
+capturing 12-kindle-library-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 12-kindle-library-dark (screencapture)
+capturing 13-learning-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 13-learning-dark (screencapture)
+capturing 18-sermons-dark …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18-sermons-dark (screencapture)
+capturing 6-diagnostics …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 6-diagnostics (screencapture)
+saved 7-settings-general
+saved 7-settings-sync
+saved 7-settings-recognition
+saved 7-settings-notes
+saved 7-settings-amazon
+saved 7-settings-updates
+saved 8-menubar
+saved 9-activity
+saved 10-onboarding
+saved 14-learned-popover
+draft notes imported: 3
+capturing 18d-sermon-draft-notes …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 18d-sermon-draft-notes (screencapture)
+saved 18e-draft-notes-card
+capturing 21-reading-list …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 21-reading-list (screencapture)
+capturing 21b-reading-list-settings …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 21b-reading-list-settings (screencapture)
+reading list: ["fetching 0p", "sent 3p", "sent 0p", "sent 0p", "removed 0p"]
+saved 19-quick-open
+saved 20b-quick-open-bible
+capturing 20-bible-refs …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 20-bible-refs (screencapture)
+saved 20c-sermon-passage-notes
+bible: quick open 2 hits, sermon passages [2, 1, 0, 0]
+capturing 19b-quick-open-window …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 19b-quick-open-window (screencapture)
+capturing 19c-toast …
+swift runtime: backtrace-on-crash is not supported for privileged executables.
+saved 19c-toast (screencapture)
+saved 18c-sermon-settings
+sermon pdf: 5 pages
+saved 16-learning-chart
+saved 15-propagation
+screenshots written to /Users/runner/work/_temp/shots
+exp E1 0: resize without toast
+exp E1 1: resize without toast
+exp E1 2: resize without toast
+exp E1 3: resize without toast
+exp E1 4: resize without toast
+exp E1 5: resize without toast
+exp E1 6: resize without toast
+exp E1 7: resize without toast
+exp E1 8: resize without toast
+exp E1 9: resize without toast
+exp E1 10: resize without toast
+exp E1 11: resize without toast
+exp E2 0: resize 1.40 s after a toast
+exp E2 1: resize 1.43 s after a toast
+exp E2 2: resize 1.46 s after a toast
+exp E2 3: resize 1.49 s after a toast
+exp E2 4: resize 1.52 s after a toast
+exp E2 5: resize 1.55 s after a toast
+exp E2 6: resize 1.58 s after a toast
+exp E2 7: resize 1.61 s after a toast
+exp E2 8: resize 1.64 s after a toast
+exp E2 9: resize 1.67 s after a toast
+exp E2 10: resize 1.70 s after a toast
+exp E2 11: resize 1.73 s after a toast
+exp E2 12: resize 1.76 s after a toast
+== window grows: 1068x677 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/11 inspector=false quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 543(fits 177)
+      _NSSplitViewItemViewWrapper frame 568 fits 518 intrinsic -1 constraints >=270@1000,=0@999,>=270@1000,<=440@1000
+       NSHostingView<ModifiedContent<ColumnView, NavigationPaneModifier<ContainerStyleContext>>> frame 568 fits 338 intrinsic -1 constraints >=338@999,=320@1000,=568@1000,=230@1000,=17@1000
+        AppKitPlatformViewHost<OutlineListRepresentable<SelectionManagerBox<String>>> frame 568 fits 248 intrinsic -1 constraints =568@500
+         ListCoreScrollView frame 568 fits 248 intrinsic -1 constraints =568@1000,=568@1000,=0@1000,=568@1000,=320@1000,=17@1000
+          _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints =568@1000
+           NSVisualEffectView frame 568 fits 0 intrinsic -1 constraints 
+          BackdropView frame 568 fits 0 intrinsic -1 constraints 
+          ListCoreClipView frame 568 fits 248 intrinsic -1 constraints =248@1000
+          NSScrollPocket frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000,=568@1000,=568@1000,=568@1000
+           PocketMask frame 568 fits 0 intrinsic -1 constraints =568@1000
+            NSView frame 568 fits 0 intrinsic -1 constraints =378@1000
+           PocketBlur frame 568 fits 0 intrinsic -1 constraints =568@1000
+            PortalView frame 568 fits 0 intrinsic -1 constraints 
+           NSHardPocketView frame 568 fits 0 intrinsic -1 constraints =568@1000
+            _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints 
+           LuminanceAdjustment frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+            NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+             NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+              BackdropView frame 568 fits 0 intrinsic -1 constraints 
+              _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints 
+             NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+              NSView frame 568 fits 0 intrinsic -1 constraints 
+              NSView frame 568 fits 0 intrinsic -1 constraints 
+            PortalView frame 568 fits 0 intrinsic -1 constraints 
+           NSView frame 568 fits 0 intrinsic -1 constraints =560@1000
+            AdditionalDimmingView frame 560 fits 0 intrinsic -1 constraints 
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1112x677 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/11 inspector=false quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 587(fits 177)
+      _NSSplitViewItemViewWrapper frame 568 fits 518 intrinsic -1 constraints >=270@1000,=0@999,>=270@1000,<=440@1000
+       NSHostingView<ModifiedContent<ColumnView, NavigationPaneModifier<ContainerStyleContext>>> frame 568 fits 338 intrinsic -1 constraints >=338@999,=320@1000,=568@1000,=230@1000,=17@1000
+        AppKitPlatformViewHost<OutlineListRepresentable<SelectionManagerBox<String>>> frame 568 fits 248 intrinsic -1 constraints =568@500
+         ListCoreScrollView frame 568 fits 248 intrinsic -1 constraints =568@1000,=568@1000,=0@1000,=568@1000,=320@1000,=17@1000
+          _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints =568@1000
+           NSVisualEffectView frame 568 fits 0 intrinsic -1 constraints 
+          BackdropView frame 568 fits 0 intrinsic -1 constraints 
+          ListCoreClipView frame 568 fits 248 intrinsic -1 constraints =248@1000
+          NSScrollPocket frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000,=568@1000,=568@1000,=568@1000
+           PocketMask frame 568 fits 0 intrinsic -1 constraints =568@1000
+            NSView frame 568 fits 0 intrinsic -1 constraints =378@1000
+           PocketBlur frame 568 fits 0 intrinsic -1 constraints =568@1000
+            PortalView frame 568 fits 0 intrinsic -1 constraints 
+           NSHardPocketView frame 568 fits 0 intrinsic -1 constraints =568@1000
+            _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints 
+           LuminanceAdjustment frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+            NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+             NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+              BackdropView frame 568 fits 0 intrinsic -1 constraints 
+              _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints 
+             NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+              NSView frame 568 fits 0 intrinsic -1 constraints 
+              NSView frame 568 fits 0 intrinsic -1 constraints 
+            PortalView frame 568 fits 0 intrinsic -1 constraints 
+           NSView frame 568 fits 0 intrinsic -1 constraints =560@1000
+            AdditionalDimmingView frame 560 fits 0 intrinsic -1 constraints 
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1156x677 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/11 inspector=false quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 631(fits 177)
+      _NSSplitViewItemViewWrapper frame 568 fits 518 intrinsic -1 constraints >=270@1000,=0@999,>=270@1000,<=440@1000
+       NSHostingView<ModifiedContent<ColumnView, NavigationPaneModifier<ContainerStyleContext>>> frame 568 fits 338 intrinsic -1 constraints >=338@999,=320@1000,=568@1000,=230@1000,=17@1000
+        AppKitPlatformViewHost<OutlineListRepresentable<SelectionManagerBox<String>>> frame 568 fits 248 intrinsic -1 constraints =568@500
+         ListCoreScrollView frame 568 fits 248 intrinsic -1 constraints =568@1000,=568@1000,=0@1000,=568@1000,=320@1000,=17@1000
+          _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints =568@1000
+           NSVisualEffectView frame 568 fits 0 intrinsic -1 constraints 
+          BackdropView frame 568 fits 0 intrinsic -1 constraints 
+          ListCoreClipView frame 568 fits 248 intrinsic -1 constraints =248@1000
+          NSScrollPocket frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000,=568@1000,=568@1000,=568@1000
+           PocketMask frame 568 fits 0 intrinsic -1 constraints =568@1000
+            NSView frame 568 fits 0 intrinsic -1 constraints =378@1000
+           PocketBlur frame 568 fits 0 intrinsic -1 constraints =568@1000
+            PortalView frame 568 fits 0 intrinsic -1 constraints 
+           NSHardPocketView frame 568 fits 0 intrinsic -1 constraints =568@1000
+            _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints 
+           LuminanceAdjustment frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+            NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+             NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+              BackdropView frame 568 fits 0 intrinsic -1 constraints 
+              _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints 
+             NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+              NSView frame 568 fits 0 intrinsic -1 constraints 
+              NSView frame 568 fits 0 intrinsic -1 constraints 
+            PortalView frame 568 fits 0 intrinsic -1 constraints 
+           NSView frame 568 fits 0 intrinsic -1 constraints =560@1000
+            AdditionalDimmingView frame 560 fits 0 intrinsic -1 constraints 
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1200x677 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/11 inspector=false quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 675(fits 177)
+      _NSSplitViewItemViewWrapper frame 568 fits 518 intrinsic -1 constraints >=270@1000,=0@999,>=270@1000,<=440@1000
+       NSHostingView<ModifiedContent<ColumnView, NavigationPaneModifier<ContainerStyleContext>>> frame 568 fits 338 intrinsic -1 constraints >=338@999,=320@1000,=568@1000,=230@1000,=17@1000
+        AppKitPlatformViewHost<OutlineListRepresentable<SelectionManagerBox<String>>> frame 568 fits 248 intrinsic -1 constraints =568@500
+         ListCoreScrollView frame 568 fits 248 intrinsic -1 constraints =568@1000,=568@1000,=0@1000,=568@1000,=320@1000,=17@1000
+          _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints =568@1000
+           NSVisualEffectView frame 568 fits 0 intrinsic -1 constraints 
+          BackdropView frame 568 fits 0 intrinsic -1 constraints 
+          ListCoreClipView frame 568 fits 248 intrinsic -1 constraints =248@1000
+          NSScrollPocket frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000,=568@1000,=568@1000,=568@1000
+           PocketMask frame 568 fits 0 intrinsic -1 constraints =568@1000
+            NSView frame 568 fits 0 intrinsic -1 constraints =378@1000
+           PocketBlur frame 568 fits 0 intrinsic -1 constraints =568@1000
+            PortalView frame 568 fits 0 intrinsic -1 constraints 
+           NSHardPocketView frame 568 fits 0 intrinsic -1 constraints =568@1000
+            _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints 
+           LuminanceAdjustment frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+            NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+             NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+              BackdropView frame 568 fits 0 intrinsic -1 constraints 
+              _NSScrollViewContentBackgroundView frame 568 fits 0 intrinsic -1 constraints 
+             NSView frame 568 fits 0 intrinsic -1 constraints =568@1000,=568@1000
+              NSView frame 568 fits 0 intrinsic -1 constraints 
+              NSView frame 568 fits 0 intrinsic -1 constraints 
+            PortalView frame 568 fits 0 intrinsic -1 constraints 
+           NSView frame 568 fits 0 intrinsic -1 constraints =560@1000
+            AdditionalDimmingView frame 560 fits 0 intrinsic -1 constraints 
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+*** Terminating app due to uncaught exception 'NSGenericException', reason: 'The window has been marked as needing another Update Constraints in Window pass, but it has already had more Update Constraints in Window passes than there are views in the window. 
+<SwiftUI.AppKitWindow: 0x106250640> 0x36 (54) {{0, 60}, {7008, 677}} en'
+*** First throw call stack:
+(
+	0   CoreFoundation                      0x0000000181008240 __exceptionPreprocess + 176
+	1   libobjc.A.dylib                     0x0000000180a8291c objc_exception_throw + 88
+	2   CoreFoundation                      0x0000000181008130 +[NSException exceptionWithName:reason:userInfo:] + 0
+	3   AppKit                              0x0000000186033458 -[NSWindow(NSDisplayCycle) _postWindowNeedsUpdateConstraints] + 1716
+	4   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	5   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	6   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	7   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	8   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	9   AppKit                              0x00000001853f1ec0 -[NSView setNeedsUpdateConstraints:] + 468
+	10  SwiftUI                             0x00000001b6bef9b4 $s7SwiftUI13NSHostingViewC14setNeedsUpdateyyF + 176
+	11  SwiftUI                             0x00000001b6c03190 $s7SwiftUI13NSHostingViewC13requestUpdate5afterySd_tF + 676
+	12  SwiftUICore                         0x000000022f0979e8 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE20invalidateProperties_14mayDeferUpdateyAA0cdE6ValuesV_SbtFyyXEfU_ + 228
+	13  SwiftUICore                         0x000000022f096b54 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE20invalidateProperties_14mayDeferUpdateyAA0cdE6ValuesV_SbtF + 192
+	14  SwiftUI                             0x00000001b6bf0a9c $s7SwiftUI13NSHostingViewC30invalidateSafeAreaCornerInsets33_32B6F54841135BB466A5C1362EB89D05LLyyF + 208
+	15  SwiftUI                             0x00000001b6c04154 $s7SwiftUI13NSHostingViewC14didChangeValue6forKeyySS_tF + 328
+	16  SwiftUI                             0x00000001b6c04254 $s7SwiftUI13NSHostingViewC14didChangeValue6forKeyySS_tFTo + 68
+	17  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+	18  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+	19  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+	20  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+	21  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+	22  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+	23  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+	24  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+	25  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+	26  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+	27  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+	28  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+	29  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+	30  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+	31  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+	32  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+	33  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+	34  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+	35  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+	36  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+	37  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+	38  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+	39  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+	40  AppKit                              0x0000000185401898 -[NSView setFrameSize:] + 644
+	41  AppKit                              0x000000018541aa60 -[NSThemeFrame setFrameSize:] + 264
+	42  AppKit                              0x000000018541a3a0 -[NSWindow _oldPlaceWindow:fromServer:] + 612
+	43  AppKit                              0x0000000185419868 -[NSWindow _setFrameCommon:display:fromServer:] + 1876
+	44  SwiftUI                             0x00000001b6bfc6d8 $s7SwiftUI13NSHostingViewC24updateAnimatedWindowSizeyySo6CGSizeVF + 152
+	45  SwiftUI                             0x00000001b6beab0c $s7SwiftUI13NSHostingViewC15windowDidLayoutyyF + 300
+	46  SwiftUI                             0x00000001b6bfc910 $s7SwiftUI13NSHostingViewC15windowDidLayoutyyFTo + 28
+	47  CoreFoundation                      0x0000000180f8ea3c __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 148
+	48  CoreFoundation                      0x000000018101b10c ___CFXRegistrationPost_block_invoke + 92
+	49  CoreFoundation                      0x000000018101b050 _CFXRegistrationPost + 440
+	50  CoreFoundation                      0x0000000180f5d44c _CFXNotificationPost + 740
+	51  Foundation                          0x00000001827954b4 -[NSNotificationCenter postNotificationName:object:userInfo:] + 88
+	52  AppKit                              0x00000001863dfb90 -[NSWindow(NSConstraintBasedLayoutInternal) layoutIfNeeded] + 272
+	53  AppKit                              0x000000018547ae60 __NSWindowGetDisplayCycleObserverForLayout_block_invoke + 364
+	54  AppKit                              0x000000018547a364 NSDisplayCycleObserverInvoke + 168
+	55  AppKit                              0x0000000185479fe0 NSDisplayCycleFlush + 656
+	56  QuartzCore                          0x000000018afdfd9c _ZN2CA11Transaction19run_commit_handlersE18CATransactionPhase + 120
+	57  QuartzCore                          0x000000018afde3d8 _ZN2CA11Transaction6commitEv + 324
+	58  QuartzCore                          0x000000018b1dc2bc _ZN2CA11Transaction25flush_as_runloop_observerEb + 140
+	59  AppKit                              0x0000000185d110c8 stepTransactionFlush + 220
+	60  UpdateCycle                         0x0000000278c9e2f4 _ZN2UC10DriverCore18continueProcessingEv + 84
+	61  CoreFoundation                      0x0000000180fc548c __CFMachPortPerform + 288
+	62  CoreFoundation                      0x0000000180f9a528 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__ + 60
+	63  CoreFoundation                      0x0000000180f9a450 __CFRunLoopDoSource1 + 504
+	64  CoreFoundation                      0x0000000180f98e18 __CFRunLoopRun + 2168
+	65  CoreFoundation                      0x000000018106b508 _CFRunLoopRunSpecificWithOptions + 532
+	66  HIToolbox                           0x000000018dd95560 RunCurrentEventLoopInMode + 320
+	67  HIToolbox                           0x000000018dd988bc ReceiveNextEventCommon + 488
+	68  HIToolbox                           0x000000018df2214c _BlockUntilNextEventMatchingListInMode + 48
+	69  AppKit                              0x0000000185a833d0 _DPSBlockUntilNextEventMatchingListInMode + 228
+	70  AppKit                              0x00000001853d7084 _DPSNextEvent + 576
+	71  AppKit                              0x0000000185f6c96c -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:] + 688
+	72  AppKit                              0x0000000185f6c678 -[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:] + 72
+	73  AppKit                        
+== uncaught exception: NSGenericException: The window has been marked as needing another Update Constraints in Window pass, but it has already had more Update Constraints in Window passes than there are views in the window. 
+<SwiftUI.AppKitWindow: 0x106250640> 0x36 (54) {{0, 60}, {7008, 677}} en
+   0   CoreFoundation                      0x0000000181008240 __exceptionPreprocess + 176
+   1   libobjc.A.dylib                     0x0000000180a8291c objc_exception_throw + 88
+   2   CoreFoundation                      0x0000000181008130 +[NSException exceptionWithName:reason:userInfo:] + 0
+   3   AppKit                              0x0000000186033458 -[NSWindow(NSDisplayCycle) _postWindowNeedsUpdateConstraints] + 1716
+   4   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   5   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   6   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   7   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   8   AppKit                              0x00000001853f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   9   AppKit                              0x00000001853f1ec0 -[NSView setNeedsUpdateConstraints:] + 468
+   10  SwiftUI                             0x00000001b6bef9b4 $s7SwiftUI13NSHostingViewC14setNeedsUpdateyyF + 176
+   11  SwiftUI                             0x00000001b6c03190 $s7SwiftUI13NSHostingViewC13requestUpdate5afterySd_tF + 676
+   12  SwiftUICore                         0x000000022f0979e8 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE20invalidateProperties_14mayDeferUpdateyAA0cdE6ValuesV_SbtFyyXEfU_ + 228
+   13  SwiftUICore                         0x000000022f096b54 $s7SwiftUI25ViewGraphRootValueUpdaterPAAE20invalidateProperties_14mayDeferUpdateyAA0cdE6ValuesV_SbtF + 192
+   14  SwiftUI                             0x00000001b6bf0a9c $s7SwiftUI13NSHostingViewC30invalidateSafeAreaCornerInsets33_32B6F54841135BB466A5C1362EB89D05LLyyF + 208
+   15  SwiftUI                             0x00000001b6c04154 $s7SwiftUI13NSHostingViewC14didChangeValue6forKeyySS_tF + 328
+   16  SwiftUI                             0x00000001b6c04254 $s7SwiftUI13NSHostingViewC14didChangeValue6forKeyySS_tFTo + 68
+   17  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+   18  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+   19  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+   20  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+   21  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+   22  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+   23  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+   24  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+   25  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+   26  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+   27  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+   28  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+   29  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+   30  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+   31  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+   32  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+   33  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+   34  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+   35  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+   36  AppKit                              0x00000001863684b0 __reusableDependencyContextForKey_block_invoke + 140
+   37  CoreFoundation                      0x0000000180f60b30 __CFSetApplyFunction_block_invoke + 28
+   38  CoreFoundation                      0x0000000180f60960 CFBasicHashApply + 144
+   39  CoreFoundation                      0x0000000180f608a0 CFSetApplyFunction + 228
+   40  AppKit                              0x0000000185401898 -[NSView setFrameSize:] + 644
+   41  AppKit                              0x000000018541aa60 -[NSThemeFrame setFrameSize:] + 264
+   42  AppKit                              0x000000018541a3a0 -[NSWindow _oldPlaceWindow:fromServer:] + 612
+   43  AppKit                              0x0000000185419868 -[NSWindow _setFrameCommon:display:fromServer:] + 1876
+   44  SwiftUI                             0x00000001b6bfc6d8 $s7SwiftUI13NSHostingViewC24updateAnimatedWindowSizeyySo6CGSizeVF + 152
+   45  SwiftUI                             0x00000001b6beab0c $s7SwiftUI13NSHostingViewC15windowDidLayoutyyF + 300
+   46  SwiftUI                             0x00000001b6bfc910 $s7SwiftUI13NSHostingViewC15windowDidLayoutyyFTo + 28
+   47  CoreFoundation                      0x0000000180f8ea3c __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 148
+   48  CoreFoundation                      0x000000018101b10c ___CFXRegistrationPost_block_invoke + 92
+   49  CoreFoundation                      0x000000018101b050 _CFXRegistrationPost + 440
+   50  CoreFoundation                      0x0000000180f5d44c _CFXNotificationPost + 740
+   51  Foundation                          0x00000001827954b4 -[NSNotificationCenter postNotificationName:object:userInfo:] + 88
+   52  AppKit                              0x00000001863dfb90 -[NSWindow(NSConstraintBasedLayoutInternal) layoutIfNeeded] + 272
+   53  AppKit                              0x000000018547ae60 __NSWindowGetDisplayCycleObserverForLayout_block_invoke + 364
+   54  AppKit                              0x000000018547a364 NSDisplayCycleObserverInvoke + 168
+   55  AppKit                              0x0000000185479fe0 NSDisplayCycleFlush + 656
+   56  QuartzCore                          0x000000018afdfd9c _ZN2CA11Transaction19run_commit_handlersE18CATransactionPhase + 120
+   57  QuartzCore                          0x000000018afde3d8 _ZN2CA11Transaction6commitEv + 324
+   58  QuartzCore                          0x000000018b1dc2bc _ZN2CA11Transaction25flush_as_runloop_observerEb + 140
+   59  AppKit                              0x0000000185d110c8 stepTransactionFlush + 220
+libc++abi: terminating due to uncaught exception of type NSException
+exit=134
+== crash reports: /Library/Logs/DiagnosticReports: bsdtar_2026-12-07-053909_Ankas-Virtual-Machine.diag com.apple.MobileSoftwareUpdate.UpdateBrainService_2026-12-01-104326_Ankas-Virtual-Machine.diag com.apple.StreamingUnzipService.privileged_2026-12-01-104044_Ankas-Virtual-Machine.diag curl_2026-12-07-054121_Ankas-Virtual-Machine.diag DiagnosticLogs JetsamEvent-2026-12-01-103622.ips Kernel_2026-12-12-164417_sat12-dp152-5a4798b5-d35b-4da7-8128-2986b90a3ad6-72A17F5C9A21.gpuRestart Kernel_2026-12-12-164417-1_sat12-dp152-5a4798b5-d35b-4da7-8128-2986b90a3ad6-72A17F5C9A21.gpuRestart mds_stores_2026-12-07-055009_Ankas-Virtual-Machine.diag Retired shutdown_stall_2026-12-01-103730_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-103937_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-104837_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-105308_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-042327_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-053826_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-055356_Ankas-Virtual-Machine.shutdownStall STExtractionService.privileged_2026-12-07-044711_Ankas-Virtual-Machine.diag STExtractionService.privileged_2026-12-07-051951_Ankas-Virtual-Machine.diag system_installd_2026-12-06-202051_Ankas-Virtual-Machine.diag unxip_2026-12-07-044010_Ankas-Virtual-Machine.diag update_dyld_sim_shared_cache_2026-12-07-045046_Ankas-Virtual-Machine.diag  /Users/runner/Library/Logs/DiagnosticReports: Retired Scribe Sync-2026-12-12-164805.ips 
+exception: EXC_CRASH SIGABRT 
+keys: uptime, procRole, version, userID, deployVersion, modelCode, coalitionID, osVersion, captureTime, codeSigningMonitor, incident, pid, translated, cpuType, procLaunch, procStartAbsTime, procExitAbsTime, procName, procPath, bundleInfo, storeInfo, parentProc, parentPid, coalitionName, crashReporterKey, appleIntelligenceStatus, developerMode, responsiblePid, responsibleProc, codeSigningID, codeSigningTeamID, codeSigningFlags, codeSigningValidationCategory, codeSigningTrustLevel, codeSigningAuxiliaryInfo, instructionByteStream, bootSessionUUID, sip, exception, termination, asi, extMods, lastExceptionBacktrace, faultingThread, threads, usedImages, sharedCache, vmSummary, legacyInfo, logWritingSignature, roots_installed, bug_type, trmStatus, trialInfo
+asi: {"libsystem_c.dylib": ["abort() called"]}
+termination: {"flags": 0, "code": 6, "namespace": "SIGNAL", "indicator": "Abort trap: 6", "byProc": "Scribe Sync", "byPid": 21924}
+text /lastExceptionBacktrace[0]/symbol : __exceptionPreprocess
+text /lastExceptionBacktrace[1]/symbol : objc_exception_throw
+text /lastExceptionBacktrace[2]/symbol : +[NSException exceptionWithName:reason:userInfo:]
+text /threads[0]/frames[8]/symbol : objc_exception_rethrow
+crashing thread:  com.apple.main-thread
+  libsystem_kernel.dylib       __pthread_kill
+  libsystem_pthread.dylib      pthread_kill
+  libsystem_c.dylib            abort
+  libc++abi.dylib              __abort_message
+  libc++abi.dylib              demangling_terminate_handler()
+  libobjc.A.dylib              _objc_terminate()
+  libc++abi.dylib              std::__terminate(void (*)())
+  libc++abi.dylib              __cxa_rethrow
+  libobjc.A.dylib              objc_exception_rethrow
+  AppKit                       __NSWindowGetDisplayCycleObserverForLayout_block_invoke
+  AppKit                       NSDisplayCycleObserverInvoke
+  AppKit                       NSDisplayCycleFlush
+  QuartzCore                   CA::Transaction::run_commit_handlers(CATransactionPhase)
+  QuartzCore                   CA::Transaction::commit()
+  QuartzCore                   CA::Transaction::flush_as_runloop_observer(bool)
+  AppKit                       stepTransactionFlush
+  UpdateCycle                  UC::DriverCore::continueProcessing()
+  CoreFoundation               __CFMachPortPerform
+  CoreFoundation               __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE1_PERFORM_FUNCTION__
+  CoreFoundation               __CFRunLoopDoSource1
+  CoreFoundation               __CFRunLoopRun
+  CoreFoundation               _CFRunLoopRunSpecificWithOptions
+  HIToolbox                    RunCurrentEventLoopInMode
+  HIToolbox                    ReceiveNextEventCommon
+  HIToolbox                    _BlockUntilNextEventMatchingListInMode
+  AppKit                       _DPSBlockUntilNextEventMatchingListInMode
+  AppKit                       _DPSNextEvent
+  AppKit                       -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]
+  AppKit                       -[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]
+  AppKit                       -[NSApplication run]
+  AppKit                       NSApplicationMain
+  SwiftUI                      specialized runApp(_:)
+  SwiftUI                      runApp<A>(_:)
+  SwiftUI                      static App.main()
+  Scribe Sync                  static ScribeSyncApp.$main() ScribeSyncApp.swift:None
+  Scribe Sync                  main ScribeSyncApp.swift:None
+  dyld                         start
+== system log
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 16:44:10.919 E  Scribe Sync[19956:dec3] [com.apple.CFPasteboard:general] WebContent[19979] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1eef95f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1eef960b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 16:44:10.924 E  Scribe Sync[19956:dec3] [com.apple.CFPasteboard:general] WebContent[19979] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1eef95f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1eef960b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 16:44:10.930 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[19979] [0x84aeb4280] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-12-12 16:44:10.940 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[19979] [0x84aeb4280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-12 16:44:10.940 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[19979] [0x84aeb4280] invalidated after a failed init
+2026-12-12 16:44:10.947 Df Scribe Sync[19956:dec3] [com.apple.AppKit:AutomaticTermination] WebContent[19979] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-12 16:44:10.965 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[19979] [0x84aeb43c0] activating connection: mach=true listener=false peer=false name=com.apple.tccd.system
+2026-12-12 16:44:10.966 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[19979] [0x84aeb43c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+--
+2026-12-12 16:44:13.109 Df Scribe Sync[19956:dec3] [com.apple.WebKit:ProcessSuspension] 0x117078cd0 - [PID=19979] ProcessThrottler::updateThrottleStateIfNeeded: sending ProcessDidResume IPC because the WebProcess is still processing request to suspend=1 (probable wakeup reason: WebPage_Close)
+2026-12-12 16:44:13.109 Df Scribe Sync[19956:dec3] [com.apple.WebKit:ProcessSuspension] 0x117078c40 - [PID=19979] WebProcessProxy::sendProcessDidResume:
+2026-12-12 16:44:13.109 Df Scribe Sync[19956:dec3] [com.apple.WebKit:Process] 0x117078c40 - [PID=19979] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-12 16:44:13.109 Df Scribe Sync[19956:dfaf] [com.apple.WebKit:ProcessSuspension] WebContent[19979] 0x10f070100 - [sessionID=1] WebProcess::processDidResume:
+2026-12-12 16:44:13.109 Df Scribe Sync[19956:dfaf] [com.apple.WebKit:ProcessSuspension] WebContent[19979] 0x10f070100 - [sessionID=1] WebProcess::cancelMarkAllLayersVolatile:
+2026-12-12 16:44:13.109 Df Scribe Sync[19956:dfaf] [com.apple.WebKit:Layers] WebContent[19979] 0x84a9b0008 - [webPageID=13] WebPage::cancelMarkLayersVolatile:
+2026-12-12 16:44:13.109 Df Scribe Sync[19956:dfaf] [com.apple.WebKit:ProcessSuspension] WebContent[19979] 0x10f070100 - [sessionID=1] WebProcess::unfreezeAllLayerTrees: WebProcess is unfreezing all layer trees
+--
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 16:44:13.190 E  Scribe Sync[19956:dec3] [com.apple.CFPasteboard:general] WebContent[20272] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1eef95f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1eef960b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 16:44:13.190 E  Scribe Sync[19956:dec3] [com.apple.CFPasteboard:general] WebContent[20272] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1eef95f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1eef960b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 16:44:13.190 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[20272] [0x752ee4280] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-12-12 16:44:13.190 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[20272] [0x752ee4280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-12 16:44:13.190 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[20272] [0x752ee4280] invalidated after a failed init
+2026-12-12 16:44:13.190 Df Scribe Sync[19956:dec3] [com.apple.AppKit:AutomaticTermination] WebContent[20272] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-12 16:44:13.190 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[20272] [0x752ee43c0] activating connection: mach=true listener=false peer=false name=com.apple.tccd.system
+2026-12-12 16:44:13.190 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[20272] [0x752ee43c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+--
+2026-12-12 16:44:13.435 Df Scribe Sync[19956:dec3] [com.apple.WebKit:ProcessSuspension] 0x117079290 - [PID=20272] ProcessThrottler::updateThrottleStateIfNeeded: sending ProcessDidResume IPC because the WebProcess is still processing request to suspend=2 (probable wakeup reason: WebPage_Close)
+2026-12-12 16:44:13.435 Df Scribe Sync[19956:dec3] [com.apple.WebKit:ProcessSuspension] 0x117079200 - [PID=20272] WebProcessProxy::sendProcessDidResume:
+2026-12-12 16:44:13.435 Df Scribe Sync[19956:dec3] [com.apple.WebKit:Process] 0x117079200 - [PID=20272] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-12 16:44:13.435 Df Scribe Sync[19956:dec3] (WebKit) WebContent[20276] Installed launch log hook
+2026-12-12 16:44:13.435 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[20276] [0x10124df20] activating connection: mach=false listener=true peer=false name=(anonymous)
+2026-12-12 16:44:13.435 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[20276] [0x10124df20] Connection returned listener port: 0x2903
+2026-12-12 16:44:13.435 Df Scribe Sync[19956:dec3] [com.apple.xpc:connection] WebContent[20276] [0x10124e060] activating connection: mach=false listener=false peer=false name=(anonymous)
+--
+162-19956-555: invalidation reason: 1
+162-19956-556: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 2.
+162-19956-555: invalidation reason: 1
+162-19956-556: invalidation reason: 1}
+2026-12-12 16:44:13.462 Df Scribe Sync[19956:dedb] [com.apple.WebKit:ProcessSuspension] 0x9ba871da0 - WKRBSAssertionDelegate: assertion was invalidated, error: Error Domain=RBSAssertionErrorDomain Code=1 "Assertions were invalidated, count = 2.
+162-19956-555: invalidation reason: 1
+162-19956-556: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 2.
+162-19956-555: invalidation reason: 1
+162-19956-556: invalidation reason: 1}
+2026-12-12 16:44:13.463 Df Scribe Sync[19956:deca] [com.apple.xpc:connection] [0x9bba0d7c0] Failed to derive connection port; error 0xf
+2026-12-12 16:44:13.463 Df Scribe Sync[19956:deca] [com.apple.xpc:connection] [0x9bba0d7c0] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-12 16:44:13.464 Df Scribe Sync[19956:dedb] [com.apple.sharekit:Framework] Copy: canPerformWithItems returns YES
