@@ -85,10 +85,6 @@ struct AddressBar: View {
                     .textFieldStyle(.plain)
                     .focused($focused)
                     .onSubmit(send)
-                    // the column decides the width, never the field: a focused field reports a width of its
-                    // own, and in 1.5.0 the list column asked for 518 px (its maximum is 440) – SwiftUI then
-                    // widened the window by 44 px each layout pass until AppKit gave up
-                    .frame(minWidth: 40, maxWidth: .infinity)
                 Button(action: send) { Image(systemName: "paperplane.fill") }
                     .buttonStyle(.borderless)
                     .foregroundStyle(text.isEmpty ? Color.secondary : Theme.accent)

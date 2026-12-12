@@ -275,6 +275,9 @@ enum Screenshots {
                 await pause(0.15)
                 // where it was, should the next round hang
                 print("stress \(i): \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") sermon=\(model.selectedSermonID ?? "-") size=\(Int(main.frame.width))x\(Int(main.frame.height))")
+                if model.sidebar == .readingList, let split = findSplit(main.contentView) {
+                    print("   cols \(split.arrangedSubviews.map { "\(Int($0.frame.width))" }.joined(separator: "|"))")
+                }
                 checkWindow("stress \(i)")
             }
             for i in 0..<450 { await stressRound(i) }   // three times the day: the layout trouble it hunts shows up only now and then
@@ -361,6 +364,13 @@ enum Screenshots {
     /// The 1.5.0 crash: something made SwiftUI widen the window to 6920 px within one display cycle,
     /// until AppKit gave up. When the window outgrows the screen, write down at once what asks for
     /// the width – the state, every split view column and every hosting view that wants more than the screen.
+    private static func findSplit(_ v: NSView?) -> NSSplitView? {
+        guard let v else { return nil }
+        if let s = v as? NSSplitView, s.arrangedSubviews.count == 3 { return s }
+        for sub in v.subviews { if let s = findSplit(sub) { return s } }
+        return nil
+    }
+
     private static func watchWindowGrowth(_ main: NSWindow, _ model: AppModel) {
         var reports = 0
         NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: main, queue: nil) { _ in
@@ -378,6 +388,20 @@ enum Screenshots {
                     if let split = v as? NSSplitView {
                         let cols = split.arrangedSubviews.map { "\(Int($0.frame.width))(fits \(Int($0.fittingSize.width)))" }
                         print("   split depth \(depth): \(cols.joined(separator: " | "))")
+                        // inside the list column: every view that reports more than the column's maximum
+                        if split.arrangedSubviews.count == 3 {
+                            var lines = 0
+                            func wide(_ w: NSView, _ d: Int) {
+                                guard lines < 45, d < depth + 30 else { return }
+                                let fit = w.fittingSize.width, intrinsic = w.intrinsicContentSize.width
+                                if fit > 440 || intrinsic > 440 || w.frame.width > 440 {
+                                    lines += 1
+                                    print("     \(String(repeating: " ", count: d - depth))\(type(of: w)) frame \(Int(w.frame.width)) fits \(Int(fit)) intrinsic \(Int(intrinsic)) constraints \(w.constraints.filter { $0.firstAttribute == .width }.map { "\($0.relation == .equal ? "=" : $0.relation == .lessThanOrEqual ? "<=" : ">=")\(Int($0.constant))@\(Int($0.priority.rawValue))" }.joined(separator: ","))")
+                                }
+                                w.subviews.forEach { wide($0, d + 1) }
+                            }
+                            wide(split.arrangedSubviews[1], depth + 1)
+                        }
                     } else if name.contains("Hosting"), v.fittingSize.width > screen.width {
                         print("   \(name) depth \(depth): frame \(Int(v.frame.width)) fits \(Int(v.fittingSize.width))")
                     } else if v is NSTextField || v is NSTextView {
