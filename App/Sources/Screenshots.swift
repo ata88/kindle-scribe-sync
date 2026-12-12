@@ -41,6 +41,7 @@ enum Screenshots {
         main.setFrame(screen.insetBy(dx: 8, dy: 8), display: true)
         main.makeKeyAndOrderFront(nil)
         await pause(2)
+        watchWindowGrowth(main, model)
 
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             NSApp.appearance = NSAppearance(named: appearance)
@@ -243,7 +244,7 @@ enum Screenshots {
                 fflush(stdout)
                 exit(3)
             }
-            for i in 0..<450 {   // three times the day: the layout trouble it hunts shows up only now and then
+            func stressRound(_ i: Int) async {
                 if i % 25 == 0 { print("stress round \(i)") }
                 if i % 11 == 0 {
                     // resize like a user can: setFrame ignores minSize, the mouse does not – so stay inside
@@ -275,6 +276,13 @@ enum Screenshots {
                 // where it was, should the next round hang
                 print("stress \(i): \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") sermon=\(model.selectedSermonID ?? "-") size=\(Int(main.frame.width))x\(Int(main.frame.height))")
                 checkWindow("stress \(i)")
+            }
+            for i in 0..<450 { await stressRound(i) }   // three times the day: the layout trouble it hunts shows up only now and then
+            // replay of the stretch where 1.5.0 crashed twice the same way (round 440, window at 6920 px): the
+            // quick-open palette open across a switch to the reading list, closed with a toast, then a resize
+            for rep in 0..<10 {
+                print("replay \(rep)")
+                for i in 418...440 { await stressRound(i) }
             }
             print("stress done")
 
@@ -348,6 +356,39 @@ enum Screenshots {
             print("inspector done")
         }
         exit(0)
+    }
+
+    /// The 1.5.0 crash: something made SwiftUI widen the window to 6920 px within one display cycle,
+    /// until AppKit gave up. When the window outgrows the screen, write down at once what asks for
+    /// the width – the state, every split view column and every hosting view that wants more than the screen.
+    private static func watchWindowGrowth(_ main: NSWindow, _ model: AppModel) {
+        var reports = 0
+        NotificationCenter.default.addObserver(forName: NSWindow.didResizeNotification, object: main, queue: nil) { _ in
+            MainActor.assumeIsolated {
+                let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? .zero
+                guard reports < 4, main.frame.width > screen.width + 2 else { return }
+                reports += 1
+                print("== window grows: \(Int(main.frame.width))x\(Int(main.frame.height)) – sidebar \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") reading=\(model.readingList.selectedID ?? "-") sermon=\(model.selectedSermonID ?? "-") inspector=\(model.showInspector) quickOpen=\(model.showQuickOpen)")
+                let responder = main.firstResponder
+                let field = (responder as? NSTextView).flatMap { $0.isFieldEditor ? $0.delegate : nil }
+                print("   focus: \(responder.map { String(describing: type(of: $0)) } ?? "none")\(field.map { " editing \(String(describing: type(of: $0)))" } ?? "")")
+                func walk(_ v: NSView, _ depth: Int) {
+                    guard depth < 40 else { return }
+                    let name = String(describing: type(of: v))
+                    if let split = v as? NSSplitView {
+                        let cols = split.arrangedSubviews.map { "\(Int($0.frame.width))(fits \(Int($0.fittingSize.width)))" }
+                        print("   split depth \(depth): \(cols.joined(separator: " | "))")
+                    } else if name.contains("Hosting"), v.fittingSize.width > screen.width {
+                        print("   \(name) depth \(depth): frame \(Int(v.frame.width)) fits \(Int(v.fittingSize.width))")
+                    } else if v is NSTextField || v is NSTextView {
+                        print("   \(name) depth \(depth): frame \(Int(v.frame.width)) intrinsic \(Int(v.intrinsicContentSize.width)) fits \(Int(v.fittingSize.width))")
+                    }
+                    v.subviews.forEach { walk($0, depth + 1) }
+                }
+                if let root = main.contentView?.superview ?? main.contentView { walk(root, 0) }
+                fflush(stdout)
+            }
+        }
     }
 
     /// Demo state of the sermon area: content seen a while ago, one sermon already on the Scribe.
