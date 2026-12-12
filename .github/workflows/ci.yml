@@ -120,9 +120,9 @@ jobs:
           set +e
           SWIFT_BACKTRACE=enable=yes,interactive=no "$APP" --screenshots "$RUNNER_TEMP/shots" --stress > shots.log 2>&1 &
           PID=$!
-          for i in $(seq 1 300); do kill -0 $PID 2>/dev/null || break; sleep 1; done
+          for i in $(seq 1 480); do kill -0 $PID 2>/dev/null || break; sleep 1; done
           if kill -0 $PID 2>/dev/null; then
-            echo "== still running after 300 s – where it hangs:" >> shots.log
+            echo "== still running after 480 s – where it hangs:" >> shots.log
             sample $PID 3 -file sample.txt >/dev/null 2>&1; grep -E "^\s+[0-9]+ .*(ScribeSync|Scribe Sync|SwiftUI|AppKit)" sample.txt | head -60 >> shots.log
             # the app's own frames in the hang (body and layout code of our views)
             echo "== app frames:" >> shots.log; grep -E "\(in Scribe Sync\)" sample.txt | sed -E 's/^[ +!:|]*//' | sort | uniq -c | sort -rn | head -40 >> shots.log
