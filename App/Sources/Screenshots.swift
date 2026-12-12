@@ -266,6 +266,37 @@ enum Screenshots {
                 print("stress \(i): \(model.sidebar.map { "\($0)" } ?? "-") nb=\(model.selectedNotebookID ?? "-") sermon=\(model.selectedSermonID ?? "-") size=\(Int(main.frame.width))x\(Int(main.frame.height))")
             }
             print("stress done")
+
+            // resize sweep: every view through many window sizes – a layout that feeds back into
+            // the window size loops or throws here, and the log names the view
+            let screen = (main.screen ?? NSScreen.main)?.visibleFrame ?? main.frame
+            let minW = max(main.minSize.width, 980), minH = max(main.minSize.height, 652)
+            var views: [(String, () -> Void)] = [
+                ("all", { model.sidebar = .all; model.selectedNotebookID = "demo-kickoff" }),
+                ("quiet", { model.sidebar = .all; model.selectedNotebookID = "demo-quiet" }),
+                ("tasks", { model.sidebar = .tasks }),
+                ("learning", { model.sidebar = .learning; model.learningCategory = .overview }),
+                ("send", { model.sidebar = .sendToKindle }),
+                ("library", { model.sidebar = .kindleLibrary }),
+                ("reading-settings", { model.sidebar = .readingList; model.readingList.selectedID = nil }),
+                ("reading-pdf", { model.sidebar = .readingList; model.readingList.selectedID = "demo-read-1" }),
+                ("reading-fetching", { model.sidebar = .readingList; model.readingList.selectedID = "demo-read-4" }),
+            ]
+            for s in model.sermons.sermons {
+                views.append(("sermon \(s.title)", { model.sidebar = .sermons; model.selectedSermonID = s.id }))
+            }
+            for (name, show) in views {
+                show()
+                await pause(0.4)
+                for step in 0..<8 {
+                    let w = minW + (screen.width - minW) * CGFloat([0, 1, 0.5, 0.1, 0.9, 0.3, 0, 0.7][step])
+                    let h = minH + (screen.height - minH) * CGFloat([0, 1, 0.2, 0.8, 0, 0.5, 1, 0.1][step])
+                    print("sweep \(name) \(Int(w))x\(Int(h))")
+                    main.setFrame(NSRect(x: screen.minX, y: screen.maxY - h, width: w, height: h), display: true)
+                    await pause(0.25)
+                }
+            }
+            print("sweep done")
         }
         exit(0)
     }
