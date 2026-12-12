@@ -1,0 +1,389 @@
+commit db3e28bfc0e16e325eaa797db5c678d836ad07aa job app run 48992893534
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Xcode 26.6
+Build version 17F113
+
+== errors ==
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:06.821 Df Scribe Sync[25751:11460] [com.apple.xpc:connection] WebContent[26575] [0x80eec4280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-12 15:57:06.821 Df Scribe Sync[25751:11460] [com.apple.xpc:connection] WebContent[26575] [0x80eec4280] invalidated after a failed init
+2026-12-12 15:57:06.823 Df Scribe Sync[25751:11460] [com.apple.xpc:connection] WebContent[26575] [0x80eec43c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-12 15:57:07.988 Df Scribe Sync[25751:11ea5] [com.apple.WebKit:ProcessSuspension] 0xa438d9420 - WKRBSAssertionDelegate: assertion was invalidated, error: Error Domain=RBSAssertionErrorDomain Code=1 "Assertions were invalidated, count = 3.
+2026-12-12 15:57:07.988 Df Scribe Sync[25751:11ea5] [com.apple.WebKit:ProcessSuspension] 0xa43fd3200 - WKRBSAssertionDelegate: assertion was invalidated, error: Error Domain=RBSAssertionErrorDomain Code=1 "Assertions were invalidated, count = 3.
+
+== tail ==
+== bundle
+ 64M	build/Build/Products/Release/Scribe Sync.app
+2.8M	build/Build/Products/Release/Scribe Sync.app/Contents/Frameworks
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/Info.plist
+ 55M	build/Build/Products/Release/Scribe Sync.app/Contents/MacOS
+4.0K	build/Build/Products/Release/Scribe Sync.app/Contents/PkgInfo
+5.6M	build/Build/Products/Release/Scribe Sync.app/Contents/Resources
+== MacOS
+total 112992
+drwxr-xr-x  3 runner  staff        96 Dec 12 15:55 .
+drwxr-xr-x  7 runner  staff       224 Dec 12 15:54 ..
+-rwxr-xr-x  1 runner  staff  57850216 Dec 12 15:55 Scribe Sync
+== Frameworks
+libswiftCompatibilitySpan.dylib
+Sparkle.framework
+== Resources (bundles/metallib)
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/de.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/en.lproj
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-transformers_Hub.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/swift-crypto_Crypto.bundle
+build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle
+== metallib anywhere
+-rw-r--r--  1 runner  staff  5469872 Dec 12 15:54 build/Build/Products/Release/Scribe Sync.app/Contents/Resources/mlx-swift_Cmlx.bundle/Contents/Resources/default.metallib
+== self-test
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+PASS notes-applescript-compiles
+PASS bible-ref-link – https://ref.ly/Jn10.11-10.14
+PASS pixel-hash-stable – 8a8296d1f5b8fe087e8e5a5dc232049b
+PASS pixel-size – 1240x1754
+PASS figure-crop – crop 368x421 box NormRect(x0: 0.5774193548387097, y0: 0.5347776510832383, x1: 0.8741935483870967, y1: 0.7748004561003421)
+PASS flatten-white-background
+PASS notes-html-figure
+PASS dictionary-Haus – de: true
+PASS dictionary-Hasu – de: false
+PASS dictionary-Rat – de: true
+PASS dictionary-Buro – de: false
+PASS dictionary-Kubanetes – de: false
+PASS dictionary-fur – de: false
+PASS dictionary-house – en: true
+PASS logos-found
+PASS logos-read – ["Der gute Hirte", "Advent: Warten lernen", "Gnade für Müde", "Erntedank 2026"]
+PASS sermon-pdf-pages – 5 pages
+PASS sermon-pdf-size – (446.40000000000003, 595.2)
+PASS sermon-pdf-text – [858, 996, 1167, 537, 28] chars per page: PSALMEN, DIE TRAGEN Der gute Hirte Mo., 7. Dezember 2026 · Gemeinde Mitte · Gottesdienst Ps 23 · Joh 10,11-14 Aus Logos · Stand 12. Dez. 2026, 13:55 ✎ Notizen zu dieser Predigt: Notizbuch „Der gute Hirte“ auf dem Scribe. Diese Lesekopie wird bei Änderungen ersetzt. Einleitung: Wem vertraue ich? Wir 
+PASS draft-notes-found – p0 NormRect(x0: 0.6709090909090909, y0: 0.4201909959072306, x1: 0.9718181818181818, y1: 0.465893587994543); p1 NormRect(x0: 0.07727272727272727, y0: 0.5545702592087313, x1: 0.2827272727272727, y1: 0.6289222373806276)
+PASS draft-notes-context – ten, Freunden? Der 23. Psalm setzt einen ganz ande- ren Anfang. | Gedanke 5: Vertrauen wächst nicht im Kopf, sondern auf dem Weg. Wer dem Hirten folgt, lernt ihn kennen
+PASS draft-unchanged-no-notes – 0
+PASS readability-bundled
+PASS readability-article – Langsam lesen, 1171 words
+PASS reader-pdf-pages – 6 pages
+PASS reader-pdf-text – BEISPIELBLOG Langsam lesen Von Anna Beispiel · Beispielblog · 5 Min. Lesezeit Warum Papier anders wirkt Absatz 1: Wer auf dem Scribe liest, liest langsamer und gründlicher. Ohne Werbung, ohne Menüs, o
+PASS reader-pdf-complete – 40 of 40 paragraphs found
+PASS reading-url-scheme
+INFO pdfview-intrinsic-width – at 500: -1.0, at 2000: -1.0
+PASS pdf-preview-width-demand – laid out at 500: asks 17, at 2000: asks 17
+PASS scan-preview-width-demand – laid out at 300: asks 0, at 2000: asks 0
+SELFTEST OK
+exit=0
+== send to kindle self-test
+PASS stk-request-signature
+PASS stk-request-complete
+== notes self-test
+PASS notes-created – x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p6
+PASS notes-images-new – images 2, empty 0, in order true
+INFO before update: name=Scribe Sync Selbsttestlookup error -1700 Can’t make length of «class body» of «class note» id "x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p6" of application "Notes" into type Unicode text. target=x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICFolder/p4 targetName=Scribe Sync Selbsttest findNote=ok inFolder=true
+PASS notes-updated-in-place – x-coredata://4F9D46A7-9E7D-42FD-8520-7B0BA5D5A1BF/ICNote/p6
+PASS notes-images-updated – images 2, empty 0, in order true
+NOTES SELFTEST OK
+exit=0
+== screenshots
+== uncaught exception: NSGenericException: The window has been marked as needing another Update Constraints in Window pass, but it has already had more Update Constraints in Window passes than there are views in the window. 
+<SwiftUI.AppKitWindow: 0x104d08cb0> 0x34 (52) {{0, 110}, {7008, 627}} en
+   0   CoreFoundation                      0x0000000181e08240 __exceptionPreprocess + 176
+   1   libobjc.A.dylib                     0x000000018188291c objc_exception_throw + 88
+   2   CoreFoundation                      0x0000000181e08130 +[NSException exceptionWithName:reason:userInfo:] + 0
+   3   AppKit                              0x0000000186e33458 -[NSWindow(NSDisplayCycle) _postWindowNeedsUpdateConstraints] + 1716
+   4   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   5   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   6   AppKit                              0x0000000187285138 -[_NSConstraintBasedLayoutHostingView _informContainerThatSubviewsNeedUpdateConstraints] + 52
+   7   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   8   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   9   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+   10  AppKit                              0x00000001861f1ec0 -[NSView setNeedsUpdateConstraints:] + 468
+   11  AppKit                              0x00000001861eeb44 -[NSView didChangeValueForKey:] + 184
+   12  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   13  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   14  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   15  AppKit                              0x00000001871684b0 __reusableDependencyContextForKey_block_invoke + 140
+   16  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   17  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   18  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   19  AppKit                              0x00000001871684b0 __reusableDependencyContextForKey_block_invoke + 140
+   20  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   21  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   22  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   23  AppKit                              0x00000001871684b0 __reusableDependencyContextForKey_block_invoke + 140
+   24  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   25  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   26  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   27  AppKit                              0x00000001871684b0 __reusableDependencyContextForKey_block_invoke + 140
+   28  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   29  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   30  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   31  AppKit                              0x00000001871684b0 __reusableDependencyContextForKey_block_invoke + 140
+   32  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   33  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   34  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   35  AppKit                              0x0000000186201898 -[NSView setFrameSize:] + 644
+   36  AppKit                              0x000000018621aa60 -[NSThemeFrame setFrameSize:] + 264
+   37  AppKit                              0x000000018621a3a0 -[NSWindow _oldPlaceWindow:fromServer:] + 612
+   38  AppKit                              0x0000000186219868 -[NSWindow _setFrameCommon:display:fromServer:] + 1876
+stress 435: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+stress 436: readingList nb=demo-kickoff sermon=demo.p1/12 size=1024x652
+stress 437: readingList nb=demo-ideas sermon=demo.p1/12 size=1024x652
+stress 438: readingList nb=demo-pending sermon=demo.p1/12 size=1024x652
+stress 439: readingList nb=demo-shopping sermon=demo.p1/12 size=1024x652
+== window grows: 1068x627 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/12 inspector=false quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 543(fits 177)
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1112x627 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/12 inspector=false quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 587(fits 177)
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1156x627 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/12 inspector=false quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 631(fits 177)
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+== window grows: 1200x627 – sidebar readingList nb=demo-kickoff reading=demo-read-1 sermon=demo.p1/12 inspector=false quickOpen=false
+   focus: AppKitWindow
+   split depth 4: 248(fits 218) | 568(fits 518) | 675(fits 177)
+   AppKitTextField depth 8: frame 234 intrinsic -1 fits 4
+   AppKitSearchField depth 14: frame 220 intrinsic -1 fits 0
+   _NSToolbarTitleField depth 8: frame 84 intrinsic 80 fits 84
+   NSTextField depth 7: frame 119 intrinsic 115 fits 119
+*** Terminating app due to uncaught exception 'NSGenericException', reason: 'The window has been marked as needing another Update Constraints in Window pass, but it has already had more Update Constraints in Window passes than there are views in the window. 
+<SwiftUI.AppKitWindow: 0x104d08cb0> 0x34 (52) {{0, 110}, {7008, 627}} en'
+*** First throw call stack:
+(
+	0   CoreFoundation                      0x0000000181e08240 __exceptionPreprocess + 176
+	1   libobjc.A.dylib                     0x000000018188291c objc_exception_throw + 88
+	2   CoreFoundation                      0x0000000181e08130 +[NSException exceptionWithName:reason:userInfo:] + 0
+	3   AppKit                              0x0000000186e33458 -[NSWindow(NSDisplayCycle) _postWindowNeedsUpdateConstraints] + 1716
+	4   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	5   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	6   AppKit                              0x0000000187285138 -[_NSConstraintBasedLayoutHostingView _informContainerThatSubviewsNeedUpdateConstraints] + 52
+	7   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	8   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	9   AppKit                              0x00000001861f1f3c -[NSView _informContainerThatSubviewsNeedUpdateConstraints] + 64
+	10  AppKit                              0x00000001861f1ec0 -[NSView setNeedsUpdateConstraints:] + 468
+	11  AppKit                              0x00000001861eeb44 -[NSView didChangeValueForKey:] + 184
+	12  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+	13  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   20  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   21  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   22  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   23  AppKit                              0x00000001871684b0 __reusableDependencyContextForKey_block_invoke + 140
+   24  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   25  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   26  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   27  AppKit                              0x00000001871684b0 __reusableDependencyContextForKey_block_invoke + 140
+   28  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   29  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   30  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   31  AppKit                              0x00000001871684b0 __reusableDependencyContextForKey_block_invoke + 140
+   32  CoreFoundation                      0x0000000181d60b30 __CFSetApplyFunction_block_invoke + 28
+   33  CoreFoundation                      0x0000000181d60960 CFBasicHashApply + 144
+   34  CoreFoundation                      0x0000000181d608a0 CFSetApplyFunction + 228
+   35  AppKit                              0x0000000186201898 -[NSView setFrameSize:] + 644
+   36  AppKit                              0x000000018621aa60 -[NSThemeFrame setFrameSize:] + 264
+   37  AppKit                              0x000000018621a3a0 -[NSWindow _oldPlaceWindow:fromServer:] + 612
+   38  AppKit                              0x0000000186219868 -[NSWindow _setFrameCommon:display:fromServer:] + 1876
+   39  SwiftUI                             0x00000001b79fc6d8 $s7SwiftUI13NSHostingViewC24updateAnimatedWindowSizeyySo6CGSizeVF + 152
+   40  SwiftUI                             0x00000001b79eab0c $s7SwiftUI13NSHostingViewC15windowDidLayoutyyF + 300
+   41  SwiftUI                             0x00000001b79fc910 $s7SwiftUI13NSHostingViewC15windowDidLayoutyyFTo + 28
+   42  CoreFoundation                      0x0000000181d8ea3c __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__ + 148
+   43  CoreFoundation                      0x0000000181e1b10c ___CFXRegistrationPost_block_invoke + 92
+   44  CoreFoundation                      0x0000000181e1b050 _CFXRegistrationPost + 440
+   45  CoreFoundation                      0x0000000181d5d44c _CFXNotificationPost + 740
+   46  Foundation                          0x00000001835954b4 -[NSNotificationCenter postNotificationName:object:userInfo:] + 88
+   47  AppKit                              0x00000001871dfb90 -[NSWindow(NSConstraintBasedLayoutInternal) layoutIfNeeded] + 272
+   48  AppKit                              0x000000018627ae60 __NSWindowGetDisplayCycleObserverForLayout_block_invoke + 364
+   49  AppKit                              0x000000018627a364 NSDisplayCycleObserverInvoke + 168
+   50  AppKit                              0x0000000186279fe0 NSDisplayCycleFlush + 656
+   51  QuartzCore                          0x000000018bddfd9c _ZN2CA11Transaction19run_commit_handlersE18CATransactionPhase + 120
+   52  QuartzCore                          0x000000018bdde3d8 _ZN2CA11Transaction6commitEv + 324
+   53  QuartzCore                          0x000000018bfdc2bc _ZN2CA11Transaction25flush_as_runloop_observerEb + 140
+   54  AppKit                              0x0000000186b110c8 stepTransactionFlush + 220
+   55  UpdateCycle                         0x0000000279a9e2f4 _ZN2UC10DriverCore18continueProcessingEv + 84
+   56  CoreFoundation                      0x0000000181d99fb0 __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__ + 28
+   57  CoreFoundation                      0x0000000181d99f44 __CFRunLoopDoSource0 + 172
+   58  CoreFoundation                      0x0000000181d99cb0 __CFRunLoopDoSources0 + 232
+   59  CoreFoundation                      0x0000000181d988d4 __CFRunLoopRun + 820
+libc++abi: terminating due to uncaught exception of type NSException
+exit=134
+== crash reports: /Library/Logs/DiagnosticReports: bsdtar_2026-12-07-053909_Ankas-Virtual-Machine.diag com.apple.MobileSoftwareUpdate.UpdateBrainService_2026-12-01-104326_Ankas-Virtual-Machine.diag com.apple.StreamingUnzipService.privileged_2026-12-01-104044_Ankas-Virtual-Machine.diag curl_2026-12-07-054121_Ankas-Virtual-Machine.diag DiagnosticLogs JetsamEvent-2026-12-01-103622.ips mds_stores_2026-12-07-055009_Ankas-Virtual-Machine.diag Retired shutdown_stall_2026-12-01-103730_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-103937_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-104837_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-01-105308_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-042327_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-053826_Ankas-Virtual-Machine.shutdownStall shutdown_stall_2026-12-07-055356_Ankas-Virtual-Machine.shutdownStall STExtractionService.privileged_2026-12-07-044711_Ankas-Virtual-Machine.diag STExtractionService.privileged_2026-12-07-051951_Ankas-Virtual-Machine.diag system_installd_2026-12-06-202051_Ankas-Virtual-Machine.diag unxip_2026-12-07-044010_Ankas-Virtual-Machine.diag update_dyld_sim_shared_cache_2026-12-07-045046_Ankas-Virtual-Machine.diag  /Users/runner/Library/Logs/DiagnosticReports: Retired Scribe Sync-2026-12-12-160633.ips 
+exception: EXC_CRASH SIGABRT 
+keys: uptime, procRole, version, userID, deployVersion, modelCode, coalitionID, osVersion, captureTime, codeSigningMonitor, incident, pid, translated, cpuType, procLaunch, procStartAbsTime, procExitAbsTime, procName, procPath, bundleInfo, storeInfo, parentProc, parentPid, coalitionName, crashReporterKey, appleIntelligenceStatus, developerMode, responsiblePid, responsibleProc, codeSigningID, codeSigningTeamID, codeSigningFlags, codeSigningValidationCategory, codeSigningTrustLevel, codeSigningAuxiliaryInfo, instructionByteStream, bootSessionUUID, sip, exception, termination, asi, extMods, lastExceptionBacktrace, faultingThread, threads, usedImages, sharedCache, vmSummary, legacyInfo, logWritingSignature, roots_installed, bug_type, trmStatus, trialInfo
+asi: {"libsystem_c.dylib": ["abort() called"]}
+termination: {"flags": 0, "code": 6, "namespace": "SIGNAL", "indicator": "Abort trap: 6", "byProc": "Scribe Sync", "byPid": 25751}
+text /lastExceptionBacktrace[0]/symbol : __exceptionPreprocess
+text /lastExceptionBacktrace[1]/symbol : objc_exception_throw
+text /lastExceptionBacktrace[2]/symbol : +[NSException exceptionWithName:reason:userInfo:]
+text /threads[0]/frames[8]/symbol : objc_exception_rethrow
+crashing thread:  com.apple.main-thread
+  libsystem_kernel.dylib       __pthread_kill
+  libsystem_pthread.dylib      pthread_kill
+  libsystem_c.dylib            abort
+  libc++abi.dylib              __abort_message
+  libc++abi.dylib              demangling_terminate_handler()
+  libobjc.A.dylib              _objc_terminate()
+  libc++abi.dylib              std::__terminate(void (*)())
+  libc++abi.dylib              __cxa_rethrow
+  libobjc.A.dylib              objc_exception_rethrow
+  AppKit                       __NSWindowGetDisplayCycleObserverForLayout_block_invoke
+  AppKit                       NSDisplayCycleObserverInvoke
+  AppKit                       NSDisplayCycleFlush
+  QuartzCore                   CA::Transaction::run_commit_handlers(CATransactionPhase)
+  QuartzCore                   CA::Transaction::commit()
+  QuartzCore                   CA::Transaction::flush_as_runloop_observer(bool)
+  AppKit                       stepTransactionFlush
+  UpdateCycle                  UC::DriverCore::continueProcessing()
+  CoreFoundation               __CFRUNLOOP_IS_CALLING_OUT_TO_A_SOURCE0_PERFORM_FUNCTION__
+  CoreFoundation               __CFRunLoopDoSource0
+  CoreFoundation               __CFRunLoopDoSources0
+  CoreFoundation               __CFRunLoopRun
+  CoreFoundation               _CFRunLoopRunSpecificWithOptions
+  HIToolbox                    RunCurrentEventLoopInMode
+  HIToolbox                    ReceiveNextEventCommon
+  HIToolbox                    _BlockUntilNextEventMatchingListInMode
+  AppKit                       _DPSBlockUntilNextEventMatchingListInMode
+  AppKit                       _DPSNextEvent
+  AppKit                       -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]
+  AppKit                       -[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]
+  AppKit                       -[NSApplication run]
+  AppKit                       NSApplicationMain
+  SwiftUI                      specialized runApp(_:)
+  SwiftUI                      runApp<A>(_:)
+  SwiftUI                      static App.main()
+  Scribe Sync                  static ScribeSyncApp.$main() ScribeSyncApp.swift:None
+  Scribe Sync                  main ScribeSyncApp.swift:None
+  dyld                         start
+== system log
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:06.769 E  Scribe Sync[25751:11460] [com.apple.CFPasteboard:general] WebContent[26575] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1efd95f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1efd960b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:06.775 E  Scribe Sync[25751:11460] [com.apple.CFPasteboard:general] WebContent[26575] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1efd95f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1efd960b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:06.821 Df Scribe Sync[25751:11460] [com.apple.xpc:connection] WebContent[26575] [0x80eec4280] activating connection: mach=true listener=false peer=false name=com.apple.distributed_notifications@Uv3
+2026-12-12 15:57:06.821 Df Scribe Sync[25751:11460] [com.apple.xpc:connection] WebContent[26575] [0x80eec4280] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+2026-12-12 15:57:06.821 Df Scribe Sync[25751:11460] [com.apple.xpc:connection] WebContent[26575] [0x80eec4280] invalidated after a failed init
+2026-12-12 15:57:06.821 Df Scribe Sync[25751:11460] [com.apple.AppKit:AutomaticTermination] WebContent[26575] void _NSDisableAutomaticTerminationAndLog(NSString *) No windows open yet
+2026-12-12 15:57:06.823 Df Scribe Sync[25751:11460] [com.apple.xpc:connection] WebContent[26575] [0x80eec43c0] activating connection: mach=true listener=false peer=false name=com.apple.tccd.system
+2026-12-12 15:57:06.823 Df Scribe Sync[25751:11460] [com.apple.xpc:connection] WebContent[26575] [0x80eec43c0] failed to do a bootstrap look-up: xpc_error=[159: Unknown error: 159]
+--
+2026-12-12 15:57:07.969 Df Scribe Sync[25751:11460] [com.apple.WebKit:ProcessSuspension] 0x116080cd0 - [PID=26575] ProcessThrottler::updateThrottleStateIfNeeded: sending ProcessDidResume IPC because the WebProcess is still processing request to suspend=1 (probable wakeup reason: WebPage_Close)
+2026-12-12 15:57:07.969 Df Scribe Sync[25751:11460] [com.apple.WebKit:ProcessSuspension] 0x116080c40 - [PID=26575] WebProcessProxy::sendProcessDidResume:
+2026-12-12 15:57:07.969 Df Scribe Sync[25751:11460] [com.apple.WebKit:Process] 0x116080c40 - [PID=26575] WebProcessProxy::canTerminateAuxiliaryProcess: returns false (pageCount=0, remotePageCount=0, provisionalPageCount=0, suspendedPageCount=0, m_isInProcessCache=0, m_shutdownPreventingScopeCounter=1)
+2026-12-12 15:57:07.970 Df Scribe Sync[25751:11d60] [com.apple.WebKit:ProcessSuspension] WebContent[26575] 0x10e070100 - [sessionID=1] WebProcess::processDidResume:
+2026-12-12 15:57:07.970 Df Scribe Sync[25751:11d60] [com.apple.WebKit:ProcessSuspension] WebContent[26575] 0x10e070100 - [sessionID=1] WebProcess::cancelMarkAllLayersVolatile:
+2026-12-12 15:57:07.970 Df Scribe Sync[25751:11d60] [com.apple.WebKit:Layers] WebContent[26575] 0x80f4f4008 - [webPageID=13] WebPage::cancelMarkLayersVolatile:
+2026-12-12 15:57:07.970 Df Scribe Sync[25751:11d60] [com.apple.WebKit:ProcessSuspension] WebContent[26575] 0x10e070100 - [sessionID=1] WebProcess::unfreezeAllLayerTrees: WebProcess is unfreezing all layer trees
+--
+164-25751-663: invalidation reason: 1
+164-25751-665: invalidation reason: 1
+164-25751-662: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 3.
+164-25751-663: invalidation reason: 1
+164-25751-665: invalidation reason: 1
+164-25751-662: invalidation reason: 1}
+2026-12-12 15:57:07.988 Df Scribe Sync[25751:11ea5] [com.apple.WebKit:ProcessSuspension] 0xa438d9420 - WKRBSAssertionDelegate: assertion was invalidated, error: Error Domain=RBSAssertionErrorDomain Code=1 "Assertions were invalidated, count = 3.
+164-25751-663: invalidation reason: 1
+164-25751-665: invalidation reason: 1
+164-25751-662: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 3.
+164-25751-663: invalidation reason: 1
+164-25751-665: invalidation reason: 1
+164-25751-662: invalidation reason: 1}
+2026-12-12 15:57:07.988 Df Scribe Sync[25751:11ea5] [com.apple.WebKit:ProcessSuspension] 0xa43fd3200 - WKRBSAssertionDelegate: assertion was invalidated, error: Error Domain=RBSAssertionErrorDomain Code=1 "Assertions were invalidated, count = 3.
+164-25751-663: invalidation reason: 1
+164-25751-665: invalidation reason: 1
+164-25751-662: invalidation reason: 1" UserInfo={NSLocalizedFailureReason=Assertions were invalidated, count = 3.
+164-25751-663: invalidation reason: 1
+164-25751-665: invalidation reason: 1
+164-25751-662: invalidation reason: 1}
+2026-12-12 15:57:07.988 Df Scribe Sync[25751:11ea5] [com.apple.xpc:connection] [0xa419e5e00] Failed to derive connection port; error 0xf
+2026-12-12 15:57:07.988 Df Scribe Sync[25751:11ea5] [com.apple.xpc:connection] [0xa419e5e00] Re-initialization successful; calling out to event handler with XPC_ERROR_CONNECTION_INTERRUPTED
+2026-12-12 15:57:07.988 Df Scribe Sync[25751:11460] [com.apple.WebKit:BackForwardCache] WebBackForwardCache::clear
+2026-12-12 15:57:07.989 Df Scribe Sync[25751:11460] [com.apple.WebKit:ProcessSuspension] 0x116080cd0 - [PID=26575] ProcessThrottler::didDisconnectFromProcess:
+2026-12-12 15:57:07.989 Df Scribe Sync[25751:11460] [com.apple.WebKit:ProcessSuspension] 0x1160d81d0 - ~ProcessAssertion: Releasing process assertion 'Jetsam Boost' for process with PID=26575
+2026-12-12 15:57:07.989 Df Scribe Sync[25751:11460] [com.apple.WebKit:ProcessSuspension] 0x116080cd0 - [PID=0] ProcessThrottler::invalidateAllActivities: BEGIN (foregroundActivityCount: 0, backgroundActivityCount: 0)
+--
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:43.229 E  Scribe Sync[25751:11460] [com.apple.CFPasteboard:general] WebContent[28258] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1efd95f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1efd960b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+2026-12-12 15:57:43.234 E  Scribe Sync[25751:11460] [com.apple.CFPasteboard:general] WebContent[28258] Failed to set up CFPasteboardRef 'Apple CFPasteboard general'. Error: <dictionary: 0x1efd95f70> { count = 1, transaction: 0, voucher = 0x0, contents =
+	"XPCErrorDescription" => <string: 0x1efd960b0> { string cache = 0x0, length = 18, contents = "Connection invalid" }
+}
+Invalidation reason: Connection init failed at lookup with error 159 - Sandbox restriction
+total 12992
+-rw-r--r--  1 runner  staff  216594 Dec 12 15:55 0-selftest-reader-1.png
+-rw-r--r--  1 runner  staff  252569 Dec 12 15:55 0-selftest-reader-2.png
+-rw-r--r--  1 runner  staff  131985 Dec 12 15:55 0-selftest-sermon-1.png
+-rw-r--r--  1 runner  staff  150667 Dec 12 15:55 0-selftest-sermon-2.png
+-rw-r--r--  1 runner  staff  174386 Dec 12 15:55 0-selftest-sermon-3.png
+-rw-r--r--@ 1 runner  staff  154089 Dec 12 15:57 1-reader-dark.png
+-rw-r--r--@ 1 runner  staff  159704 Dec 12 15:56 1-reader-light.png
+-rw-r--r--  1 runner  staff   82583 Dec 12 15:57 10-onboarding.png
+-rw-r--r--@ 1 runner  staff  122265 Dec 12 15:57 11-send-to-kindle-dark.png
+-rw-r--r--@ 1 runner  staff  123292 Dec 12 15:56 11-send-to-kindle-light.png
+-rw-r--r--@ 1 runner  staff   93815 Dec 12 15:57 12-kindle-library-dark.png
+-rw-r--r--@ 1 runner  staff   94791 Dec 12 15:56 12-kindle-library-light.png
+-rw-r--r--@ 1 runner  staff   96997 Dec 12 15:56 12a-kindle-library-signin.png
+-rw-r--r--@ 1 runner  staff  123398 Dec 12 15:57 13-learning-dark.png
+-rw-r--r--@ 1 runner  staff  125428 Dec 12 15:56 13-learning-light.png
+-rw-r--r--@ 1 runner  staff  137851 Dec 12 15:57 13b-learning-rules.png
+-rw-r--r--@ 1 runner  staff   96843 Dec 12 15:57 13c-learning-vocabulary.png
+-rw-r--r--@ 1 runner  staff   88483 Dec 12 15:57 13d-learning-style.png
+-rw-r--r--  1 runner  staff   32226 Dec 12 15:57 14-learned-popover.png
+-rw-r--r--  1 runner  staff   28614 Dec 12 15:58 15-propagation.png
+-rw-r--r--  1 runner  staff   24321 Dec 12 15:58 16-learning-chart.png
+-rw-r--r--  1 runner  staff  133142 Dec 12 15:58 17-sermon-pdf-1.png
+-rw-r--r--  1 runner  staff  151661 Dec 12 15:58 17-sermon-pdf-2.png
+-rw-r--r--  1 runner  staff  175415 Dec 12 15:58 17-sermon-pdf-3.png
+-rw-r--r--@ 1 runner  staff  157762 Dec 12 15:57 18-sermons-dark.png
+-rw-r--r--@ 1 runner  staff  158001 Dec 12 15:57 18-sermons-light.png
+-rw-r--r--@ 1 runner  staff  155044 Dec 12 15:57 18b-sermon-preview.png
+-rw-r--r--  1 runner  staff   63143 Dec 12 15:58 18c-sermon-settings.png
+-rw-r--r--@ 1 runner  staff  157201 Dec 12 15:57 18d-sermon-draft-notes.png
+-rw-r--r--  1 runner  staff   69401 Dec 12 15:57 18e-draft-notes-card.png
+-rw-r--r--  1 runner  staff   36938 Dec 12 15:57 19-quick-open.png
+-rw-r--r--@ 1 runner  staff  188640 Dec 12 15:57 19b-quick-open-window.png
+-rw-r--r--@ 1 runner  staff  170330 Dec 12 15:58 19c-toast.png
+-rw-r--r--@ 1 runner  staff  143107 Dec 12 15:57 2-reader-inspector-dark.png
+-rw-r--r--@ 1 runner  staff  150569 Dec 12 15:56 2-reader-inspector-light.png
+-rw-r--r--@ 1 runner  staff  137548 Dec 12 15:57 20-bible-refs.png
+-rw-r--r--  1 runner  staff   33307 Dec 12 15:57 20b-quick-open-bible.png
+-rw-r--r--  1 runner  staff   33461 Dec 12 15:57 20c-sermon-passage-notes.png
+-rw-r--r--@ 1 runner  staff  171694 Dec 12 15:57 21-reading-list.png
+-rw-r--r--@ 1 runner  staff  150433 Dec 12 15:57 21b-reading-list-settings.png
+-rw-r--r--@ 1 runner  staff  148484 Dec 12 15:56 2b-reader-inspector-page2.png
+-rw-r--r--@ 1 runner  staff  136180 Dec 12 15:57 3-figures-dark.png
+-rw-r--r--@ 1 runner  staff  148293 Dec 12 15:56 3-figures-light.png
+-rw-r--r--@ 1 runner  staff  130972 Dec 12 15:57 4-pending-dark.png
+-rw-r--r--@ 1 runner  staff  131295 Dec 12 15:56 4-pending-light.png
+-rw-r--r--@ 1 runner  staff  120329 Dec 12 15:57 5-tasks-dark.png
+-rw-r--r--@ 1 runner  staff  119878 Dec 12 15:56 5-tasks-light.png
+-rw-r--r--@ 1 runner  staff   83376 Dec 12 15:57 6-diagnostics.png
+-rw-r--r--  1 runner  staff   21727 Dec 12 15:57 7-settings-amazon.png
+-rw-r--r--  1 runner  staff   28575 Dec 12 15:57 7-settings-general.png
+-rw-r--r--  1 runner  staff   35696 Dec 12 15:57 7-settings-notes.png
+-rw-r--r--  1 runner  staff   46829 Dec 12 15:57 7-settings-recognition.png
+-rw-r--r--  1 runner  staff   45592 Dec 12 15:57 7-settings-sync.png
+-rw-r--r--  1 runner  staff   28350 Dec 12 15:57 7-settings-updates.png
+-rw-r--r--  1 runner  staff   40887 Dec 12 15:57 8-menubar.png
+-rw-r--r--  1 runner  staff   16504 Dec 12 15:57 9-activity.png
+-rw-r--r--  1 runner  staff  117629 Dec 12 15:55 reader-selftest.pdf
+-rw-r--r--  1 runner  staff  118875 Dec 12 15:55 sermon-selftest.pdf
+-rw-r--r--  1 runner  staff   73677 Dec 12 16:06 shots.log
