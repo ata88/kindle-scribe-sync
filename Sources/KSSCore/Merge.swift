@@ -177,6 +177,15 @@ public enum Merge {
                 if it < theirs.count, overlaps(theirs[it], lo: lo, hi: hi) {
                     groupT.append(theirs[it]); hi = max(hi, theirs[it].hi); lo = min(lo, theirs[it].lo); it += 1; grew = true
                 }
+                // a corrected word and a piece the new reading inserts right behind it, only a space
+                // between: the same word read in pieces ("An na" for "Anna") – decided together.
+                // How the diff splits such a span differs between Swift versions; this does not.
+                if it < theirs.count, theirs[it].isInsertion, !groupA.isEmpty, onlySpaces(base, hi, theirs[it].lo) {
+                    groupT.append(theirs[it]); hi = theirs[it].lo; it += 1; grew = true
+                }
+                if ia < ours.count, groupT.last?.isInsertion == true, groupA.isEmpty, onlySpaces(base, hi, ours[ia].lo) {
+                    groupA.append(ours[ia]); hi = max(hi, ours[ia].hi); ia += 1; grew = true
+                }
             }
             out.append(contentsOf: base[pos..<lo])
             let versionA = apply(groupA, base: base, lo: lo, hi: hi)
@@ -207,7 +216,7 @@ public enum Merge {
         if t.starts(with: a) || t.reversed().starts(with: a.reversed()) { return t }  // pure extension
         var out: [String] = []
         var pos = 0
-        for h in hunks(from: a, to: t) {
+        for h in coalesced(hunks(from: a, to: t), in: a) {
             out.append(contentsOf: a[pos..<h.lo])
             let kept = Array(a[h.lo..<h.hi])          // the user's words in this span stay
             let extra = h.replacement.count - kept.count
@@ -245,6 +254,28 @@ public enum Merge {
             let (p, q) = (Array(pair.0.lowercased()), Array(pair.1.lowercased()))
             return sum + zip(p, q).filter { $0 == $1 }.count + (pair.0 == pair.1 ? 2 : 0)
         }
+    }
+
+    /// Neighbouring hunks with only a space between them are one change ("Anna" read as "An na"
+    /// may come out of the diff as a replacement plus an insertion, depending on the Swift version).
+    static func coalesced(_ hunks: [Hunk], in base: [String]) -> [Hunk] {
+        var out: [Hunk] = []
+        for h in hunks {
+            if var last = out.last, onlySpaces(base, last.hi, h.lo) {
+                last.replacement += Array(base[last.hi..<h.lo]) + h.replacement
+                last.hi = h.hi
+                out[out.count - 1] = last
+            } else {
+                out.append(h)
+            }
+        }
+        return out
+    }
+
+    /// Base tokens `from..<to` are only spaces within one line (and there is at least one).
+    private static func onlySpaces(_ base: [String], _ from: Int, _ to: Int) -> Bool {
+        guard from < to, to <= base.count else { return false }
+        return base[from..<to].allSatisfy { $0.allSatisfy { $0 == " " || $0 == "\t" } }
     }
 
     private static func overlaps(_ h: Hunk, lo: Int, hi: Int) -> Bool {
