@@ -14,11 +14,14 @@ jobs:
     container: swift:6.2
     steps:
       - uses: actions/checkout@v4
-      - run: swift test 2>&1 | tee build.log
+      # the sermon reader needs the system SQLite (on macOS it comes with the SDK)
+      - run: apt-get update -qq && apt-get install -y -qq libsqlite3-dev git >/dev/null
+      # pipefail: without it `tee` hides a failed build and the job is green without testing anything
+      - shell: bash
+        run: set -o pipefail; swift test 2>&1 | tee build.log
       - name: Publish log
         if: failure()
         run: |
-          apt-get update -qq && apt-get install -y -qq git >/dev/null
           git config --global --add safe.directory '*'
           GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-log.sh build.log core-linux
   app:
