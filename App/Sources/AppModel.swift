@@ -251,12 +251,14 @@ final class AppModel: ObservableObject {
 
     /// 1.2.2: text written below a corrected paragraph was dropped by the old merge – restore it once.
     /// 1.5: blank lines of pages already read are set to those of the paper once.
+    /// 1.5.2: again, now that margin lines and underlines no longer hide the lines of a page.
     private func applyPaperLinesOnce() async {
         let key = "paperLinesRevision"
-        guard UserDefaults.standard.integer(forKey: key) < 1 else { return }
+        let revision = 2
+        guard UserDefaults.standard.integer(forKey: key) < revision else { return }
         do {
             try await makeEngine(offline: true).applyPaperLines()
-            UserDefaults.standard.set(1, forKey: key)
+            UserDefaults.standard.set(revision, forKey: key)
             reloadNotebooks()
         } catch {
             log.log(.sync, error.localizedDescription, level: .warning)
