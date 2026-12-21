@@ -238,7 +238,8 @@ struct PageText: NSViewRepresentable {
     final class TextView: NSTextView, NSTextViewDelegate {
         var edit: (() -> Void)?
         var tick: ((Int) -> Void)?
-        private var measured: (width: CGFloat, height: CGFloat)?
+        /// Heights by width: SwiftUI asks for the same few again and again.
+        private var measured: [CGFloat: CGFloat] = [:]
 
         static func make() -> TextView {
             // TextKit 1: exact heights at once, and these texts are short
@@ -260,23 +261,35 @@ struct PageText: NSViewRepresentable {
         func show(_ text: NSAttributedString) {
             guard let textStorage, !textStorage.isEqual(to: text) else { return }
             textStorage.setAttributedString(text)
-            measured = nil
+            measured = [:]
             needsDisplay = true
         }
 
         func height(for width: CGFloat) -> CGFloat {
-            if let measured, measured.width == width { return measured.height }
+            if let known = measured[width] { return known }
             guard let layoutManager, let textContainer else { return 0 }
             textContainer.size = NSSize(width: width, height: .greatestFiniteMagnitude)
             layoutManager.ensureLayout(for: textContainer)
             let h = ceil(layoutManager.usedRect(for: textContainer).height)
-            measured = (width, h)
+            if measured.count > 40 { measured = [:] }
+            measured[width] = h
             return h
         }
 
         override func setFrameSize(_ newSize: NSSize) {
             super.setFrameSize(newSize)
-            if let textContainer, newSize.width > 40, abs(textContainer.size.width - newSize.width) > 0.5 { _ = height(for: newSize.width) }
+            fitContainer()
+        }
+
+        /// Measuring for another width leaves the text wrapped for that one: before drawing it goes back.
+        private func fitContainer() {
+            guard let textContainer, bounds.width > 40, abs(textContainer.size.width - bounds.width) > 0.5 else { return }
+            textContainer.size = NSSize(width: bounds.width, height: .greatestFiniteMagnitude)
+        }
+
+        override func viewWillDraw() {
+            fitContainer()
+            super.viewWillDraw()
         }
 
         override func mouseDown(with event: NSEvent) {

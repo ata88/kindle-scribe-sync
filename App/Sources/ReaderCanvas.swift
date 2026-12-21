@@ -26,15 +26,14 @@ struct ReaderCanvas: NSViewRepresentable {
     static func dismantleNSView(_ view: ReaderScrollView, coordinator: ()) { view.close() }
 }
 
-/// What stands at one place of the canvas, as SwiftUI content of a fixed width that reports its height.
+/// What stands at one place of the canvas, as SwiftUI content as wide as its frame that reports its height.
 struct ReaderSlot: View {
     enum Content: Equatable {
         case header(NotebookRecord)
         case page(NotebookRef, PageRecord, isLast: Bool, labels: Bool, vocabulary: Int, highlighted: Bool)
     }
     let content: Content
-    let width: CGFloat
-    let resized: (CGFloat) -> Void
+    let resized: (CGSize) -> Void
 
     var body: some View {
         Group {
@@ -46,9 +45,9 @@ struct ReaderSlot: View {
                             live: AppModel.shared.live, highlighted: highlighted)
             }
         }
-        .frame(width: width, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { resized($0) }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { resized($0) }
         .frame(maxHeight: .infinity, alignment: .top)
         .environment(AppModel.shared)
         .tint(Theme.accent)
@@ -75,11 +74,40 @@ final class ReaderScrollView: NSScrollView {
     }
 
     private struct Item {
-        var content: ReaderSlot.Content
-        var height: CGFloat
+        private(set) var content: ReaderSlot.Content
+        var height: CGFloat = 0
         var y: CGFloat = 0
         var controller: NSHostingController<ReaderSlot>?
+        /// Fingerprint of the text, and the bytes per line (-1: a drawing) – read once, enough to guess the
+        /// height for any width.
+        private(set) var key = 0
+        private(set) var lines: [Int32] = []
+
+        init(_ content: ReaderSlot.Content) { self.content = content; read() }
+        mutating func set(_ new: ReaderSlot.Content) { content = new; read() }
         var pageIndex: Int? { if case .page(_, let p, _, _, _, _) = content { return p.index } else { return nil } }
+
+        private mutating func read() {
+            lines = []
+            guard case .page(let ref, let p, let isLast, _, _, _) = content else { key = 0; return }
+            var hash: UInt64 = 14695981039346656037   // FNV-1a over the bytes: strings hash slowly with umlauts
+            var length: Int32 = 0, first = false, figure = false
+            for byte in p.text.utf8 {
+                hash = (hash ^ UInt64(byte)) &* 1099511628211
+                if byte == 10 {
+                    lines.append(figure ? -1 : length)
+                    length = 0; figure = false
+                    continue
+                }
+                if length == 1, first, byte == 91 { figure = true }   // "[[Grafik …]]"
+                first = length == 0 && byte == 91
+                length += 1
+            }
+            lines.append(figure ? -1 : length)
+            var h = Hasher()
+            h.combine(hash); h.combine(p.status); h.combine(isLast); h.combine(ref.pageCount)
+            key = h.finalize()
+        }
     }
 
     private let canvas = Canvas()
@@ -90,11 +118,12 @@ final class ReaderScrollView: NSScrollView {
     private var contentWidth: CGFloat = 0
     private var laidOutSize = NSSize.zero
     private var fillScheduled = false
+    private var widthChanged = Date.distantPast
     private var visiblePage: Int?
     private var preparing: Task<Void, Never>?
     private var flash: Int?
     /// Heights seen before, so a notebook opened again has its exact length at once.
-    private static var heights: [String: (key: Int, height: CGFloat)] = [:]
+    private static var heights: [String: (key: Int, width: CGFloat, height: CGFloat)] = [:]
 
     private static let top: CGFloat = 30, bottom: CGFloat = 40
     /// The margin left and right of the text, smaller when there is little room.
@@ -142,11 +171,11 @@ final class ReaderScrollView: NSScrollView {
         visiblePage = nil
         flash = nil
         items.forEach { $0.controller?.view.removeFromSuperview() }
-        items = contents(nb).map { Item(content: $0, height: height(of: $0)) }
+        items = contents(nb).map { var i = Item($0); i.height = height(of: i); return i }
         place()
         contentView.scroll(to: NSPoint(x: 0, y: -contentInsets.top))
         reflectScrolledClipView(contentView)
-        fill()
+        fill(atOnce: 2)   // title and first page now, the rest of the screen in the next moments
         let page = target ?? 0
         DispatchQueue.main.async {
             let model = AppModel.shared
@@ -172,6 +201,8 @@ final class ReaderScrollView: NSScrollView {
     func close() {
         keepEdit()
         preparing?.cancel()
+        NSObject.cancelPreviousPerformRequests(withTarget: self)
+        fillScheduled = false
         NotificationCenter.default.removeObserver(self)
         items.forEach { $0.controller?.view.removeFromSuperview() }
         items = []
@@ -193,13 +224,13 @@ final class ReaderScrollView: NSScrollView {
             items.removeSubrange(contents.count...)
         }
         for (i, c) in contents.enumerated() {
-            if i >= items.count { items.append(Item(content: c, height: height(of: c))); continue }
+            if i >= items.count { var new = Item(c); new.height = height(of: new); items.append(new); continue }
             guard items[i].content != c else { continue }
-            items[i].content = c
+            items[i].set(c)
             if let host = items[i].controller {
                 host.rootView = slot(i)   // reports its new height itself
             } else {
-                items[i].height = height(of: c)
+                items[i].height = height(of: items[i])
             }
         }
         place()
@@ -218,6 +249,9 @@ final class ReaderScrollView: NSScrollView {
             let anchor = firstVisible()
             let offset = anchor.map { visibleTop - items[$0].y } ?? 0
             contentWidth = width
+            widthChanged = Date()
+            NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(resizeEnded), object: nil)
+            perform(#selector(resizeEnded), with: nil, afterDelay: 0.35, inModes: [.common])
             let sight = contentView.bounds
             for i in items.indices {
                 if let host = items[i].controller {
@@ -225,13 +259,12 @@ final class ReaderScrollView: NSScrollView {
                     if !isEdited(i), items[i].y > sight.maxY || items[i].y + items[i].height < sight.minY {
                         host.view.removeFromSuperview()
                         items[i].controller = nil
-                        items[i].height = height(of: items[i].content)
+                        items[i].height = height(of: items[i])
                         continue
                     }
-                    host.rootView = slot(i)
                     items[i].height = measure(host)
                 } else {
-                    items[i].height = height(of: items[i].content)
+                    items[i].height = height(of: items[i])
                 }
             }
             place()
@@ -242,6 +275,8 @@ final class ReaderScrollView: NSScrollView {
         }
         fill()
     }
+
+    @objc private func resizeEnded() { fill() }
 
     private var visibleTop: CGFloat { contentView.bounds.minY + contentInsets.top }
 
@@ -271,7 +306,7 @@ final class ReaderScrollView: NSScrollView {
         guard abs(delta) > 0.5 else { return }
         let above = items[i].y + items[i].height <= visibleTop + 1
         items[i].height = h
-        if let p = items[i].pageIndex, let nb = notebookID { Self.heights["\(nb)#\(p)"] = (heightKey(items[i].content), h) }
+        if let p = items[i].pageIndex, let nb = notebookID { Self.heights["\(nb)#\(p)"] = (items[i].key, contentWidth, h) }
         place()
         if above { scroll(toY: visibleTop + delta) }
     }
@@ -301,15 +336,15 @@ final class ReaderScrollView: NSScrollView {
 
     /// Builds the items in sight now, the ones around them one by one when nothing else is to do, and
     /// lets go of those far away.
-    private func fill() {
+    private func fill(atOnce: Int = .max) {
         guard contentWidth > 0, !items.isEmpty else { return }
         let sight = contentView.bounds
         guard sight.height > 1 else { return }
-        var i = 0
-        while i < items.count {   // heights may change on the way: look at each item where it is now
+        var i = 0, built = 0
+        while i < items.count, built < atOnce {   // heights may change on the way: look at each item where it is now
             let top = items[i].y, end = top + items[i].height
             if top > contentView.bounds.maxY { break }
-            if end >= contentView.bounds.minY, items[i].controller == nil { build(i) }
+            if end >= contentView.bounds.minY, items[i].controller == nil { build(i); built += 1 }
             i += 1
         }
         let far = sight.insetBy(dx: 0, dy: -4 * sight.height)
@@ -332,6 +367,8 @@ final class ReaderScrollView: NSScrollView {
         func missing(_ from: CGFloat, _ to: CGFloat) -> Int? {
             items.indices.first { items[$0].controller == nil && items[$0].y < to && items[$0].y + items[$0].height > from }
         }
+        if let i = missing(sight.minY, sight.maxY) { return i }
+        guard Date().timeIntervalSince(widthChanged) > 0.3 else { return nil }   // while resizing only what is in sight
         return missing(sight.maxY, sight.maxY + 1.5 * sight.height) ?? missing(sight.minY - sight.height, sight.minY)
     }
 
@@ -391,12 +428,13 @@ final class ReaderScrollView: NSScrollView {
 
     private func slot(_ i: Int) -> ReaderSlot {
         let id = notebookID, page = items[i].pageIndex
-        return ReaderSlot(content: items[i].content, width: contentWidth) { [weak self] h in
+        return ReaderSlot(content: items[i].content) { [weak self] size in
             // reported during SwiftUI's layout: act on it afterwards
             DispatchQueue.main.async {
-                guard let self, self.notebookID == id,
+                // a report from before the last change of width says nothing any more
+                guard let self, self.notebookID == id, abs(size.width - self.contentWidth) < 1,
                       let i = self.items.firstIndex(where: { $0.pageIndex == page }), self.items[i].controller != nil else { return }
-                self.setHeight(i, ceil(h))
+                self.setHeight(i, ceil(size.height))
                 self.fill()
             }
         }
@@ -404,36 +442,14 @@ final class ReaderScrollView: NSScrollView {
 
     // MARK: heights of pages not built yet
 
-    private func heightKey(_ c: ReaderSlot.Content) -> Int {
-        var h = Hasher()
-        h.combine(contentWidth)
-        if case .page(let ref, let p, let isLast, _, _, _) = c {
-            h.combine(p.text); h.combine(p.status); h.combine(isLast); h.combine(ref.pageCount)
-        }
-        return h.finalize()
-    }
-
     /// The height seen before, or an estimate good enough for the scroll bar.
-    private func height(of c: ReaderSlot.Content) -> CGFloat {
-        guard case .page(let ref, let p, let isLast, _, _, _) = c else { return 70 }
-        if let known = Self.heights["\(ref.id)#\(p.index)"], known.key == heightKey(c) { return known.height }
-        var h: CGFloat = 24 + 12 + 12 + (isLast ? 0 : 45)
+    private func height(of item: Item) -> CGFloat {
+        guard case .page(let ref, let p, let isLast, _, _, _) = item.content else { return 70 }
+        if let known = Self.heights["\(ref.id)#\(p.index)"], known.key == item.key, known.width == contentWidth { return known.height }
+        let h: CGFloat = 24 + 12 + 12 + (isLast ? 0 : 45)
         guard p.status == .recognized || p.ocrText != nil else { return h + 150 }
         let perLine = max(20, contentWidth / 7.4)
-        // bytes, not characters: with 300 pages this runs 300 times whenever the width changes
-        var length = 0, figure = false, lineOpensFigure = false
-        func endLine() {
-            h += figure ? 260 : max(1, (CGFloat(length) / perLine).rounded(.up)) * 22
-            length = 0; figure = false
-        }
-        for byte in p.text.utf8 {
-            if byte == 10 { endLine(); continue }
-            if length == 1, byte == 91 { figure = lineOpensFigure }   // "[[Grafik …]]"
-            lineOpensFigure = length == 0 && byte == 91
-            length += 1
-        }
-        endLine()
-        return h
+        return item.lines.reduce(h) { $0 + ($1 < 0 ? 260 : max(1, (CGFloat($1) / perLine).rounded(.up)) * 22) }
     }
 
     // MARK: moving

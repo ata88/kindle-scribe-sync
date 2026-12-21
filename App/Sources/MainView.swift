@@ -341,13 +341,8 @@ struct NotebookListView: View {
     var body: some View {
         @Bindable var model = model
         let list = model.listedNotebooks
-        List(selection: $model.selectedNotebookID) {
-            ForEach(list) { nb in
-                NotebookRow(notebook: nb).equatable().tag(nb.id)
-                    .contextMenu { NotebookActions(notebook: nb) }
-            }
-        }
-        .listStyle(.inset)
+        NotebookTable(notebooks: list, selection: $model.selectedNotebookID)
+        .ignoresSafeArea(.container, edges: .top)   // rows slide under the toolbar
         .navigationTitle((model.sidebar ?? .all).title)
         .navigationSubtitle(L("%ld Notizbücher", list.count))
         .overlay {
@@ -357,55 +352,6 @@ struct NotebookListView: View {
                                        description: Text(model.search.isEmpty
                                                          ? L("Sobald der Scribe synchronisiert hat, erscheinen sie hier.")
                                                          : L("Für „%@“ wurde nichts gefunden.", model.search)))
-            }
-        }
-    }
-}
-
-/// Equatable: a row only redraws when its notebook changed, not on every app-wide update.
-struct NotebookRow: View, Equatable {
-    let notebook: NotebookRecord
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            CachedImage(url: notebook.pages.first.map { AppModel.shared.store.url(for: $0.imageFile) },
-                        maxPixel: 96, contentMode: .fill, revision: notebook.pages.first?.imageHash ?? "")
-                .frame(width: 42, height: 58)
-                .background(Theme.scanBackground)
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.5))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(notebook.title).font(.headline).lineLimit(1)
-                let snippet = Snippets.of(notebook)
-                Text(snippet.isEmpty ? L("Noch kein Text") : snippet)
-                    .font(.callout).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true)
-                HStack(spacing: 6) {
-                    if let d = notebook.syncedAt {
-                        Text(d, format: .relative(presentation: .named).locale(Loc.locale))
-                    }
-                    Text("·")
-                    Text(notebook.pages.count == 1 ? L("1 Seite") : L("%ld Seiten", notebook.pages.count))
-                    Spacer(minLength: 0)
-                    statusIcon
-                }
-                .font(.caption).foregroundStyle(.tertiary)
-            }
-        }
-        // all rows the same height, as in Mail and Notes: calmer, and the list need not measure each one
-        .frame(height: 68, alignment: .top)
-        .padding(.vertical, 4)
-    }
-
-    @ViewBuilder private var statusIcon: some View {
-        switch notebook.status {
-        case .downloading, .recognizing:
-            Image(systemName: "hourglass").foregroundStyle(Theme.warm).help(L("Wird verarbeitet"))
-        case .partial, .error:
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
-                .help(notebook.error ?? L("Nicht alle Seiten erkannt"))
-        default:
-            if notebook.hasCorrections {
-                Image(systemName: "pencil.line").foregroundStyle(.secondary).help(L("Enthält Korrekturen"))
             }
         }
     }
@@ -459,14 +405,11 @@ struct TaskListView: View {
     var body: some View {
         let items = model.taskItems.filter { showDone || !$0.done }
         let groups = Dictionary(grouping: items, by: \.notebookID)
-        List {
-            ForEach(model.notebooks.filter { groups[$0.id] != nil }) { nb in
-                Section(nb.title) {
-                    ForEach(groups[nb.id] ?? []) { item in TaskRow(item: item) }
-                }
-            }
-        }
-        .listStyle(.inset)
+        TaskTable(rows: model.notebooks.flatMap { nb -> [TaskTable.Row] in
+            guard let tasks = groups[nb.id] else { return [] }
+            return [.notebook(id: nb.id, title: nb.title)] + tasks.map { .task($0) }
+        })
+        .ignoresSafeArea(.container, edges: .top)
         .navigationTitle(L("Aufgaben"))
         .navigationSubtitle(L("%ld offen", model.openTaskCount))
         .toolbar {
@@ -480,35 +423,6 @@ struct TaskListView: View {
                 ContentUnavailableView(L("Keine offenen Aufgaben"), systemImage: "checklist",
                                        description: Text(L("Checkboxen aus deinen Notizbüchern („☐ …“) erscheinen hier.")))
             }
-        }
-    }
-}
-
-struct TaskRow: View {
-    @Environment(AppModel.self) var model
-    let item: TaskItem
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Button { model.setTask(item, done: !item.done) } label: {
-                Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(item.done ? Theme.accent : .secondary)
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.text).strikethrough(item.done).foregroundStyle(item.done ? .secondary : .primary)
-                Text(L("Seite %ld", item.pageIndex + 1)).font(.caption).foregroundStyle(.tertiary)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 2)
-        .contentShape(Rectangle())
-        .onTapGesture { model.open(notebookID: item.notebookID, page: item.pageIndex) }
-        .help(L("Klicken, um die Aufgabe im Notizbuch zu zeigen"))
-        .contextMenu {
-            Button(L("Im Notizbuch zeigen")) { model.open(notebookID: item.notebookID, page: item.pageIndex) }
         }
     }
 }
