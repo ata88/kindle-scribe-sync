@@ -6,9 +6,15 @@ import SwiftUI
 struct MainView: View {
     @Environment(AppModel.self) var model
     @Environment(\.openWindow) private var openWindow
+    @State private var columns = NavigationSplitViewVisibility.all
+    /// Too narrow for sidebar, list, text and original side by side.
+    @State private var narrow = false
+    /// The sidebar made room for the original and comes back with it gone.
+    @State private var madeRoom = false
+
     var body: some View {
         @Bindable var model = model
-        NavigationSplitView {
+        NavigationSplitView(columnVisibility: $columns) {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 320)
         } content: {
@@ -27,6 +33,9 @@ struct MainView: View {
         } detail: {
             DetailRoot()
         }
+        .onGeometryChange(for: Bool.self) { $0.size.width < 1160 } action: { narrow = $0; makeRoom() }
+        .onChange(of: model.showInspector) { makeRoom() }
+        .onChange(of: model.sidebar) { makeRoom() }
         .searchable(text: $model.search, placement: .sidebar, prompt: Text(L("Suchen")))
         .overlay { ToastOverlay() }
         .overlay { QuickOpenOverlay() }
@@ -44,6 +53,26 @@ struct MainView: View {
             if let id = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String {
                 model.open(notebookID: id, page: nil)
             }
+        }
+    }
+
+    private var showsReader: Bool {
+        switch model.sidebar {
+        case .sendToKindle, .kindleLibrary, .learning, .sermons, .readingList: return false
+        default: return true
+        }
+    }
+
+    /// In a narrow window the original would squeeze the text to nothing: the sidebar steps aside,
+    /// and returns when there is room again.
+    private func makeRoom() {
+        let needed = narrow && model.showInspector && showsReader
+        if needed, columns == .all, !madeRoom {
+            madeRoom = true
+            columns = .doubleColumn
+        } else if !needed, madeRoom {
+            madeRoom = false
+            if columns == .doubleColumn { columns = .all }
         }
     }
 }
@@ -349,7 +378,7 @@ struct NotebookRow: View, Equatable {
                 Text(notebook.title).font(.headline).lineLimit(1)
                 let snippet = Snippets.of(notebook)
                 Text(snippet.isEmpty ? L("Noch kein Text") : snippet)
-                    .font(.callout).foregroundStyle(.secondary).lineLimit(2)
+                    .font(.callout).foregroundStyle(.secondary).lineLimit(2, reservesSpace: true)
                 HStack(spacing: 6) {
                     if let d = notebook.syncedAt {
                         Text(d, format: .relative(presentation: .named).locale(Loc.locale))
@@ -362,6 +391,8 @@ struct NotebookRow: View, Equatable {
                 .font(.caption).foregroundStyle(.tertiary)
             }
         }
+        // all rows the same height, as in Mail and Notes: calmer, and the list need not measure each one
+        .frame(height: 68, alignment: .top)
         .padding(.vertical, 4)
     }
 

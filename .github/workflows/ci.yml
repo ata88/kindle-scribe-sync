@@ -83,7 +83,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/perf"
           export SCRIBE_SYNC_HOME="$RUNNER_TEMP/perf-home"
           set +e
-          perl -e 'alarm 420; exec @ARGV' "$APP" --perf "$RUNNER_TEMP/perf" > "$RUNNER_TEMP/perf/perf.log" 2>&1
+          perl -e 'alarm 420; exec @ARGV' "$APP" --perf "$RUNNER_TEMP/perf" --enforce > "$RUNNER_TEMP/perf/perf.log" 2>&1
           RC=$?
           echo "exit=$RC" >> "$RUNNER_TEMP/perf/perf.log"
           grep -E "^(perf|exit)" "$RUNNER_TEMP/perf/perf.log"

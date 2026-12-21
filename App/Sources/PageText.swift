@@ -121,7 +121,8 @@ enum PageTextStyle {
                 if d { color = .secondaryLabelColor }
                 let box = NSTextAttachment()
                 box.image = d ? checked : unchecked
-                box.bounds = NSRect(x: 0, y: -3, width: 16, height: 16)
+                let size = box.image?.size ?? NSSize(width: 16, height: 16)   // never stretched
+                box.bounds = NSRect(x: 0, y: -3, width: size.width, height: size.height)
                 head.append(NSAttributedString(attachment: box))
                 head.addAttributes([.link: taskURL(line), .font: body, .cursor: NSCursor.pointingHand,
                                     .toolTip: d ? L("Als offen markieren") : L("Als erledigt markieren")],
@@ -152,12 +153,12 @@ enum PageTextStyle {
         return Int(url.absoluteString.dropFirst("scribesync-task:".count))
     }
 
-    private static func symbol(_ name: String, _ color: NSColor) -> NSImage? {
+    private static func symbol(_ name: String, _ colors: NSColor...) -> NSImage? {
         NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 14, weight: .regular).applying(.init(paletteColors: [color])))
+            .withSymbolConfiguration(.init(pointSize: 14, weight: .regular).applying(.init(paletteColors: colors)))
     }
     private static let unchecked = symbol("square", .secondaryLabelColor)
-    private static let checked = symbol("checkmark.square.fill", NSColor(Theme.accent))
+    private static let checked = symbol("checkmark.square.fill", .white, NSColor(Theme.accent))   // tick, box
 
     /// **bold**, *italic*, `code`, Bible references, uncertain and unknown words.
     private static func inline(_ text: String, font: NSFont, color: NSColor, style: NSParagraphStyle, misspelled: Set<String>) -> NSAttributedString {

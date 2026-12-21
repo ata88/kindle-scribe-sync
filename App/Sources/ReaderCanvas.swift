@@ -96,7 +96,9 @@ final class ReaderScrollView: NSScrollView {
     /// Heights seen before, so a notebook opened again has its exact length at once.
     private static var heights: [String: (key: Int, height: CGFloat)] = [:]
 
-    private static let top: CGFloat = 30, bottom: CGFloat = 40, side: CGFloat = 44
+    private static let top: CGFloat = 30, bottom: CGFloat = 40
+    /// The margin left and right of the text, smaller when there is little room.
+    private var side: CGFloat { contentSize.width < 480 ? 24 : 44 }
 
     init() {
         super.init(frame: NSRect(x: 0, y: 0, width: 600, height: 600))
@@ -210,7 +212,7 @@ final class ReaderScrollView: NSScrollView {
         super.layout()
         guard frame.size != laidOutSize else { return }
         laidOutSize = frame.size
-        let width = max(200, min(Theme.readingWidth, contentSize.width - 2 * Self.side))
+        let width = max(200, min(Theme.readingWidth, contentSize.width - 2 * side))
         if width != contentWidth, !items.isEmpty {
             // keep the line being read in place while the window gets narrower
             let anchor = firstVisible()
@@ -250,7 +252,7 @@ final class ReaderScrollView: NSScrollView {
     private func place() {
         guard contentWidth > 0 else { return }
         var y = Self.top
-        let x = max(Self.side, ((contentSize.width - contentWidth) / 2).rounded())
+        let x = max(side, ((contentSize.width - contentWidth) / 2).rounded())
         for i in items.indices {
             items[i].y = y
             if let v = items[i].controller?.view {
@@ -353,13 +355,38 @@ final class ReaderScrollView: NSScrollView {
         host.safeAreaRegions = []     // the toolbar above is the scroll view's business
         items[i].controller = host
         setHeight(i, measure(host))
-        host.view.frame = NSRect(x: max(Self.side, ((contentSize.width - contentWidth) / 2).rounded()), y: items[i].y,
+        host.view.frame = NSRect(x: max(side, ((contentSize.width - contentWidth) / 2).rounded()), y: items[i].y,
                                  width: contentWidth, height: items[i].height)
         canvas.addSubview(host.view)
     }
 
     private func measure(_ host: NSHostingController<ReaderSlot>) -> CGFloat {
-        ceil(host.sizeThatFits(in: CGSize(width: contentWidth, height: 100_000)).height)
+        // Height 0 on purpose: the slot fills whatever height it is offered (`maxHeight: .infinity`), so a
+        // generous offer would come back as the answer and push the next page out of sight. Offered
+        // nothing, it answers with the height of its content.
+        ceil(host.sizeThatFits(in: CGSize(width: contentWidth, height: 0)).height)
+    }
+
+    /// For the automatic tests: what is wrong with the layout right now, if anything.
+    var problem: String? {
+        guard contentWidth > 0, !items.isEmpty else { return "nothing laid out (width \(contentWidth), \(items.count) items)" }
+        var end: CGFloat = 0
+        for (i, item) in items.enumerated() {
+            let inSight = item.y < contentView.bounds.maxY && item.y + item.height > contentView.bounds.minY
+            guard let host = item.controller else {
+                if inSight { return "item \(i) in sight but not built" }
+                continue
+            }
+            let real = measure(host)
+            if abs(real - item.height) > 2 { return "item \(i) is \(Int(item.height)) high, its content \(Int(real))" }
+            if real < 10 { return "item \(i) is empty" }
+            if abs(host.view.frame.minY - item.y) > 1 || abs(host.view.frame.height - item.height) > 1 {
+                return "item \(i) at \(host.view.frame), expected y \(item.y), height \(item.height)"
+            }
+            if item.y + 1 < end { return "item \(i) overlaps the one above" }
+            end = item.y + item.height
+        }
+        return nil
     }
 
     private func slot(_ i: Int) -> ReaderSlot {
@@ -393,10 +420,19 @@ final class ReaderScrollView: NSScrollView {
         var h: CGFloat = 24 + 12 + 12 + (isLast ? 0 : 45)
         guard p.status == .recognized || p.ocrText != nil else { return h + 150 }
         let perLine = max(20, contentWidth / 7.4)
-        for line in p.text.split(separator: "\n", omittingEmptySubsequences: false) {
-            if line.hasPrefix("[[Grafik") { h += 260; continue }
-            h += max(1, (CGFloat(line.utf8.count) / perLine).rounded(.up)) * 22
+        // bytes, not characters: with 300 pages this runs 300 times whenever the width changes
+        var length = 0, figure = false, lineOpensFigure = false
+        func endLine() {
+            h += figure ? 260 : max(1, (CGFloat(length) / perLine).rounded(.up)) * 22
+            length = 0; figure = false
         }
+        for byte in p.text.utf8 {
+            if byte == 10 { endLine(); continue }
+            if length == 1, byte == 91 { figure = lineOpensFigure }   // "[[Grafik …]]"
+            lineOpensFigure = length == 0 && byte == 91
+            length += 1
+        }
+        endLine()
         return h
     }
 
