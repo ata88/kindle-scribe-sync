@@ -43,9 +43,25 @@ jobs:
       - run: brew install xcodegen
       - name: Core tests on macOS
         run: swift test 2>&1 | tail -5
+      # the packages (MLX above all) take ten minutes to compile and hardly ever change;
+      # releases never use this cache, they build from scratch
+      - name: Restore compiled packages
+        id: compiled
+        uses: actions/cache/restore@v4
+        with:
+          path: build
+          key: compiled-${{ matrix.os }}-${{ hashFiles('App/project.yml', 'Package.swift', 'scripts/build-app.sh') }}-${{ github.run_id }}
+          restore-keys: compiled-${{ matrix.os }}-${{ hashFiles('App/project.yml', 'Package.swift', 'scripts/build-app.sh') }}-
       - name: Build app
         timeout-minutes: 45
         run: scripts/build-app.sh 0.0.0 ${{ github.run_number }}
+      - name: Keep compiled packages
+        if: steps.compiled.outputs.cache-matched-key == ''
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: build
+          key: ${{ steps.compiled.outputs.cache-primary-key }}
       - name: Publish build log
         if: always()
         env:

@@ -33,7 +33,7 @@ enum SelfTest {
 
         // 1. AppleScript for Apple Notes compiles
         do {
-            try await MainActor.run { try NotesScripting.compileCheck() }
+            try await NotesScripting.compileCheck()
             check("notes-applescript-compiles", true)
         } catch {
             check("notes-applescript-compiles", false, error.localizedDescription)
@@ -344,9 +344,11 @@ enum SelfTest {
                        figures: [Figure(id: 1, box: crop.box, imageFile: "1"), Figure(id: 2, box: crop.box, imageFile: "2")],
                        status: .recognized)])
         let notes = NotesScripting(accountName: { "" })
+        let watch = HangWatch()
+        defer { watch.stop() }
         func verify(_ id: String, _ label: String) async {
             try? await Task.sleep(for: .seconds(3))
-            let body = (try? await MainActor.run { try NotesScripting.body(noteID: id) }) ?? ""
+            let body = (try? await NotesScripting.body(noteID: id)) ?? ""
             let empty = body.components(separatedBy: "base64,(null)").count - 1
             let images = body.components(separatedBy: "src=\"data:image").count - 1
             let order = [body.range(of: "ERSTER")?.lowerBound, body.range(of: "data:image")?.lowerBound,
@@ -361,14 +363,29 @@ enum SelfTest {
                                              folderPath: ["Scribe Sync Selbsttest"])
             check("notes-created", id.hasPrefix("x-coredata"), id)
             await verify(id, "new")
-            print("INFO before update: " + (await MainActor.run { NotesScripting.debug(noteID: id, folderPath: ["Scribe Sync Selbsttest"]) }))
+            print("INFO before update: " + (await NotesScripting.debug(noteID: id, folderPath: ["Scribe Sync Selbsttest"])))
             nb.pages[0].ocrText = "ERSTER TEXT geändert\n[[Grafik 1]]\nZWEITER TEXT\n[[Grafik 2]]\nDRITTER TEXT"
             out = NotesRenderer.render(nb, figureURL: { _, f in f.imageFile == "1" ? f1 : f2 })
             let id2 = try await notes.publish(html: out.html, images: out.images, existingNoteID: id,
                                               folderPath: ["Scribe Sync Selbsttest"])
             check("notes-updated-in-place", id2 == id, id2)
             await verify(id2, "updated")
-            try? await MainActor.run { try NotesScripting.delete(noteID: id2) }
+            // a title with the list right below it: no blank line of Notes' own in between
+            nb.pages[0].figures = []
+            nb.pages[0].ocrText = "# 11.12.26 Psalm 115\n- Erster Punkt\n- Zweiter Punkt\n\nNach der Leerzeile"
+            out = NotesRenderer.render(nb, figureURL: { _, _ in nil })
+            _ = try await notes.publish(html: out.html, images: [], existingNoteID: id2, folderPath: ["Scribe Sync Selbsttest"])
+            try? await Task.sleep(for: .seconds(2))
+            let plain = (try? await NotesScripting.plainText(noteID: id2)) ?? ""
+            let lines = plain.components(separatedBy: .newlines).map { $0.trimmingCharacters(in: .whitespaces.union(["•", "\t"])) }
+            let title = lines.firstIndex { $0.contains("Psalm 115") }
+            check("notes-no-blank-line-under-title", title.map { $0 + 1 < lines.count && lines[$0 + 1].contains("Erster Punkt") } ?? false,
+                  lines.prefix(12).joined(separator: "⏎"))
+            check("notes-blank-line-kept", lines.firstIndex { $0.contains("Nach der") }.map { $0 > 0 && lines[$0 - 1].isEmpty } ?? false)
+            try? await NotesScripting.delete(noteID: id2)
+            // Notes takes its time – the app must not wait for it
+            let stall = watch.take()
+            check("notes-main-thread-free", stall.worst < 250, "longest stall \(Int(stall.worst)) ms")
         } catch {
             check("notes-publish", false, error.localizedDescription)
         }

@@ -121,15 +121,19 @@ public enum NotesRenderer {
         return out.joined(separator: "\n")
     }
 
+    nonisolated(unsafe) private static let code = /`([^`]+)`/
+    nonisolated(unsafe) private static let bold = /\*\*([^*]+)\*\*/
+    nonisolated(unsafe) private static let italic = /(^|[^*])\*([^*\s][^*]*)\*/
+
     static func inline(_ s: String) -> String {
         // Bible references become links that open in Logos (on the Mac and on the iPhone)
         var t = BibleRefs.linked(escape(s)) { r, text in
             guard let url = r.reflyURL else { return text }
             return "<a href=\"\(url.absoluteString)\">\(text)</a>"
         }
-        t = t.replacing(/`([^`]+)`/) { "<tt>\($0.1)</tt>" }
-        t = t.replacing(/\*\*([^*]+)\*\*/) { "<b>\($0.1)</b>" }
-        t = t.replacing(/(^|[^*])\*([^*\s][^*]*)\*/) { "\($0.1)<i>\($0.2)</i>" }
+        t = t.replacing(code) { "<tt>\($0.1)</tt>" }
+        t = t.replacing(bold) { "<b>\($0.1)</b>" }
+        t = t.replacing(italic) { "\($0.1)<i>\($0.2)</i>" }
         return t
     }
 

@@ -114,34 +114,35 @@ struct SendJob: Identifiable, Codable, Equatable {
 
 /// Everything around sending documents to the Kindle: sign-in, devices, queue, history.
 @MainActor
-final class SendToKindleService: ObservableObject {
+@Observable
+final class SendToKindleService {
     enum Method: String, Codable, CaseIterable, Identifiable {
         case app, email
         var id: String { rawValue }
         var label: String { self == .app ? L("Direkt (wie die Amazon-App)") : L("Per E-Mail über die App Mail") }
     }
 
-    @Published private(set) var registration: STKRegistration?
-    @Published private(set) var devices: [STKDevice] = []
-    @Published var selectedDevices: Set<String> {
+    private(set) var registration: STKRegistration?
+    private(set) var devices: [STKDevice] = []
+    var selectedDevices: Set<String> {
         didSet { UserDefaults.standard.set(Array(selectedDevices), forKey: "stkSelectedDevices"); resume() }
     }
-    @Published var method: Method {
+    var method: Method {
         didSet { UserDefaults.standard.set(method.rawValue, forKey: "stkMethod"); resume() }
     }
-    @Published var kindleEmail: String {
+    var kindleEmail: String {
         didSet { UserDefaults.standard.set(kindleEmail, forKey: "stkKindleEmail") }
     }
-    @Published var keepPDFLayout: Bool {
+    var keepPDFLayout: Bool {
         didSet { UserDefaults.standard.set(keepPDFLayout, forKey: "stkKeepPDFLayout") }
     }
-    @Published private(set) var jobs: [SendJob] = []
-    @Published private(set) var lastError: String?
-    @Published private(set) var loadingDevices = false
-    @Published var showSignIn = false
+    private(set) var jobs: [SendJob] = []
+    private(set) var lastError: String?
+    private(set) var loadingDevices = false
+    var showSignIn = false
 
     private let log: EventLog
-    private var worker: Task<Void, Never>?
+    @ObservationIgnored private var worker: Task<Void, Never>?
     private let transport = URLSessionSTKTransport()
     private let crypto = MacSTKCrypto()
     private static let keychainAccount = "send-to-kindle"
@@ -152,7 +153,7 @@ final class SendToKindleService: ObservableObject {
         return u
     }
     /// Called once a job finished (true = sent); used by "rename" to delete the old entry.
-    private var finishHandlers: [UUID: (Bool) -> Void] = [:]
+    @ObservationIgnored private var finishHandlers: [UUID: (Bool) -> Void] = [:]
 
     private static var inbox: URL {
         let u = AppPaths.support.appendingPathComponent("Send to Kindle", isDirectory: true)
@@ -225,7 +226,7 @@ final class SendToKindleService: ObservableObject {
 
     // MARK: sign-in
 
-    private var pendingPKCE: STK.PKCE?
+    @ObservationIgnored private var pendingPKCE: STK.PKCE?
 
     func beginSignIn() -> URL {
         let pkce = STK.makePKCE(crypto)
@@ -516,13 +517,18 @@ enum MailSender {
         try FileManager.default.copyItem(at: file, to: named)
         defer { DispatchQueue.main.asyncAfter(deadline: .now() + 120) { try? FileManager.default.removeItem(at: dir) } }
 
+        let path = named.path
+        try await ScriptThread.shared.run { try execute(source, path: path, address: address) }
+    }
+
+    private nonisolated static func execute(_ source: String, path: String, address: String) throws {
         guard let script = NSAppleScript(source: source) else { throw STKError.badResponse("AppleScript") }
         let event = NSAppleEventDescriptor(eventClass: AEEventClass(kASAppleScriptSuite), eventID: AEEventID(kASSubroutineEvent),
                                            targetDescriptor: nil, returnID: AEReturnID(kAutoGenerateReturnID),
                                            transactionID: AETransactionID(kAnyTransactionID))
         event.setDescriptor(NSAppleEventDescriptor(string: "sendfile"), forKeyword: AEKeyword(keyASSubroutineName))
         let args = NSAppleEventDescriptor.list()
-        args.insert(NSAppleEventDescriptor(string: named.path), at: 1)
+        args.insert(NSAppleEventDescriptor(string: path), at: 1)
         args.insert(NSAppleEventDescriptor(string: address), at: 2)
         event.setDescriptor(args, forKeyword: AEKeyword(keyDirectObject))
         var err: NSDictionary?
@@ -542,7 +548,7 @@ enum MailSender {
 // MARK: - Sign-in window for Send to Kindle
 
 struct STKSignInView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var url: URL?
 
     var body: some View {

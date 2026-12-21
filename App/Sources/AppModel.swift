@@ -1,13 +1,13 @@
 import AppKit
-import Combine
 import KSSCore
 import SwiftUI
 import UniformTypeIdentifiers
 
 /// Live recognition text, observed only by the few views that display it.
 @MainActor
-final class LivePreview: ObservableObject {
-    @Published var value: (notebookID: String, page: Int, text: String)?
+@Observable
+final class LivePreview {
+    var value: (notebookID: String, page: Int, text: String)?
 }
 
 enum SidebarItem: Hashable {
@@ -64,7 +64,8 @@ enum Attention: Hashable, Identifiable {
 }
 
 @MainActor
-final class AppModel: ObservableObject {
+@Observable
+final class AppModel {
     static let shared = AppModel()
 
     let log = EventLog(capacity: 3000, fileURL: AppPaths.logFile)
@@ -83,15 +84,15 @@ final class AppModel: ObservableObject {
     private let scheduler = SyncScheduler()
 
     // navigation
-    @Published var sidebar: SidebarItem? = .all
-    @Published var selectedNotebookID: String?
+    var sidebar: SidebarItem? = .all { didSet { if sidebar != oldValue { updateList() } } }
+    var selectedNotebookID: String?
     /// Page the reader should scroll to (set by tasks, search, notifications).
-    @Published var scrollTarget: Int?
-    @Published var search = ""
+    var scrollTarget: Int?
+    var search = "" { didSet { if search != oldValue { runSearch() } } }
     /// The original opens on the page the reader shows. The page is set before the inspector opens,
     /// in the same change: switching it while the split view folds the column out made AppKit lay the
     /// window out again and again at the narrowest width (the hang in the 1.5.0 stress test).
-    @Published var showInspector = false {
+    var showInspector = false {
         willSet {
             guard newValue, !showInspector, let page = readerVisiblePage,
                   Date().timeIntervalSince(inspectorPickedAt) > 1.5, inspectorPage != page else { return }
@@ -99,11 +100,11 @@ final class AppModel: ObservableObject {
         }
     }
     /// Page shown in the original-scan inspector – chosen there or by scrolling the reader.
-    @Published var inspectorPage = 0
+    var inspectorPage = 0
     /// Page at the top of the reader – not published: scrolling must not redraw the app.
-    var readerVisiblePage: Int?
+    @ObservationIgnored var readerVisiblePage: Int?
     /// When the user last picked a page in the inspector; scrolling right after it does not override.
-    var inspectorPickedAt = Date.distantPast
+    @ObservationIgnored var inspectorPickedAt = Date.distantPast
 
     func showOriginal(page: Int) {
         inspectorPage = page
@@ -113,33 +114,43 @@ final class AppModel: ObservableObject {
     }
 
     // library + sync state
-    @Published private(set) var notebooks: [NotebookRecord] = [] { didSet { recomputeDerived() } }
+    private(set) var notebooks: [NotebookRecord] = [] { didSet { recomputeDerived() } }
+    /// False until the library was read from disk at launch.
+    private(set) var libraryLoaded = false
     /// Computed once per library change, not on every redraw.
-    @Published private(set) var folders: [String] = []
-    @Published private(set) var allTasks: [TaskItem] = []
-    @Published private(set) var reviewCount = 0
-    @Published private(set) var progress: SyncProgress = .idle
-    @Published private(set) var isSyncing = false
-    @Published private(set) var lastSync: Date?
-    @Published private(set) var lastSyncResult = ""
-    @Published private(set) var lastError: String?
-    @Published private(set) var modelLoaded = false
+    private(set) var folders: [String] = []
+    private(set) var folderCounts: [String: Int] = [:]
+    /// Notebooks of the current sidebar entry, filtered by the search field.
+    private(set) var listedNotebooks: [NotebookRecord] = []
+    private(set) var allTasks: [TaskItem] = []
+    private(set) var reviewCount = 0
+    @ObservationIgnored private var newestFirst: [NotebookRecord] = []
+    @ObservationIgnored private var reviewIDs: Set<String> = []
+    /// Notebooks with the search text in them; nil: no search.
+    @ObservationIgnored private var searchHits: Set<String>?
+    @ObservationIgnored private let index = LibraryIndex()
+    @ObservationIgnored private var indexTask: Task<Void, Never>?
+    @ObservationIgnored private var searchTask: Task<Void, Never>?
+    private(set) var progress: SyncProgress = .idle
+    private(set) var isSyncing = false
+    private(set) var lastSync: Date?
+    private(set) var lastSyncResult = ""
+    private(set) var lastError: String?
+    private(set) var modelLoaded = false
     /// The activity log lives in its own object: a new log line must not redraw the whole app.
     let activity = ActivityFeed()
     /// Short confirmations at the bottom of the window ("Text kopiert").
-    @Published private(set) var toastMessage: Toast?
+    private(set) var toastMessage: Toast?
     /// Text the model has read so far – separate object so only the views that show it redraw.
     let live = LivePreview()
     /// A page currently being edited (for the quit prompt).
-    @Published var activeEdit: (notebookID: String, page: Int, text: String)?
+    var activeEdit: (notebookID: String, page: Int, text: String)?
 
-    private var syncTask: Task<Void, Never>?
+    @ObservationIgnored private var syncTask: Task<Void, Never>?
     /// A sync was requested while one was running (e.g. model finished downloading).
-    private var resyncRequested = false
-    private var observers: [NSObjectProtocol] = []
-    private var cancellables: Set<AnyCancellable> = []
-    private var started = false
-    private var lastPreviewPublish = Date.distantPast
+    @ObservationIgnored private var resyncRequested = false
+    @ObservationIgnored private var observers: [NSObjectProtocol] = []
+    @ObservationIgnored private var started = false
 
     private init() {
         auth = AmazonAuth(log: log)
@@ -160,15 +171,6 @@ final class AppModel: ObservableObject {
                 self.activity.append(event)
             }
         }
-        for publisher in [auth.objectWillChange.eraseToAnyPublisher(), models.objectWillChange.eraseToAnyPublisher(),
-                          sendToKindle.objectWillChange.eraseToAnyPublisher(),
-                          kindleLibrary.objectWillChange.eraseToAnyPublisher(),
-                          sermons.objectWillChange.eraseToAnyPublisher(),
-                          readingList.objectWillChange.eraseToAnyPublisher(),
-                          settings.objectWillChange.eraseToAnyPublisher(), power.objectWillChange.eraseToAnyPublisher(),
-                          updater.objectWillChange.eraseToAnyPublisher()] {
-            publisher.receive(on: RunLoop.main).sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &cancellables)
-        }
     }
 
     // MARK: lifecycle
@@ -177,8 +179,15 @@ final class AppModel: ObservableObject {
         guard !started else { return }
         started = true
         activity.events = log.events
-        reloadNotebooks()
-        refreshLearning()
+        let loading = Task {
+            // read off the main thread: the window is there at once, the list follows
+            let store = self.store
+            _ = await Task.detached(priority: .userInitiated) { store.all() }.value
+            reloadNotebooks()
+            refreshLearning()
+            if selectedNotebookID == nil { selectedNotebookID = listedNotebooks.first?.id }
+            if settings.spotlight { SpotlightIndex.index(notebooks) }
+        }
         sermons.notebooks = { [weak self] in self?.notebooks ?? [] }
         sermons.recognizeImages = { [weak self] images, title in
             guard let self else { return [] }
@@ -186,7 +195,6 @@ final class AppModel: ObservableObject {
         }
         sermons.start()
         readingList.start()
-        if selectedNotebookID == nil { selectedNotebookID = notebooks.first?.id }
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         log.log(.app, L("Scribe Sync %@ gestartet · %ld GB RAM · %@", v, ModelCatalog.physicalRAMGB, power.state.description))
 
@@ -197,7 +205,7 @@ final class AppModel: ObservableObject {
             if !state.onBattery { self.syncNow(reason: L("Netzteil angeschlossen")) }
         }
         power.start()
-        settings.$keepAwakeOnAC.dropFirst().sink { [weak self] on in self?.power.keepAwakeOnAC = on }.store(in: &cancellables)
+        settings.onKeepAwakeChange = { [weak self] on in self?.power.keepAwakeOnAC = on }
 
         notifier.setUp()
         notifier.onOpenNotebook = { [weak self] id in self?.open(notebookID: id, page: nil) }
@@ -223,8 +231,8 @@ final class AppModel: ObservableObject {
                 self.syncNow(reason: L("nach dem Aufwachen"))
             }
         })
-        if settings.spotlight { SpotlightIndex.index(notebooks) }
         Task {
+            await loading.value
             await self.recropFiguresAfterUpdate()
             await self.repairDroppedAdditionsOnce()
             await self.cleanUpLearningOnce()
@@ -313,7 +321,7 @@ final class AppModel: ObservableObject {
         showMainWindow()
     }
 
-    @Published var lastSendRejections: [String] = []
+    var lastSendRejections: [String] = []
 
     /// A web page to read on the Scribe (bookmarklet, Services menu, dropped link, address field).
     func readOnScribe(_ text: String) {
@@ -328,20 +336,20 @@ final class AppModel: ObservableObject {
         var isRename: Bool { if case .rename = self { return true } else { return false } }
         var isDelete: Bool { if case .delete = self { return true } else { return false } }
     }
-    @Published var selectedLibraryItem: String?
-    @Published var selectedSermonID: String?
+    var selectedLibraryItem: String?
+    var selectedSermonID: String?
     /// ⌘K quick open.
-    @Published var showQuickOpen = false
-    @Published var showSermonSettings = false
+    var showQuickOpen = false
+    var showSermonSettings = false
 
     // learning from corrections
-    @Published private(set) var learning: LearningProfile = .empty
-    @Published var learningCategory: LearningCategory? = .overview
+    private(set) var learning: LearningProfile = .empty
+    var learningCategory: LearningCategory? = .overview
     /// After a correction: the same misreading on other pages, offered to fix there too.
-    @Published var propagation: Propagation?
-    private var learningTask: Task<Void, Never>?
-    @Published var libraryAction: LibraryAction?
-    @Published var libraryError: String?
+    var propagation: Propagation?
+    @ObservationIgnored private var learningTask: Task<Void, Never>?
+    var libraryAction: LibraryAction?
+    var libraryError: String?
 
     func open(notebookID: String, page: Int?) {
         if notebook(notebookID)?.status == .deleted { return }
@@ -359,36 +367,63 @@ final class AppModel: ObservableObject {
     }
 
     private func recomputeDerived() {
-        folders = Array(Set(notebooks.compactMap { $0.folderPath.isEmpty ? nil : $0.folderPath.joined(separator: "/") }))
-            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        allTasks = Tasks.items(in: notebooks)
+        // newest first, like Notes
+        newestFirst = notebooks.map { (key: ($0.syncedAt ?? .distantPast, $0.title.lowercased()), nb: $0) }
+            .sorted { $0.key.0 != $1.key.0 ? $0.key.0 > $1.key.0 : $0.key.1 < $1.key.1 }.map(\.nb)
+        var counts: [String: Int] = [:]
+        for nb in notebooks where !nb.folderPath.isEmpty { counts[nb.folderPath.joined(separator: "/"), default: 0] += 1 }
+        if counts != folderCounts {
+            folderCounts = counts
+            folders = counts.keys.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        }
+        updateList()
         sermons.notebooksChanged()
-        reviewCount = notebooks.filter { $0.pages.contains { Self.needsReview($0) } }.count
+        // tasks, pages to check and the search text come from the whole text: worked out in the background
+        let all = notebooks, index = self.index
+        indexTask?.cancel()
+        indexTask = Task {
+            let summary = await index.update(all)
+            guard !Task.isCancelled else { return }
+            if summary.tasks != allTasks { allTasks = summary.tasks }
+            reviewIDs = summary.review
+            if reviewCount != summary.review.count { reviewCount = summary.review.count }
+            if sidebar == .review { updateList() }
+            if searchHits != nil { runSearch() }
+        }
     }
 
-    /// Notebooks of the current sidebar entry, filtered by the search field.
-    var listedNotebooks: [NotebookRecord] {
-        // newest first, like Notes
-        let byDate = notebooks.sorted {
-            ($0.syncedAt ?? .distantPast, $1.title.lowercased()) > ($1.syncedAt ?? .distantPast, $0.title.lowercased())
-        }
+    private func updateList() {
         var list: [NotebookRecord]
         switch sidebar ?? .all {
-        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning, .sermons, .readingList: list = byDate
+        case .all, .tasks, .sendToKindle, .kindleLibrary, .learning, .sermons, .readingList: list = newestFirst
         case .recent:
             let cutoff = Date().addingTimeInterval(-14 * 86_400)
-            list = byDate.filter { ($0.syncedAt ?? .distantPast) > cutoff }
-        case .review:
-            list = byDate.filter { nb in nb.pages.contains { Self.needsReview($0) } }
-        case .folder(let path):
-            list = byDate.filter { $0.folderPath.joined(separator: "/") == path }
+            list = newestFirst.filter { ($0.syncedAt ?? .distantPast) > cutoff }
+        case .review: list = newestFirst.filter { reviewIDs.contains($0.id) }
+        case .folder(let path): list = newestFirst.filter { $0.folderPath.joined(separator: "/") == path }
         }
-        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return list }
-        return list.filter { nb in nb.title.lowercased().contains(q) || nb.pages.contains { $0.text.lowercased().contains(q) } }
+        if let hits = searchHits { list = list.filter { hits.contains($0.id) } }
+        if list != listedNotebooks { listedNotebooks = list }
     }
 
-    static func needsReview(_ p: PageRecord) -> Bool {
+    /// Searching all pages runs in the background; typing never waits for it.
+    private func runSearch() {
+        searchTask?.cancel()
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else {
+            if searchHits != nil { searchHits = nil; updateList() }
+            return
+        }
+        let index = self.index
+        searchTask = Task {
+            let hits = await index.notebooks(containing: q)
+            guard !Task.isCancelled else { return }
+            searchHits = hits
+            updateList()
+        }
+    }
+
+    nonisolated static func needsReview(_ p: PageRecord) -> Bool {
         p.status == .failed || p.text.contains("[?]") || p.text.contains("[unleserlich]")
     }
 
@@ -405,7 +440,7 @@ final class AppModel: ObservableObject {
     var attention: [Attention] {
         var list: [Attention] = []
         if case .needsLogin(let why) = auth.state { list.append(.signIn(why)) }
-        if !ModelManager.isInstalled(settings.modelID) && models.downloading == nil { list.append(.modelMissing) }
+        if !models.hasModel(settings.modelID) && models.downloading == nil { list.append(.modelMissing) }
         if let e = lastError, !isSyncing { list.append(.error(e)) }
         return list
     }
@@ -476,7 +511,7 @@ final class AppModel: ObservableObject {
     }
 
     /// The model is in use for notes from a sermon draft – the sync waits instead of loading it twice.
-    private var imageRecognitionRunning = false
+    @ObservationIgnored private var imageRecognitionRunning = false
 
     /// Read handwriting images (notes on a sermon draft) with the local model – one model load for all.
     func recognizeImages(_ images: [Data], title: String) async throws -> [String] {
@@ -584,7 +619,11 @@ final class AppModel: ObservableObject {
 
     // MARK: library
 
-    func reloadNotebooks() { notebooks = store.all() }
+    func reloadNotebooks() {
+        let all = store.all()   // from memory
+        if all != notebooks { notebooks = all }
+        if !libraryLoaded { libraryLoaded = true }
+    }
 
     private func updateNotebook(_ nb: NotebookRecord) {
         if let i = notebooks.firstIndex(where: { $0.id == nb.id }) {
@@ -893,7 +932,7 @@ final class AppModel: ObservableObject {
         var out: [String] = []
         for line in p.text.components(separatedBy: "\n") {
             var l = line
-            while let m = l.firstMatch(of: #/\[\[Grafik (\d+)\]\]/#) {
+            while let m = l.firstMatch(of: TextPattern.figure) {
                 let id = Int(m.1) ?? 0
                 let replacement = p.figures.first(where: { $0.id == id }).flatMap { f in figure?(p, f) } ?? ""
                 l.replaceSubrange(m.range, with: replacement)
@@ -949,8 +988,9 @@ final class AppModel: ObservableObject {
 
 /// The activity log, observed only by the views that show it.
 @MainActor
-final class ActivityFeed: ObservableObject {
-    @Published var events: [EventLog.Event] = []
+@Observable
+final class ActivityFeed {
+    var events: [EventLog.Event] = []
     func append(_ e: EventLog.Event) {
         events.append(e)
         if events.count > 3000 { events.removeFirst(500) }
@@ -982,4 +1022,28 @@ extension AppModel {
 enum Haptics {
     static func tap() { NSHapticFeedbackManager.defaultPerformer.perform(.levelChange, performanceTime: .now) }
     static func alignment() { NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now) }
+}
+
+/// What the lists need to know about the text of all notebooks – kept per notebook, so a change
+/// costs only the notebook that changed, and never the main thread.
+actor LibraryIndex {
+    struct Summary: Sendable { var tasks: [TaskItem]; var review: Set<String> }
+    private struct Entry { var record: NotebookRecord; var tasks: [TaskItem]; var review: Bool; var text: NSString }
+    private var entries: [String: Entry] = [:]
+
+    func update(_ notebooks: [NotebookRecord]) -> Summary {
+        var next: [String: Entry] = [:]
+        for nb in notebooks {
+            if let e = entries[nb.id], e.record == nb { next[nb.id] = e; continue }
+            next[nb.id] = Entry(record: nb, tasks: Tasks.items(in: [nb]), review: nb.pages.contains { AppModel.needsReview($0) },
+                                text: ([nb.title] + nb.pages.map(\.text)).joined(separator: "\n").lowercased() as NSString)
+        }
+        entries = next
+        return Summary(tasks: notebooks.flatMap { next[$0.id]?.tasks ?? [] },
+                       review: Set(next.filter { $0.value.review }.keys))
+    }
+
+    func notebooks(containing query: String) -> Set<String> {
+        Set(entries.filter { $0.value.text.range(of: query, options: .literal).location != NSNotFound }.keys)
+    }
 }

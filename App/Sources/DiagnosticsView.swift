@@ -5,8 +5,8 @@ import SwiftUI
 
 /// Everything the app does in the background, visible in one place.
 struct DiagnosticsView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject private var activity = AppModel.shared.activity
+    @Environment(AppModel.self) var model
+    private let activity = AppModel.shared.activity
     @State private var category: EventLog.Category?
     @State private var onlyProblems = false
     @State private var query = ""
@@ -184,7 +184,7 @@ struct DiagnosticsView: View {
 
 /// The only card that refreshes on a timer – cheap and isolated.
 private struct MemoryCard: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         Surface {
@@ -193,7 +193,7 @@ private struct MemoryCard: View {
                     Label(L("KI-Modell & Speicher"), systemImage: "cpu").font(.headline)
                     let info = ModelCatalog.info(model.settings.modelID)
                     InfoRow(label: L("Modell"), value: info.title)
-                    InfoRow(label: L("Installiert"), value: ModelManager.isInstalled(info.id)
+                    InfoRow(label: L("Installiert"), value: model.models.hasModel(info.id)
                             ? ProcessMemory.format(ModelManager.installedSize(info.id)) : L("nein"))
                     InfoRow(label: L("Im Speicher"), value: model.modelLoaded ? L("ja – Texterkennung läuft") : L("nein"))
                     InfoRow(label: L("GPU-Speicher"), value: ProcessMemory.format(UInt64(max(0, Memory.activeMemory + Memory.cacheMemory))), mono: true)

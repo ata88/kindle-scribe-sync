@@ -15,15 +15,16 @@ import UserNotifications
 ///   A closed lid still sends a MacBook to sleep; macOS does not let apps change that.
 /// * On battery nothing is held: macOS naps the app and timers are coalesced.
 @MainActor
-final class PowerManager: ObservableObject {
-    @Published private(set) var state = PowerState.current()
-    @Published private(set) var holdingAwake = false
-    var onChange: ((PowerState) -> Void)?
-    var keepAwakeOnAC = true { didSet { apply() } }
+@Observable
+final class PowerManager {
+    private(set) var state = PowerState.current()
+    private(set) var holdingAwake = false
+    @ObservationIgnored var onChange: ((PowerState) -> Void)?
+    @ObservationIgnored var keepAwakeOnAC = true { didSet { apply() } }
 
-    private var activity: NSObjectProtocol?
-    private var assertion: IOPMAssertionID = 0
-    private var runLoopSource: CFRunLoopSource?
+    @ObservationIgnored private var activity: NSObjectProtocol?
+    @ObservationIgnored private var assertion: IOPMAssertionID = 0
+    @ObservationIgnored private var runLoopSource: CFRunLoopSource?
 
     func start() {
         let ctx = Unmanaged.passUnretained(self).toOpaque()
@@ -47,7 +48,7 @@ final class PowerManager: ObservableObject {
     func refresh() {
         let new = PowerState.current()
         let changed = new != state
-        state = new
+        if changed { state = new }
         apply()
         if changed { onChange?(new) }
     }
@@ -72,7 +73,7 @@ final class PowerManager: ObservableObject {
         } else {
             releaseAll()
         }
-        holdingAwake = assertion != 0
+        if holdingAwake != (assertion != 0) { holdingAwake = assertion != 0 }
     }
 
     private func releaseAll() {
@@ -85,8 +86,9 @@ final class PowerManager: ObservableObject {
 /// A simple, cancellable sync loop. Interval comes from the settings; on battery
 /// the system may stretch it (App Nap), on AC it fires on time.
 @MainActor
+@Observable
 final class SyncScheduler {
-    private var task: Task<Void, Never>?
+    @ObservationIgnored private var task: Task<Void, Never>?
     private(set) var nextRun: Date?
 
     func start(interval: @escaping @MainActor () -> TimeInterval, tick: @escaping @MainActor () async -> Void) {
@@ -161,7 +163,12 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
 enum SpotlightIndex {
     static let domain = "io.github.ata88.scribesync.notebooks"
 
+    /// In the background: all text of the library goes into the attributes.
     static func index(_ notebooks: [NotebookRecord]) {
+        Task.detached(priority: .utility) { replace(with: notebooks) }
+    }
+
+    private static func replace(with notebooks: [NotebookRecord]) {
         let items = notebooks.map { nb -> CSSearchableItem in
             let attrs = CSSearchableItemAttributeSet(contentType: .text)
             attrs.title = nb.title

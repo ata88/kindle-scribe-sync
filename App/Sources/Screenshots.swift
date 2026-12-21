@@ -129,16 +129,16 @@ enum Screenshots {
             ("amazon", AnyView(AccountSettings())), ("updates", AnyView(UpdateSettings())),
         ]
         for (name, view) in tabs {
-            render(view.environmentObject(model).tint(Theme.accent), size: NSSize(width: 600, height: 560), dir, "7-settings-\(name)")
+            render(view.environment(model).tint(Theme.accent), size: NSSize(width: 600, height: 560), dir, "7-settings-\(name)")
         }
 
         // views that live in popovers / other states, rendered offscreen
-        render(MenuBarPanel().environmentObject(model).tint(Theme.accent), size: NSSize(width: 330, height: 520), dir, "8-menubar")
-        render(ActivityPanel().environmentObject(model).tint(Theme.accent), size: NSSize(width: 340, height: 360), dir, "9-activity")
-        render(OnboardingView().environmentObject(model).tint(Theme.accent), size: NSSize(width: 900, height: 820), dir, "10-onboarding")
+        render(MenuBarPanel().environment(model).tint(Theme.accent), size: NSSize(width: 330, height: 520), dir, "8-menubar")
+        render(ActivityPanel().environment(model).tint(Theme.accent), size: NSSize(width: 340, height: 360), dir, "9-activity")
+        render(OnboardingView().environment(model).tint(Theme.accent), size: NSSize(width: 900, height: 820), dir, "10-onboarding")
         if let nb = model.notebook("demo-journal"), let p = nb.pages.last {
             render(LearnedFixesPopover(notebook: nb, page: p, suggestions: [WordSuggestion(word: "Kubernetis", replacement: "Kubernetes")],
-                                       isPresented: .constant(true)).environmentObject(model).tint(Theme.accent),
+                                       isPresented: .constant(true)).environment(model).tint(Theme.accent),
                    size: NSSize(width: 360, height: 330), dir, "14-learned-popover")
         }
         // the way back: a draft with handwriting shared to a (demo) Drive folder, taken in for real
@@ -173,7 +173,7 @@ enum Screenshots {
                 model.sidebar = .sermons
                 await pause(2)
                 capture(main, dir, "18d-sermon-draft-notes")
-                render(DraftNotesCard(service: model.sermons, sermon: s).environmentObject(model).tint(Theme.accent),
+                render(DraftNotesCard(service: model.sermons, sermon: s).environment(model).tint(Theme.accent),
                        size: NSSize(width: 620, height: 520), dir, "18e-draft-notes-card")
                 model.sidebar = .all
             }
@@ -190,16 +190,16 @@ enum Screenshots {
 
         // ⌘K quick open with a query, and the toast
         model.showQuickOpen = false
-        render(QuickOpenSearchPreview(query: "Hirte").environmentObject(model).tint(Theme.accent),
+        render(QuickOpenSearchPreview(query: "Hirte").environment(model).tint(Theme.accent),
                size: NSSize(width: 680, height: 520), dir, "19-quick-open")
-        render(QuickOpenSearchPreview(query: "Joh 10").environmentObject(model).tint(Theme.accent),
+        render(QuickOpenSearchPreview(query: "Joh 10").environment(model).tint(Theme.accent),
                size: NSSize(width: 680, height: 520), dir, "20b-quick-open-bible")
         model.sidebar = .all
         model.selectedNotebookID = "demo-quiet"
         await pause(1.0)
         capture(main, dir, "20-bible-refs")
         if let s = model.sermons.sermons.first(where: { !$0.passages.isEmpty }) {
-            render(PassageNotesCard(sermon: s).environmentObject(model).tint(Theme.accent).padding(20).frame(width: 640),
+            render(PassageNotesCard(sermon: s).environment(model).tint(Theme.accent).padding(20).frame(width: 640),
                    size: NSSize(width: 680, height: 420), dir, "20c-sermon-passage-notes")
         }
         print("bible: quick open \(QuickOpenView.search("Joh 10", model: model).count) hits, sermon passages \(model.sermons.sermons.map { $0.passages.count })")
@@ -212,7 +212,7 @@ enum Screenshots {
         model.toast("Text kopiert", symbol: "doc.on.doc")
         await pause(0.6)
         capture(main, dir, "19c-toast")
-        render(SermonSettingsView(service: model.sermons).environmentObject(model).tint(Theme.accent),
+        render(SermonSettingsView(service: model.sermons).environment(model).tint(Theme.accent),
                size: NSSize(width: 520, height: 640), dir, "18c-sermon-settings")
         if let s = model.sermons.sermons.first, let url = await model.sermons.preview(s), let doc = PDFDocument(url: url) {
             print("sermon pdf: \(doc.pageCount) pages")
@@ -224,12 +224,12 @@ enum Screenshots {
                 }
             }
         }
-        render(LearningChartCard(weeks: model.learning.weeks).environmentObject(model).tint(Theme.accent),
+        render(LearningChartCard(weeks: model.learning.weeks).environment(model).tint(Theme.accent),
                size: NSSize(width: 720, height: 340), dir, "16-learning-chart")
         render(PropagationBanner(propagation: Propagation(notebookID: "demo-kickoff", page: 0,
                                                           changes: [.init(from: "Muller", to: "Müller", pages: 3)], pages: 3,
                                                           activated: [.init(from: "Muller", to: "Müller", pages: 2)]))
-                .environmentObject(model).tint(Theme.accent), size: NSSize(width: 680, height: 160), dir, "15-propagation")
+                .environment(model).tint(Theme.accent), size: NSSize(width: 680, height: 160), dir, "15-propagation")
         print("screenshots written to \(dir.path)")
 
         // stress: what users do all day – open/close the original, switch notebooks and appearance

@@ -3,13 +3,13 @@ import SwiftUI
 
 /// First-run setup: three clear steps, each turns green when done.
 struct OnboardingView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     private var signedIn: Bool {
         if case .needsLogin = model.auth.state { return false }
         return AmazonSession.load() != nil
     }
-    private var modelReady: Bool { ModelManager.isInstalled(model.settings.modelID) }
+    private var modelReady: Bool { model.models.hasModel(model.settings.modelID) }
     private var info: ModelInfo { ModelCatalog.info(model.settings.modelID) }
 
     var body: some View {
@@ -102,7 +102,7 @@ private struct StepCard<Action: View>: View {
 
 /// The panel behind the menu bar icon.
 struct MenuBarPanel: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openWindow) private var openWindow
     @Environment(\.openSettings) private var openSettings
 

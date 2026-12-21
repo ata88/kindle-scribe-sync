@@ -5,17 +5,18 @@ import SwiftUI
 /// Web pages on the Scribe: fetched, laid out as a margin-free reading PDF, sent with the author
 /// "Leseliste" and taken off the Kindle again after the chosen number of days.
 @MainActor
-final class ReadingListService: ObservableObject {
-    @Published private(set) var state: ReadingListState
-    @Published var lastError: String?
-    @Published var selectedID: String?
+@Observable
+final class ReadingListService {
+    private(set) var state: ReadingListState
+    var lastError: String?
+    var selectedID: String?
 
     let store: ReadingListStore
     private let log: EventLog
-    private weak var sender: SendToKindleService?
-    private weak var library: KindleLibraryService?
-    private var timer: Timer?
-    private var cleaning = false
+    @ObservationIgnored private weak var sender: SendToKindleService?
+    @ObservationIgnored private weak var library: KindleLibraryService?
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var cleaning = false
 
     init(root: URL, log: EventLog, sender: SendToKindleService, library: KindleLibraryService) {
         store = ReadingListStore(root: root)

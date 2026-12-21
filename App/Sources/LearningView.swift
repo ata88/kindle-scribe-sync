@@ -31,9 +31,10 @@ enum LearningCategory: String, Hashable, CaseIterable, Identifiable {
 // MARK: - middle column
 
 struct LearningCategoryList: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
+        @Bindable var model = model
         let p = model.learning
         List(selection: $model.learningCategory) {
             ForEach(LearningCategory.allCases) { c in
@@ -75,7 +76,7 @@ struct LearningCategoryList: View {
 // MARK: - detail
 
 struct LearningDetailView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         switch model.learningCategory ?? .overview {
@@ -102,7 +103,7 @@ enum LearningChartColors {
 }
 
 struct LearningOverviewView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var preview: (pages: Int, fixes: Int)?
     @State private var confirmApply = false
     @State private var confirmReset = false
@@ -395,7 +396,7 @@ struct RuleStatePill: View {
 }
 
 struct LearningRulesView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var from = ""
     @State private var to = ""
 
@@ -469,7 +470,7 @@ struct LearningRulesView: View {
 }
 
 struct RuleRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let rule: LearnedRule
 
     var body: some View {
@@ -521,7 +522,7 @@ struct RuleRow: View {
 
 /// Always / automatic / off for a rule or a style preference.
 struct RuleMenu: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let id: String
     let state: RuleState
     let learned: Bool
@@ -556,7 +557,7 @@ struct RuleMenu: View {
 // MARK: - vocabulary
 
 struct LearningVocabularyView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var word = ""
 
     private var words: [VocabWord] {
@@ -625,7 +626,7 @@ struct LearningVocabularyView: View {
 // MARK: - style and handwriting
 
 struct LearningStyleView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         let p = model.learning
@@ -708,7 +709,7 @@ struct LearningStyleView: View {
 // MARK: - on a page: what was fixed automatically, and suggestions
 
 struct LearnedFixesPopover: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let notebook: NotebookRecord
     let page: PageRecord
     let suggestions: [WordSuggestion]
@@ -778,7 +779,7 @@ struct LearnedFixesPopover: View {
 
 /// After a correction: the same misreading elsewhere, one click to fix it there too.
 struct PropagationBanner: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let propagation: Propagation
 
     var body: some View {

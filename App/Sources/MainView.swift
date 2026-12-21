@@ -4,9 +4,10 @@ import KSSCore
 import SwiftUI
 
 struct MainView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openWindow) private var openWindow
     var body: some View {
+        @Bindable var model = model
         NavigationSplitView {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 320)
@@ -34,7 +35,7 @@ struct MainView: View {
             ToolbarItem(placement: .primaryAction) { SyncButton() }
         }
         .sheet(isPresented: Binding(get: { model.auth.showLogin }, set: { model.auth.showLogin = $0 })) {
-            AmazonLoginView().environmentObject(model)
+            AmazonLoginView().environment(model)
         }
         .onReceive(NotificationCenter.default.publisher(for: .openDiagnosticsWindow)) { _ in
             openWindow(id: "diagnostics")
@@ -48,7 +49,7 @@ struct MainView: View {
 }
 
 struct SyncButton: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         Button {
@@ -76,9 +77,10 @@ struct SyncButton: View {
 // MARK: - Sidebar
 
 struct SidebarView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
+        @Bindable var model = model
         List(selection: $model.sidebar) {
             Section(L("Bibliothek")) {
                 row(.all, count: model.notebooks.count)
@@ -110,7 +112,7 @@ struct SidebarView: View {
                 Section(L("Ordner")) {
                     ForEach(model.folders, id: \.self) { path in
                         let depth = path.components(separatedBy: "/").count - 1
-                        row(.folder(path), count: model.notebooks.filter { $0.folderPath.joined(separator: "/") == path }.count)
+                        row(.folder(path), count: model.folderCounts[path])
                             .padding(.leading, CGFloat(depth) * 12)
                     }
                 }
@@ -129,7 +131,7 @@ struct SidebarView: View {
 
 /// Bottom of the sidebar: what the app is doing, and anything that needs the user.
 struct SidebarStatus: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var showPanel = false
 
     var body: some View {
@@ -164,7 +166,7 @@ struct SidebarStatus: View {
             }
             .buttonStyle(.plain)
             .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary.opacity(0.6)))
-            .popover(isPresented: $showPanel, arrowEdge: .top) { ActivityPanel().environmentObject(model) }
+            .popover(isPresented: $showPanel, arrowEdge: .top) { ActivityPanel().environment(model) }
         }
         .padding(10)
         // the list scrolls underneath: never let its rows show through the cards
@@ -176,7 +178,7 @@ struct SidebarStatus: View {
 }
 
 struct AttentionCard: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openWindow) private var openWindow
     let item: Attention
 
@@ -242,7 +244,7 @@ struct AttentionCard: View {
 
 /// Popover with everything that is going on right now.
 struct ActivityPanel: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -291,7 +293,7 @@ struct ActivityPanel: View {
 }
 
 private struct LiveSnippet: View {
-    @ObservedObject var live: LivePreview
+    let live: LivePreview
     var body: some View {
         if let v = live.value, !v.text.isEmpty {
             Text(v.text.suffix(220))
@@ -305,9 +307,10 @@ private struct LiveSnippet: View {
 // MARK: - Notebook list
 
 struct NotebookListView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
+        @Bindable var model = model
         let list = model.listedNotebooks
         List(selection: $model.selectedNotebookID) {
             ForEach(list) { nb in
@@ -319,7 +322,7 @@ struct NotebookListView: View {
         .navigationTitle((model.sidebar ?? .all).title)
         .navigationSubtitle(L("%ld Notizbücher", list.count))
         .overlay {
-            if list.isEmpty {
+            if list.isEmpty && model.libraryLoaded {
                 ContentUnavailableView(model.search.isEmpty ? L("Keine Notizbücher") : L("Keine Treffer"),
                                        systemImage: model.search.isEmpty ? "book.closed" : "magnifyingglass",
                                        description: Text(model.search.isEmpty
@@ -334,15 +337,6 @@ struct NotebookListView: View {
 struct NotebookRow: View, Equatable {
     let notebook: NotebookRecord
 
-    private var snippet: String {
-        let text = notebook.pages.first(where: { !$0.text.isEmpty })?.text ?? ""
-        let lines = text.components(separatedBy: "\n").map {
-            $0.replacingOccurrences(of: #"^\s*(#+|[-*•]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+|>)\s*"#, with: "", options: .regularExpression)
-                .replacingOccurrences(of: "**", with: "")
-        }
-        return lines.filter { !$0.isEmpty && !$0.hasPrefix("[[") && $0 != notebook.title }.prefix(2).joined(separator: " · ")
-    }
-
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             CachedImage(url: notebook.pages.first.map { AppModel.shared.store.url(for: $0.imageFile) },
@@ -353,6 +347,7 @@ struct NotebookRow: View, Equatable {
                 .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.5))
             VStack(alignment: .leading, spacing: 3) {
                 Text(notebook.title).font(.headline).lineLimit(1)
+                let snippet = Snippets.of(notebook)
                 Text(snippet.isEmpty ? L("Noch kein Text") : snippet)
                     .font(.callout).foregroundStyle(.secondary).lineLimit(2)
                 HStack(spacing: 6) {
@@ -385,9 +380,31 @@ struct NotebookRow: View, Equatable {
     }
 }
 
+/// The first lines of a notebook for the list, remembered per text.
+enum Snippets {
+    private static let cache: NSCache<NSString, NSString> = { let c = NSCache<NSString, NSString>(); c.countLimit = 2000; return c }()
+
+    static func of(_ nb: NotebookRecord) -> String {
+        guard let text = nb.pages.first(where: { !$0.text.isEmpty })?.text else { return "" }
+        let key = (nb.title + "\u{1F}" + text) as NSString
+        if let hit = cache.object(forKey: key) { return hit as String }
+        var found: [String] = []
+        for raw in text.split(separator: "\n") {
+            let l = raw.replacingOccurrences(of: #"^\s*(#+|[-*•]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+|>)\s*"#, with: "", options: .regularExpression)
+                .replacingOccurrences(of: "**", with: "")
+            if l.isEmpty || l.hasPrefix("[[") || l == nb.title { continue }
+            found.append(l)
+            if found.count == 2 { break }
+        }
+        let snippet = found.joined(separator: " · ")
+        cache.setObject(snippet as NSString, forKey: key)
+        return snippet
+    }
+}
+
 /// Shared actions for context menus and the share toolbar menu.
 struct NotebookActions: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let notebook: NotebookRecord
 
     var body: some View {
@@ -405,7 +422,7 @@ struct NotebookActions: View {
 // MARK: - Tasks
 
 struct TaskListView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage("showDoneTasks") private var showDone = false
 
     var body: some View {
@@ -437,7 +454,7 @@ struct TaskListView: View {
 }
 
 struct TaskRow: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let item: TaskItem
 
     var body: some View {
@@ -468,15 +485,17 @@ struct TaskRow: View {
 // MARK: - Detail
 
 struct DetailRoot: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     private var needsSetup: Bool {
         if case .needsLogin = model.auth.state, model.notebooks.isEmpty { return true }
-        return model.notebooks.isEmpty && !ModelManager.isInstalled(model.settings.modelID)
+        return model.notebooks.isEmpty && !model.models.hasModel(model.settings.modelID)
     }
 
     var body: some View {
-        if model.sidebar == .sendToKindle {
+        if !model.libraryLoaded {
+            Color.clear   // for a moment at launch
+        } else if model.sidebar == .sendToKindle {
             SendToKindleView(stk: model.sendToKindle)
         } else if model.sidebar == .kindleLibrary {
             KindleLibraryDetailView(lib: model.kindleLibrary)
@@ -489,7 +508,7 @@ struct DetailRoot: View {
         } else if needsSetup || model.notebooks.isEmpty {
             OnboardingView()
         } else if let nb = model.notebook(model.selectedNotebookID) {
-            ReaderView(notebook: nb).id(nb.id)
+            ReaderView(notebook: nb)
         } else {
             ContentUnavailableView(L("Kein Notizbuch ausgewählt"), systemImage: "book.closed",
                                    description: Text(L("Wähle ein Notizbuch aus der Liste.")))

@@ -5,10 +5,13 @@ import Sparkle
 /// Sparkle updates from GitHub Releases (appcast.xml attached to each release).
 /// Sparkle runs inside the app; nothing keeps running after Quit.
 @MainActor
-final class UpdaterController: ObservableObject {
+@Observable
+final class UpdaterController {
     private let controller: SPUStandardUpdaterController?
-    @Published private(set) var canCheckForUpdates = false
-    private var cancellable: AnyCancellable?
+    private(set) var canCheckForUpdates = false
+    /// Sparkle keeps its settings itself – this tells the views that one changed.
+    private var changes = 0
+    @ObservationIgnored private var cancellable: AnyCancellable?
 
     init() {
         // local debug builds carry no signing key – don't start Sparkle there
@@ -28,8 +31,8 @@ final class UpdaterController: ObservableObject {
     func checkForUpdates() { controller?.checkForUpdates(nil) }
 
     var automaticallyChecks: Bool {
-        get { controller?.updater.automaticallyChecksForUpdates ?? false }
-        set { controller?.updater.automaticallyChecksForUpdates = newValue; objectWillChange.send() }
+        get { _ = changes; return controller?.updater.automaticallyChecksForUpdates ?? false }
+        set { controller?.updater.automaticallyChecksForUpdates = newValue; changes += 1 }
     }
 
     var lastCheck: Date? { controller?.updater.lastUpdateCheckDate }

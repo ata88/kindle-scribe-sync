@@ -4,8 +4,8 @@ import SwiftUI
 
 /// The reading list: web pages on the Scribe, newest first, with an address field on top.
 struct ReadingListView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var service: ReadingListService
+    @Environment(AppModel.self) var model
+    @Bindable var service: ReadingListService
     @State private var dropping = false
 
     private var filtered: [ReadingItem] {
@@ -72,7 +72,7 @@ struct ReadingListView: View {
 
 /// Paste a link, or take the one on the clipboard.
 struct AddressBar: View {
-    @ObservedObject var service: ReadingListService
+    @Bindable var service: ReadingListService
     @State private var text = ""
     @State private var clipboard: URL?
     @FocusState private var focused: Bool
@@ -193,7 +193,7 @@ struct ReadingRow: View {
 }
 
 struct ReadingItemMenu: View {
-    @ObservedObject var service: ReadingListService
+    @Bindable var service: ReadingListService
     let item: ReadingItem
 
     var body: some View {
@@ -224,7 +224,7 @@ struct ReadingItemMenu: View {
 // MARK: - detail
 
 struct ReadingDetailView: View {
-    @ObservedObject var service: ReadingListService
+    @Bindable var service: ReadingListService
 
     var body: some View {
         if let id = service.selectedID, let item = service.state.items.first(where: { $0.id == id }) {
@@ -236,7 +236,7 @@ struct ReadingDetailView: View {
 }
 
 struct ReadingItemDetail: View {
-    @ObservedObject var service: ReadingListService
+    @Bindable var service: ReadingListService
     let item: ReadingItem
 
     var body: some View {
@@ -285,7 +285,7 @@ struct ReadingItemDetail: View {
 }
 
 struct ReadingListSettingsView: View {
-    @ObservedObject var service: ReadingListService
+    @Bindable var service: ReadingListService
     @State private var copied = false
 
     var body: some View {

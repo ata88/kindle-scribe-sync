@@ -6,7 +6,8 @@ import WebKit
 /// (also amazon.de) are served by read.amazon.com – sign in there with the
 /// normal Amazon credentials.
 @MainActor
-final class AmazonAuth: NSObject, ObservableObject {
+@Observable
+final class AmazonAuth: NSObject {
     static let apiURL = URL(string: "https://read.amazon.com/kindle-notebook/api/notes")!
 
     enum State: Equatable {
@@ -15,11 +16,11 @@ final class AmazonAuth: NSObject, ObservableObject {
         case needsLogin(String)
     }
 
-    @Published var state: State = AmazonSession.load() == nil ? .needsLogin(L("Noch nicht angemeldet")) : .unknown
-    @Published var showLogin = false
+    var state: State = AmazonSession.load() == nil ? .needsLogin(L("Noch nicht angemeldet")) : .unknown
+    var showLogin = false
     private let log: EventLog
-    private var refreshView: WKWebView?
-    private var refreshContinuation: CheckedContinuation<Bool, Never>?
+    @ObservationIgnored private var refreshView: WKWebView?
+    @ObservationIgnored private var refreshContinuation: CheckedContinuation<Bool, Never>?
 
     init(log: EventLog) { self.log = log }
 
@@ -109,7 +110,7 @@ extension AmazonAuth: WKNavigationDelegate {
 // MARK: - Login sheet
 
 struct AmazonLoginView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         VStack(spacing: 0) {

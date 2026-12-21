@@ -19,6 +19,14 @@ enum MarkdownParser {
     }
 }
 
+/// Compiled once (a regex literal is compiled every time its line runs).
+enum TextPattern {
+    nonisolated(unsafe) static let styled = #/(\*\*[^*]+\*\*)|(\*[^*\s][^*]*\*)|(`[^`]+`)/#
+    nonisolated(unsafe) static let word = #/[\p{L}\p{M}'’-]+/#
+    nonisolated(unsafe) static let uncertain = #/\S*\[\?\]|\[unleserlich\]|\[illegible\]/#
+    nonisolated(unsafe) static let figure = #/\[\[Grafik (\d+)\]\]/#
+}
+
 /// Inline formatting (**bold**, *italic*, `code`, uncertain words) plus the
 /// red dotted underline for words the spell checker does not know.
 enum InlineStyler {
@@ -38,7 +46,7 @@ enum InlineStyler {
         var result = AttributedString()
         var rest = Substring(text)
         // tokens: **bold**, *italic*, `code`
-        let pattern = #/(\*\*[^*]+\*\*)|(\*[^*\s][^*]*\*)|(`[^`]+`)/#
+        let pattern = TextPattern.styled
         while let m = rest.firstMatch(of: pattern) {
             result += styledWords(String(rest[..<m.range.lowerBound]), misspelled: misspelled)
             let token = String(rest[m.range])
@@ -66,7 +74,7 @@ enum InlineStyler {
         var a = AttributedString(s)
         guard !s.isEmpty else { return a }
         if !misspelled.isEmpty {
-            for m in s.matches(of: #/[\p{L}\p{M}'’-]+/#) {
+            for m in s.matches(of: TextPattern.word) {
                 let word = String(s[m.range])
                 guard misspelled.contains(word.lowercased()),
                       let r = Range(m.range, in: a) else { continue }
@@ -79,7 +87,7 @@ enum InlineStyler {
             a[r].foregroundColor = Color.accentColor
             a[r].underlineStyle = Text.LineStyle(pattern: .solid, color: Color.accentColor.opacity(0.35))
         }
-        for m in s.matches(of: #/\S*\[\?\]|\[unleserlich\]|\[illegible\]/#) {
+        for m in s.matches(of: TextPattern.uncertain) {
             if let r = Range(m.range, in: a) {
                 a[r].backgroundColor = Color.yellow.opacity(0.28)
             }

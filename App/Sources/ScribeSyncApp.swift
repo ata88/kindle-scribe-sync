@@ -5,21 +5,23 @@ import SwiftUI
 @main
 struct ScribeSyncApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var model = AppModel.shared
+    @State private var model = AppModel.shared
 
     var body: some Scene {
         Window("Scribe Sync", id: "main") {
             MainView()
-                .environmentObject(model)
+                .environment(model)
+                .id(model.settings.language)   // another language: build everything anew
                 .frame(minWidth: WindowSizing.mainMinimum.width, minHeight: WindowSizing.mainMinimum.height)
                 .tint(Theme.accent)
         }
         .defaultSize(WindowSizing.main)
-        .commands { AppCommands(model: model) }
+        .commands { AppCommands(model: model, language: model.settings.language) }
 
         Window(L("Diagnose"), id: "diagnostics") {
             DiagnosticsView()
-                .environmentObject(model)
+                .environment(model)
+                .id(model.settings.language)
                 .frame(minWidth: WindowSizing.diagnosticsMinimum.width, minHeight: WindowSizing.diagnosticsMinimum.height)
                 .tint(Theme.accent)
         }
@@ -27,12 +29,13 @@ struct ScribeSyncApp: App {
 
         Settings {
             SettingsView()
-                .environmentObject(model)
+                .environment(model)
+                .id(model.settings.language)
                 .tint(Theme.accent)
         }
 
         MenuBarExtra {
-            MenuBarPanel().environmentObject(model).tint(Theme.accent)
+            MenuBarPanel().environment(model).id(model.settings.language).tint(Theme.accent)
         } label: {
             Image(systemName: model.menuBarSymbol)
         }
@@ -41,7 +44,9 @@ struct ScribeSyncApp: App {
 }
 
 struct AppCommands: Commands {
-    @ObservedObject var model: AppModel
+    let model: AppModel
+    /// The menu titles change with it.
+    let language: AppLanguage
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
