@@ -2,46 +2,69 @@ import AppKit
 import KSSCore
 import SwiftUI
 
-struct ReaderView: View {
+/// The reader with the original beside it. It stays when another section is picked and is only hidden:
+/// taking the inspector down and setting it up again lays out the whole window each time.
+struct ReaderView<Other: View>: View {
+    @Environment(AppModel.self) var model
+    /// nil: another section is shown.
+    let notebook: NotebookRecord?
+    @ViewBuilder var other: Other
+
+    var body: some View {
+        ZStack {
+            // the toolbar and the inspector stay when another notebook is picked – only the pages change
+            ReaderCanvas(notebook: notebook, pageLabels: model.settings.pageLabels,
+                         vocabulary: model.learning.vocabulary.count, target: notebook == nil ? nil : model.scrollTarget)
+                .ignoresSafeArea(.container, edges: .top)   // pages slide under the toolbar, as in Notes
+            if let notebook {
+                ReaderChrome(notebook: notebook)
+            } else {
+                other.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .inspector(isPresented: Binding(get: { model.showInspector && notebook != nil },
+                                        set: { if notebook != nil { model.showInspector = $0 } })) {
+            Group {
+                if let notebook { ScanInspector(notebook: notebook, page: model.inspectorPage) } else { Color.clear }
+            }
+            .inspectorColumnWidth(min: 260, ideal: 360, max: 560)
+        }
+    }
+}
+
+/// Title, toolbar and banner of the reader.
+private struct ReaderChrome: View {
     @Environment(AppModel.self) var model
     let notebook: NotebookRecord
 
     var body: some View {
-        @Bindable var model = model
-        // the toolbar and the inspector stay when another notebook is picked – only the pages change
-        ReaderCanvas(notebook: notebook, pageLabels: model.settings.pageLabels,
-                     vocabulary: model.learning.vocabulary.count, target: model.scrollTarget)
-            .ignoresSafeArea(.container, edges: .top)   // pages slide under the toolbar, as in Notes
-            .overlay(alignment: .bottom) {
-                if let p = model.propagation {
-                    PropagationBanner(propagation: p)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+        VStack(spacing: 0) {
+            Spacer(minLength: 0).allowsHitTesting(false)
+            if let p = model.propagation {
+                PropagationBanner(propagation: p)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.snappy, value: model.propagation)
+        .navigationTitle(notebook.title)
+        .navigationSubtitle(notebook.folderPath.joined(separator: " › "))
+        .toolbar {
+            ToolbarItemGroup {
+                Menu {
+                    NotebookActions(notebook: notebook)
+                } label: {
+                    Label(L("Teilen"), systemImage: "square.and.arrow.up")
                 }
-            }
-            .animation(.snappy, value: model.propagation)
-            .navigationTitle(notebook.title)
-            .navigationSubtitle(notebook.folderPath.joined(separator: " › "))
-            .toolbar {
-                ToolbarItemGroup {
-                    Menu {
-                        NotebookActions(notebook: notebook)
-                    } label: {
-                        Label(L("Teilen"), systemImage: "square.and.arrow.up")
-                    }
-                    .help(L("Kopieren, exportieren oder in Notizen öffnen"))
-                    Button {
-                        withAnimation(.snappy) { model.showInspector.toggle() }
-                    } label: {
-                        Label(L("Original"), systemImage: "sidebar.right")
-                    }
-                    .help(L("Originalseite zeigen (⌥⌘I)"))
-                    .keyboardShortcut("i", modifiers: [.command, .option])
+                .help(L("Kopieren, exportieren oder in Notizen öffnen"))
+                Button {
+                    withAnimation(.snappy) { model.showInspector.toggle() }
+                } label: {
+                    Label(L("Original"), systemImage: "sidebar.right")
                 }
+                .help(L("Originalseite zeigen (⌥⌘I)"))
+                .keyboardShortcut("i", modifiers: [.command, .option])
             }
-            .inspector(isPresented: $model.showInspector) {
-                ScanInspector(notebook: notebook, page: model.inspectorPage)
-                    .inspectorColumnWidth(min: 260, ideal: 360, max: 560)
-            }
+        }
     }
 }
 

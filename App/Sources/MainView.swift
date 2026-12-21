@@ -56,17 +56,10 @@ struct MainView: View {
         }
     }
 
-    private var showsReader: Bool {
-        switch model.sidebar {
-        case .sendToKindle, .kindleLibrary, .learning, .sermons, .readingList: return false
-        default: return true
-        }
-    }
-
     /// In a narrow window the original would squeeze the text to nothing: the sidebar steps aside,
     /// and returns when there is room again.
     private func makeRoom() {
-        let needed = narrow && model.showInspector && showsReader
+        let needed = narrow && model.showInspector && model.showsReader
         if needed, columns == .all, !madeRoom {
             madeRoom = true
             columns = .doubleColumn
@@ -437,26 +430,34 @@ struct DetailRoot: View {
         return model.notebooks.isEmpty && !model.models.hasModel(model.settings.modelID)
     }
 
+    /// The notebook to read, if that is what the section shows.
+    private var reading: NotebookRecord? {
+        guard model.libraryLoaded, model.showsReader, !needsSetup, !model.notebooks.isEmpty else { return nil }
+        return model.notebook(model.selectedNotebookID)
+    }
+
     var body: some View {
+        ReaderView(notebook: reading) { other }
+    }
+
+    @ViewBuilder private var other: some View {
         if !model.libraryLoaded {
             Color.clear   // for a moment at launch
-        } else if model.sidebar == .sendToKindle {
-            SendToKindleView(stk: model.sendToKindle)
-        } else if model.sidebar == .kindleLibrary {
-            KindleLibraryDetailView(lib: model.kindleLibrary)
-        } else if model.sidebar == .learning {
-            LearningDetailView()
-        } else if model.sidebar == .sermons {
-            SermonDetailView(service: model.sermons)
-        } else if model.sidebar == .readingList {
-            ReadingDetailView(service: model.readingList)
-        } else if needsSetup || model.notebooks.isEmpty {
-            OnboardingView()
-        } else if let nb = model.notebook(model.selectedNotebookID) {
-            ReaderView(notebook: nb)
         } else {
-            ContentUnavailableView(L("Kein Notizbuch ausgewählt"), systemImage: "book.closed",
-                                   description: Text(L("Wähle ein Notizbuch aus der Liste.")))
+            switch model.sidebar {
+            case .sendToKindle: SendToKindleView(stk: model.sendToKindle)
+            case .kindleLibrary: KindleLibraryDetailView(lib: model.kindleLibrary)
+            case .learning: LearningDetailView()
+            case .sermons: SermonDetailView(service: model.sermons)
+            case .readingList: ReadingDetailView(service: model.readingList)
+            default:
+                if needsSetup || model.notebooks.isEmpty {
+                    OnboardingView()
+                } else {
+                    ContentUnavailableView(L("Kein Notizbuch ausgewählt"), systemImage: "book.closed",
+                                           description: Text(L("Wähle ein Notizbuch aus der Liste.")))
+                }
+            }
         }
     }
 }

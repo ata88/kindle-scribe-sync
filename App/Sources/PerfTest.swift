@@ -76,6 +76,20 @@ enum PerfTest {
         await pause(3)
         print("perf library: \(model.notebooks.count) notebooks, \(model.notebooks.reduce(0) { $0 + $1.pages.count }) pages")
 
+        /// How fast this machine is at the moment: about 20 ms on an idle M1.
+        func speed(_ when: String) {
+            let t0 = DispatchTime.now()
+            var x: UInt64 = 1
+            for i in 0..<20_000_000 as Range<UInt64> { x = (x ^ i) &* 1099511628211 }
+            print("perf speed \(when): \(Int(Double(DispatchTime.now().uptimeNanoseconds - t0.uptimeNanoseconds) / 1e6)) ms\(x == 0 ? " " : "")")
+        }
+        speed("at the start")
+        // the first clicks after the start, under the sampler
+        let first = sampler("first", 3, dir)
+        await pause(0.4)
+        for i in 100..<106 { model.selectedNotebookID = id(i); await pause(0.35) }
+        while first.isRunning { await pause(0.2) }
+
         let watch = HangWatch()
         var limitBroken = false
         // The virtual machines in CI are slow and vary by a factor of three: what is over a limit is printed,
@@ -164,6 +178,7 @@ enum PerfTest {
             await pause(0.5)
         }
         check("resize")
+        speed("in the middle")
         await measure("search", limit: 200) {
             for q in ["P", "Ps", "Psa", "Psalm", "Psalm 11", ""] { model.search = q; await pause(0.25) }
         }
@@ -180,17 +195,24 @@ enum PerfTest {
             ("sidebar", { () async in for s in [SidebarItem.tasks, .all, .kindleLibrary, .all, .learning, .all, .readingList, .tasks, .all] { model.sidebar = s; await pause(0.6) } }),
             ("inspector", { () async in for _ in 0..<8 { model.showInspector.toggle(); await pause(0.6) } }),
         ] as [(String, () async -> Void)] {
-            let p = Process()
-            p.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
-            p.arguments = [String(ProcessInfo.processInfo.processIdentifier), "6", "1", "-mayDie", "-file", dir.appendingPathComponent("sample-\(name).txt").path]
-            p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
-            try? p.run()
+            let p = sampler(name, 6, dir)
             await pause(0.5)
             await body()
             while p.isRunning { await pause(0.2) }
         }
+        speed("at the end")
         print("perf done, limits \(limitBroken ? "broken" : "kept")")
         exit(failed && CommandLine.arguments.contains("--enforce") ? 4 : 0)
+    }
+
+    private static func sampler(_ name: String, _ seconds: Int, _ dir: URL) -> Process {
+        let p = Process()
+        p.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
+        p.arguments = [String(ProcessInfo.processInfo.processIdentifier), "\(seconds)", "1", "-mayDie",
+                       "-file", dir.appendingPathComponent("sample-\(name).txt").path]
+        p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+        try? p.run()
+        return p
     }
 
     private static func id(_ i: Int) -> String { String(format: "perf-%03d", i) }

@@ -10,7 +10,8 @@ import SwiftUI
 /// they render and could loop until AppKit gave up – a crash in earlier versions. Here a page's height
 /// never depends on its frame, so nothing can feed back.
 struct ReaderCanvas: NSViewRepresentable {
-    let notebook: NotebookRecord
+    /// nil: out of sight, until a notebook is shown again.
+    let notebook: NotebookRecord?
     let pageLabels: Bool
     /// Number of words in the personal vocabulary – pages check their spelling again when it changes.
     let vocabulary: Int
@@ -20,6 +21,8 @@ struct ReaderCanvas: NSViewRepresentable {
     func makeNSView(context: Context) -> ReaderScrollView { ReaderScrollView() }
 
     func updateNSView(_ view: ReaderScrollView, context: Context) {
+        if view.isHidden != (notebook == nil) { view.isHidden = notebook == nil }
+        guard let notebook else { return }
         view.show(notebook, pageLabels: pageLabels, vocabulary: vocabulary, target: target)
     }
 
@@ -239,8 +242,15 @@ final class ReaderScrollView: NSScrollView {
 
     // MARK: layout
 
+    override func viewDidUnhide() {
+        super.viewDidUnhide()
+        needsLayout = true
+        fill()
+    }
+
     override func layout() {
         super.layout()
+        guard !isHiddenOrHasHiddenAncestor else { return }   // caught up with when shown again
         guard frame.size != laidOutSize else { return }
         laidOutSize = frame.size
         let width = max(200, min(Theme.readingWidth, contentSize.width - 2 * side))
@@ -381,7 +391,7 @@ final class ReaderScrollView: NSScrollView {
 
     @objc private func fillAhead() {
         fillScheduled = false
-        guard window != nil, let i = nextAhead() else { return }
+        guard window != nil, !isHidden, let i = nextAhead() else { return }
         build(i)
         scheduleFill()
     }

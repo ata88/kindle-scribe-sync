@@ -351,6 +351,14 @@ final class AppModel {
     var libraryAction: LibraryAction?
     var libraryError: String?
 
+    /// Sections with notebooks: the reader is beside the list.
+    var showsReader: Bool {
+        switch sidebar {
+        case .sendToKindle, .kindleLibrary, .learning, .sermons, .readingList: return false
+        default: return true
+        }
+    }
+
     func open(notebookID: String, page: Int?) {
         if notebook(notebookID)?.status == .deleted { return }
         if case .tasks = sidebar { } else if case .review = sidebar { } else { sidebar = .all }
