@@ -1,0 +1,240 @@
+import AppKit
+import KSSCore
+import SwiftUI
+
+/// Measures how long the main thread is unavailable: a background thread knocks every few
+/// milliseconds and notes how long the answer takes. While nobody answers, no click, key or
+/// scroll is handled either – from about 100 ms it feels sluggish, from two seconds macOS
+/// shows the beachball.
+final class HangWatch: @unchecked Sendable {
+    struct Result { var worst = 0.0; var over50 = 0; var over100 = 0; var over250 = 0; var blocked = 0.0; var worstAt = 0.0 }
+    private let lock = NSLock()
+    private var result = Result()
+    private var running = true
+    private var began = DispatchTime.now()
+
+    init() {
+        let t = Thread { [self] in
+            while lock.withLock({ running }) {
+                let t0 = DispatchTime.now()
+                let answered = DispatchSemaphore(value: 0)
+                DispatchQueue.main.async { answered.signal() }
+                answered.wait()
+                let ms = Double(DispatchTime.now().uptimeNanoseconds - t0.uptimeNanoseconds) / 1e6
+                lock.withLock {
+                    if ms > result.worst {
+                        result.worst = ms
+                        result.worstAt = Double(t0.uptimeNanoseconds &- began.uptimeNanoseconds) / 1e9
+                    }
+                    if ms > 50 { result.over50 += 1; result.blocked += ms }
+                    if ms > 100 { result.over100 += 1 }
+                    if ms > 250 { result.over250 += 1 }
+                }
+                usleep(2000)
+            }
+        }
+        t.qualityOfService = .userInteractive
+        t.start()
+    }
+
+    /// The numbers since the last call.
+    func take() -> Result {
+        lock.withLock { let r = result; result = Result(); began = .now(); return r }
+    }
+    func stop() { lock.withLock { running = false } }
+}
+
+/// `Scribe Sync --perf DIR` (with SCRIBE_SYNC_HOME pointing to an empty folder): a library of
+/// realistic size, then what users do all day – with the longest main-thread stall of each.
+@MainActor
+enum PerfTest {
+    static var requestedDirectory: URL? {
+        guard let i = CommandLine.arguments.firstIndex(of: "--perf"), i + 1 < CommandLine.arguments.count else { return nil }
+        return URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
+    }
+
+    static func run(into dir: URL) async {
+        setvbuf(stdout, nil, _IONBF, 0)
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let model = AppModel.shared
+        makeLibrary(model.store)
+        model.reloadNotebooks()
+        model.sidebar = .all
+        model.selectedNotebookID = "perf-000"
+        await pause(2)
+        guard let main = NSApp.windows.first(where: { ($0.identifier?.rawValue ?? "").hasPrefix("main") }) else {
+            print("no main window"); exit(1)
+        }
+        let screen = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
+        main.setFrame(screen.insetBy(dx: 8, dy: 8), display: true)
+        main.makeKeyAndOrderFront(nil)
+        await pause(3)
+        print("perf library: \(model.notebooks.count) notebooks, \(model.notebooks.reduce(0) { $0 + $1.pages.count }) pages")
+
+        let watch = HangWatch()
+        var limitBroken = false
+        func measure(_ name: String, limit: Double, _ body: () async -> Void) async {
+            await pause(0.6)
+            _ = watch.take()
+            await body()
+            let r = watch.take()
+            let ok = r.worst <= limit
+            if !ok { limitBroken = true }
+            print("perf \(name): worst \(Int(r.worst)) ms at \(String(format: "%.1f", r.worstAt)) s, >50 ms \(r.over50)x, >100 ms \(r.over100)x, >250 ms \(r.over250)x, blocked \(Int(r.blocked)) ms\(ok ? "" : "  OVER LIMIT \(Int(limit)) ms")")
+        }
+
+        await measure("idle", limit: 100) { await pause(2) }
+        await measure("open-short", limit: 150) {
+            for i in 1...20 { model.selectedNotebookID = id(i); await pause(0.35) }
+        }
+        await measure("open-long", limit: 200) {
+            for n in ["perf-long-0", "perf-003", "perf-long-1", "perf-004", "perf-long-2"] { model.selectedNotebookID = n; await pause(1.6) }
+        }
+        await measure("open-long-again", limit: 200) {
+            for n in ["perf-long-0", "perf-003", "perf-long-1"] { model.selectedNotebookID = n; await pause(1.2) }
+        }
+        await measure("switch-fast", limit: 200) {
+            for i in 0..<40 { model.selectedNotebookID = id((i * 7) % 110); await pause(0.06) }
+            await pause(0.6)
+        }
+        await measure("sidebar", limit: 250) {
+            for s in [SidebarItem.recent, .tasks, .review, .learning, .all, .kindleLibrary, .readingList, .folder("Arbeit"), .all] {
+                model.sidebar = s; await pause(0.4)
+            }
+        }
+        model.selectedNotebookID = "perf-long-0"
+        await pause(2.5)
+        await measure("scroll-long", limit: 100) { await scroll(main, steps: 260, by: 90) }
+        await measure("scroll-fast", limit: 150) { await scroll(main, steps: 160, by: 700) }
+        // while a sync runs: progress, log lines and the text being read keep arriving
+        await measure("scroll-during-sync", limit: 100) {
+            let noise = Task { @MainActor in
+                var n = 0
+                while !Task.isCancelled {
+                    model.live.value = ("perf-003", 0, String(repeating: "Text ", count: n % 80))
+                    model.log.log(.sync, "Lauf \(n)")
+                    n += 1
+                    await pause(0.1)
+                }
+            }
+            await scroll(main, steps: 200, by: 90)
+            noise.cancel()
+        }
+        await measure("jump", limit: 200) {
+            for p in [120, 3, 77, 149, 0] { model.scrollTarget = p; await pause(0.7) }
+        }
+        await measure("inspector", limit: 250) {
+            for _ in 0..<6 { model.showInspector.toggle(); await pause(0.5) }
+        }
+        await measure("resize", limit: 250) {
+            for i in 0..<24 {
+                let w = screen.width - CGFloat(i % 12) * 22
+                main.setFrame(NSRect(x: screen.minX, y: screen.minY, width: w, height: screen.height - 20), display: true)
+                await pause(0.05)
+            }
+            await pause(0.5)
+        }
+        await measure("search", limit: 200) {
+            for q in ["P", "Ps", "Psa", "Psalm", "Psalm 11", ""] { model.search = q; await pause(0.25) }
+        }
+        await measure("reload+learning", limit: 150) {
+            model.reloadNotebooks(); model.refreshLearning(); await pause(4)
+        }
+        watch.stop()
+
+        // the same again under the sampler: where the time goes
+        for (name, body) in [
+            ("open", { () async in for n in ["perf-long-0", "perf-005", "perf-long-1", "perf-006", "perf-long-2"] { model.selectedNotebookID = n; await pause(1.5) } }),
+            ("switch", { () async in for i in 0..<60 { model.selectedNotebookID = id((i * 11) % 110); await pause(0.1) } }),
+            ("scroll", { () async in model.selectedNotebookID = "perf-long-1"; await pause(1.5); await scroll(main, steps: 300, by: 160) }),
+        ] as [(String, () async -> Void)] {
+            let p = Process()
+            p.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
+            p.arguments = [String(ProcessInfo.processInfo.processIdentifier), "6", "1", "-mayDie", "-file", dir.appendingPathComponent("sample-\(name).txt").path]
+            p.standardOutput = FileHandle.nullDevice; p.standardError = FileHandle.nullDevice
+            try? p.run()
+            await pause(0.5)
+            await body()
+            while p.isRunning { await pause(0.2) }
+        }
+        print("perf done, limits \(limitBroken ? "broken" : "kept")")
+        exit(limitBroken && CommandLine.arguments.contains("--enforce") ? 4 : 0)
+    }
+
+    private static func id(_ i: Int) -> String { String(format: "perf-%03d", i) }
+
+    private static func pause(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+
+    /// Scrolls the reader like a trackpad would: small steps, one per frame, down and back up.
+    private static func scroll(_ window: NSWindow, steps: Int, by dy: CGFloat) async {
+        guard let view = readerScrollView(window) else { print("   no reader scroll view"); return }
+        var dir: CGFloat = 1
+        for _ in 0..<steps {
+            let clip = view.contentView
+            let maxY = max(0, (view.documentView?.frame.height ?? 0) - clip.bounds.height)
+            var y = clip.bounds.origin.y + dy * dir
+            if y >= maxY { y = maxY; dir = -1 } else if y <= 0 { y = 0; dir = 1 }
+            clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: y))
+            view.reflectScrolledClipView(clip)
+            try? await Task.sleep(for: .milliseconds(12))
+        }
+    }
+
+    /// The tallest document in the window that is not a list.
+    private static func readerScrollView(_ window: NSWindow) -> NSScrollView? {
+        var found: [NSScrollView] = []
+        func walk(_ v: NSView) {
+            if let s = v as? NSScrollView, !(s.documentView is NSTableView), s.frame.width > 300 { found.append(s) }
+            v.subviews.forEach(walk)
+        }
+        if let c = window.contentView { walk(c) }
+        return found.max { ($0.documentView?.frame.height ?? 0) < ($1.documentView?.frame.height ?? 0) }
+    }
+
+    // MARK: library
+
+    private static func makeLibrary(_ store: LibraryStore) {
+        let words = ["Gottes", "Wort", "Weg", "Gnade", "Hirte", "Gemeinde", "Frage", "Termin", "Anna", "Müller", "Budget", "Vertrauen", "Kubernetis",
+                     "Projetkplan", "wichtig", "heute", "morgen", "gemeinsam", "lesen", "hören", "Antwort", "Leben", "Hoffnung", "Schwarzeneger",
+                     "Angebot", "prüfen", "Lied", "Predigt", "Beispiel", "Geduld", "Freude", "Arbeit", "Ruhe", "Kinder", "Abend", "Brot"]
+        let refs = ["Psalm 115,1-18", "Joh 10,11-14", "Röm 8,28", "1. Kor 13", "Ps 23,1", "Mt 5,3"]
+        var seed: UInt64 = 42
+        func next(_ n: Int) -> Int { seed = seed &* 6364136223846793005 &+ 1442695040888963407; return Int((seed >> 33) % UInt64(n)) }
+        func sentence(_ n: Int) -> String { (0..<n).map { _ in words[next(words.count)] }.joined(separator: " ") }
+        func text(_ p: Int) -> String {
+            var l = ["# \(1 + next(28)).\(1 + next(12)).26 \(refs[next(refs.count)])"]
+            for i in 0..<(10 + next(10)) {
+                switch next(9) {
+                case 0: l += ["", "## \(sentence(3))"]
+                case 1: l.append("- [ ] \(sentence(5))")
+                case 2: l += ["", "\(sentence(14)) **\(sentence(2))** (\(refs[next(refs.count)]))."]
+                case 3: l.append("> \(sentence(9))")
+                default: l.append("- \(sentence(4 + next(8)))\(i % 7 == 0 ? "[?]" : "")")
+                }
+            }
+            return l.joined(separator: "\n")
+        }
+        let png = SelfTest.syntheticPage(lines: ["Psalm 115", "- Gottes Wort", "- und so weiter"], sketch: true)
+        let first = (try? store.writeImage(png, notebookID: "perf-shared", name: "page.png")) ?? ""
+        func notebook(_ id: String, _ pages: Int, _ i: Int) {
+            var nb = NotebookRecord(id: id, title: "\(sentence(2)) \(i)", folderPath: i % 3 == 0 ? ["Arbeit"] : i % 3 == 1 ? ["Privat"] : [],
+                                    modificationTime: "1", status: .done, syncedAt: Date().addingTimeInterval(-Double(i) * 7200),
+                                    noteID: "x-coredata://perf/\(i)")
+            for p in 0..<pages {
+                let name = String(format: "page-%04d.png", p + 1)
+                let rel = LibraryStore.safeID(id) + "/" + name
+                let url = store.url(for: rel)
+                try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? FileManager.default.copyItem(at: store.url(for: first), to: url)
+                let t = text(p)
+                // every eighth page corrected by hand: something to learn from
+                let fixed = p % 8 == 0 ? t.replacingOccurrences(of: "Schwarzeneger", with: "Schwarzenegger").replacingOccurrences(of: "Projetkplan", with: "Projektplan") : nil
+                nb.pages.append(PageRecord(index: p, imageHash: "\(id)-\(p)", imageFile: rel, ocrText: t, userText: fixed == t ? nil : fixed,
+                                           status: .recognized, model: "Qwen 3.5 · 9B", recognizedAt: Date().addingTimeInterval(-Double(i) * 7200)))
+            }
+            try? store.save(nb)
+        }
+        for i in 0..<110 { notebook(self.id(i), 1 + next(9), i) }
+        for i in 0..<3 { notebook("perf-long-\(i)", 150, 200 + i) }
+    }
+}

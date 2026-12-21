@@ -61,6 +61,19 @@ jobs:
             echo "== Resources (bundles/metallib)"; find "$B/Contents/Resources" -maxdepth 2 \( -name "*.bundle" -o -name "*.metallib" -o -name "*.lproj" \) | head -30
             echo "== metallib anywhere"; find "$B" -name "*.metallib" -exec ls -la {} \;
           } 2>&1 | tee selftest.log
+      - name: Responsiveness (large library, longest main-thread stall per action)
+        run: |
+          APP="build/Build/Products/Release/Scribe Sync.app/Contents/MacOS/Scribe Sync"
+          mkdir -p "$RUNNER_TEMP/perf"
+          export SCRIBE_SYNC_HOME="$RUNNER_TEMP/perf-home"
+          set +e
+          perl -e 'alarm 420; exec @ARGV' "$APP" --perf "$RUNNER_TEMP/perf" > "$RUNNER_TEMP/perf/perf.log" 2>&1
+          RC=$?
+          echo "exit=$RC" >> "$RUNNER_TEMP/perf/perf.log"
+          grep -E "^(perf|exit)" "$RUNNER_TEMP/perf/perf.log"
+          GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-files.sh "$RUNNER_TEMP/perf" perf || true
+          rm -rf "$SCRIBE_SYNC_HOME"
+          exit $RC
       - name: Self-test (app starts, Notes script compiles, image pipeline)
         run: |
           set -o pipefail

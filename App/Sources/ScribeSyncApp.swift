@@ -89,6 +89,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
+        if let dir = PerfTest.requestedDirectory {
+            Task { @MainActor in await PerfTest.run(into: dir) }
+            return
+        }
         if let dir = Screenshots.requestedDirectory {
             // an AppKit exception kills the run: say which and where, before the process is gone
             NSSetUncaughtExceptionHandler { e in
@@ -109,7 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Files dropped on the Dock icon or opened with Scribe Sync go to the Kindle;
     /// scribesync://read?url=… (the bookmarklet) puts a web page on the reading list.
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard !SelfTest.requested, !FigureLab.requested, Screenshots.requestedDirectory == nil else { return }
+        guard !SelfTest.requested, !FigureLab.requested, Screenshots.requestedDirectory == nil, PerfTest.requestedDirectory == nil else { return }
         let pages = urls.compactMap(ReadingPlan.urlFromScheme)
         let files = urls.filter { $0.isFileURL }
         Task { @MainActor in
