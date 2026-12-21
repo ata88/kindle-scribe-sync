@@ -1,3 +1,4 @@
+import Observation
 import Combine
 import Foundation
 import Sparkle

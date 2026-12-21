@@ -1,3 +1,4 @@
+import Observation
 import CoreImage
 import Foundation
 import KSSCore

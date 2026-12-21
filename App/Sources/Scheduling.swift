@@ -1,3 +1,4 @@
+import Observation
 import AppKit
 import CoreSpotlight
 import Foundation

@@ -1,3 +1,4 @@
+import Observation
 import AppKit
 import Foundation
 import IOKit.ps
