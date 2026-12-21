@@ -368,8 +368,14 @@ final class AppModel {
 
     private func recomputeDerived() {
         // newest first, like Notes
-        newestFirst = notebooks.map { (key: ($0.syncedAt ?? .distantPast, $0.title.lowercased()), nb: $0) }
-            .sorted { $0.key.0 != $1.key.0 ? $0.key.0 > $1.key.0 : $0.key.1 < $1.key.1 }.map(\.nb)
+        let keyed: [(date: Date, title: String, nb: NotebookRecord)] = notebooks.map { nb in
+            (nb.syncedAt ?? Date.distantPast, nb.title.lowercased(), nb)
+        }
+        let sorted = keyed.sorted { a, b in
+            if a.date != b.date { return a.date > b.date }
+            return a.title < b.title
+        }
+        newestFirst = sorted.map { $0.nb }
         var counts: [String: Int] = [:]
         for nb in notebooks where !nb.folderPath.isEmpty { counts[nb.folderPath.joined(separator: "/"), default: 0] += 1 }
         if counts != folderCounts {

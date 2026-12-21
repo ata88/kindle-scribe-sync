@@ -56,7 +56,7 @@ jobs:
         timeout-minutes: 45
         run: scripts/build-app.sh 0.0.0 ${{ github.run_number }}
       - name: Keep compiled packages
-        if: steps.compiled.outputs.cache-matched-key == ''
+        if: always() && steps.compiled.outputs.cache-matched-key == ''   # also when the app itself did not compile
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
