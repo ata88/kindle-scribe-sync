@@ -216,8 +216,16 @@ final class ReaderScrollView: NSScrollView {
             let anchor = firstVisible()
             let offset = anchor.map { visibleTop - items[$0].y } ?? 0
             contentWidth = width
+            let sight = contentView.bounds
             for i in items.indices {
                 if let host = items[i].controller {
+                    // out of sight: built again when needed, instead of on every step of the resize
+                    if !isEdited(i), items[i].y > sight.maxY || items[i].y + items[i].height < sight.minY {
+                        host.view.removeFromSuperview()
+                        items[i].controller = nil
+                        items[i].height = height(of: items[i].content)
+                        continue
+                    }
                     host.rootView = slot(i)
                     items[i].height = measure(host)
                 } else {

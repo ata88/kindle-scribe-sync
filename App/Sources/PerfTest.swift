@@ -10,6 +10,7 @@ final class HangWatch: @unchecked Sendable {
     struct Result { var worst = 0.0; var over50 = 0; var over100 = 0; var over250 = 0; var blocked = 0.0; var worstAt = 0.0 }
     private let lock = NSLock()
     private var result = Result()
+    private var stalls: [Double] = []
     private var running = true
     private var began = DispatchTime.now()
 
@@ -26,6 +27,7 @@ final class HangWatch: @unchecked Sendable {
                         result.worst = ms
                         result.worstAt = Double(t0.uptimeNanoseconds &- began.uptimeNanoseconds) / 1e9
                     }
+                    if ms > 20 { stalls.append(ms) }
                     if ms > 50 { result.over50 += 1; result.blocked += ms }
                     if ms > 100 { result.over100 += 1 }
                     if ms > 250 { result.over250 += 1 }
@@ -41,6 +43,9 @@ final class HangWatch: @unchecked Sendable {
     func take() -> Result {
         lock.withLock { let r = result; result = Result(); began = .now(); return r }
     }
+    /// The longest stall of a part, without resetting the whole.
+    func mark() -> Int { lock.withLock { stalls.count } }
+    func worst(since mark: Int) -> Double { lock.withLock { stalls.dropFirst(mark).max() ?? 0 } }
     func stop() { lock.withLock { running = false } }
 }
 
@@ -83,6 +88,14 @@ enum PerfTest {
             print("perf \(name): worst \(Int(r.worst)) ms at \(String(format: "%.1f", r.worstAt)) s, >50 ms \(r.over50)x, >100 ms \(r.over100)x, >250 ms \(r.over250)x, blocked \(Int(r.blocked)) ms\(ok ? "" : "  OVER LIMIT \(Int(limit)) ms")")
         }
 
+        /// One part of a measurement, printed when it alone was noticeable.
+        func step(_ name: String, _ body: () async -> Void) async {
+            let mark = watch.mark()
+            await body()
+            let worst = watch.worst(since: mark)
+            if worst > 50 { print("     \(name): \(Int(worst)) ms") }
+        }
+
         await measure("idle", limit: 100) { await pause(2) }
         await measure("open-short", limit: 150) {
             for i in 1...20 { model.selectedNotebookID = id(i); await pause(0.35) }
@@ -99,7 +112,7 @@ enum PerfTest {
         }
         await measure("sidebar", limit: 250) {
             for s in [SidebarItem.recent, .tasks, .review, .learning, .all, .kindleLibrary, .readingList, .folder("Arbeit"), .all] {
-                model.sidebar = s; await pause(0.4)
+                await step("\(s)") { model.sidebar = s; await pause(0.4) }
             }
         }
         model.selectedNotebookID = "perf-long-0"
@@ -124,7 +137,7 @@ enum PerfTest {
             for p in [120, 3, 77, 149, 0] { model.scrollTarget = p; await pause(0.7) }
         }
         await measure("inspector", limit: 250) {
-            for _ in 0..<6 { model.showInspector.toggle(); await pause(0.5) }
+            for i in 0..<6 { await step(i % 2 == 0 ? "show" : "hide") { model.showInspector.toggle(); await pause(0.5) } }
         }
         await measure("resize", limit: 250) {
             for i in 0..<24 {
@@ -147,6 +160,8 @@ enum PerfTest {
             ("open", { () async in for n in ["perf-long-0", "perf-005", "perf-long-1", "perf-006", "perf-long-2"] { model.selectedNotebookID = n; await pause(1.5) } }),
             ("switch", { () async in for i in 0..<60 { model.selectedNotebookID = id((i * 11) % 110); await pause(0.1) } }),
             ("scroll", { () async in model.selectedNotebookID = "perf-long-1"; await pause(1.5); await scroll(main, steps: 300, by: 160) }),
+            ("sidebar", { () async in for s in [SidebarItem.tasks, .all, .kindleLibrary, .all, .learning, .all, .readingList, .tasks, .all] { model.sidebar = s; await pause(0.6) } }),
+            ("inspector", { () async in for _ in 0..<8 { model.showInspector.toggle(); await pause(0.6) } }),
         ] as [(String, () async -> Void)] {
             let p = Process()
             p.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
