@@ -333,13 +333,16 @@ struct TaskTable: NSViewRepresentable {
         c.table.delegate = c
         c.table.target = c
         c.table.action = #selector(Coordinator.clicked)
+        let menu = NSMenu()
+        menu.delegate = c
+        c.table.menu = menu
         return scroll
     }
 
     func updateNSView(_ view: NSScrollView, context: Context) { context.coordinator.show(rows) }
 
     @MainActor
-    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate {
+    final class Coordinator: NSObject, NSTableViewDataSource, NSTableViewDelegate, NSMenuDelegate {
         let table: NSTableView = PlainGridTable()
         private var rows: [Row] = []
         private var widths: [String: CGFloat] = [:]
@@ -354,6 +357,12 @@ struct TaskTable: NSViewRepresentable {
                 guard rows.indices.contains(i), case .task(let t) = rows[i] else { return }
                 (row.view(atColumn: 0) as? TaskCell)?.show(t)
             }
+        }
+
+        func menuNeedsUpdate(_ menu: NSMenu) {
+            menu.removeAllItems()
+            guard rows.indices.contains(table.clickedRow), case .task(let t) = rows[table.clickedRow] else { return }
+            menu.addItem(ActionItem(L("Im Notizbuch zeigen")) { AppModel.shared.open(notebookID: t.notebookID, page: t.pageIndex) })
         }
 
         @objc func clicked() {
