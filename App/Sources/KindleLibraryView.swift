@@ -59,8 +59,9 @@ struct KindleLibraryListView: View {
         .overlay { overlay }
         .task(id: lib.store) {
             guard lib.phase == .idle else { return }
-            // the first time this starts the web engine, which holds up the main thread: show the section first
-            do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+            // The first time this starts the web engine, and its processes compete with whatever is shown next.
+            // Only for those who stay: passing through on the way to another section cancels this task.
+            do { try await Task.sleep(for: .milliseconds(700)) } catch { return }
             await lib.reload()
         }
         .sheet(isPresented: $lib.showSignIn) { KindleLibrarySignInView().environment(model) }
@@ -68,7 +69,7 @@ struct KindleLibraryListView: View {
 
     @ViewBuilder private var overlay: some View {
         switch lib.phase {
-        case .loading where items.isEmpty:
+        case .idle, .loading where items.isEmpty:
             ProgressView(L("Bibliothek wird geladen …"))
         // the narrow middle column only says what is going on; sign-in lives in the wide detail column
         case .needsSignIn:
