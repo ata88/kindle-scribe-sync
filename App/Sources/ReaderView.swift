@@ -370,9 +370,16 @@ struct PendingPageView: View {
                 Text(text).font(Theme.bodyFont).lineSpacing(Theme.bodyLineSpacing)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Label(L("Die KI liest diese Seite …"), systemImage: "sparkles")
-                    .font(.caption).foregroundStyle(Theme.accent)
-                    .symbolEffect(.pulse)
+                // the system's own spinner: it turns without the app drawing anything
+                HStack(spacing: 6) {
+                    if PerfTest.oldAnimations {
+                        Image(systemName: "sparkles").symbolEffect(.pulse)
+                    } else {
+                        ProgressView().controlSize(.mini)
+                    }
+                    Text(L("Die KI liest diese Seite …"))
+                }
+                .font(.caption).foregroundStyle(Theme.accent)
             } else if page.ocrText != nil {
                 BlockStack(notebook: notebook, page: page, misspelled: []).opacity(0.55)
                 Label(L("Seite wurde ergänzt – wird neu erkannt"), systemImage: "hourglass")

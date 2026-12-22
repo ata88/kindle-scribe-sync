@@ -86,7 +86,7 @@ struct SkeletonLines: View {
             }
         }
         .onAppear {
-            guard !reduceMotion else { return }
+            guard !reduceMotion, PerfTest.oldAnimations else { return }
             withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { phase = true }
         }
     }

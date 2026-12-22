@@ -75,6 +75,8 @@ enum PerfTest {
         return URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
     }
 
+    nonisolated(unsafe) static var oldAnimations = false
+
     static func run(into dir: URL) async {
         setvbuf(stdout, nil, _IONBF, 0)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -188,33 +190,52 @@ enum PerfTest {
         await measure("scroll-long", limit: 100) { await scroll(main, steps: 260, by: 90) }
         check("scroll-long")
         await measure("scroll-fast", limit: 150) { await scroll(main, steps: 160, by: 700) }
-        // while a sync runs: progress, log lines and the text being read keep arriving
-        // – the text of a page of the very notebook on the screen
-        if var nb = model.notebook("perf-long-0") { nb.pages[1].status = .pending; model.receive(nb) }
-        readerScrollView(main)?.contentView.scroll(to: .zero)
-        await measure("reading-in-sight", limit: 100) {
-            for n in 1...30 {
-                model.publishPreview("perf-long-0", 1, String(repeating: "Text der gerade gelesen wird\n", count: n))
-                await pause(0.2)
+        // while a sync runs: progress, log lines and the text being read keep arriving – for the very
+        // notebook on the screen: some pages read, one being read, the others waiting
+        func reading(_ on: Bool) {
+            guard var nb = model.notebook("perf-long-0") else { return }
+            for i in 1..<nb.pages.count {
+                nb.pages[i].status = on && i < 40 ? .pending : .recognized
+                if on, i > 1, i < 40 { nb.pages[i].ocrText = nil } else if nb.pages[i].ocrText == nil { nb.pages[i].ocrText = "Text" }
             }
+            model.receive(nb)
         }
-        check("reading-in-sight")
-        await measure("scroll-during-sync", limit: 100) {
-            let noise = Task { @MainActor in
-                var n = 0
-                while !Task.isCancelled {
-                    model.publishPreview("perf-long-0", 1, String(repeating: "Text der gerade gelesen wird\n", count: 1 + n % 40))
-                    model.log.log(.sync, "Lauf \(n)")
-                    n += 1
-                    await pause(0.1)
+        for (name, old) in [("", false), ("-again", false), ("-old-animations", true)] {
+            oldAnimations = old
+            model.selectedNotebookID = "perf-001"
+            await pause(0.5)
+            model.selectedNotebookID = "perf-long-0"
+            reading(true)
+            await pause(1)
+            let p = sampler("reading" + name, 12, dir)
+            await pause(2.5)
+            await measure("reading-in-sight" + name, limit: 100) {
+                for n in 1...15 {
+                    model.publishPreview("perf-long-0", 1, String(repeating: "Text der gerade gelesen wird\n", count: n))
+                    await pause(0.2)
                 }
             }
-            await scroll(main, steps: 200, by: 90)
-            noise.cancel()
+            check("reading-in-sight" + name)
+            await measure("scroll-during-sync" + name, limit: 100) {
+                let noise = Task { @MainActor in
+                    var n = 0
+                    while !Task.isCancelled {
+                        model.publishPreview("perf-long-0", 1, String(repeating: "Text der gerade gelesen wird\n", count: 15 + n % 20))
+                        model.log.log(.sync, "Lauf \(n)")
+                        n += 1
+                        await pause(0.1)
+                    }
+                }
+                await scroll(main, steps: 200, by: 90)
+                noise.cancel()
+            }
+            check("scroll-during-sync" + name)
+            while p.isRunning { await pause(0.2) }
+            model.live.value = nil
+            reading(false)
+            await pause(0.5)
         }
-        if var nb = model.notebook("perf-long-0") { nb.pages[1].status = .recognized; model.receive(nb) }
-        model.live.value = nil
-        await pause(0.5)
+        oldAnimations = false
         check("scroll-fast")
         await measure("jump", limit: 200) {
             for p in [120, 3, 77, 149, 0] { model.scrollTarget = p; await pause(0.7); check("jump \(p)") }
