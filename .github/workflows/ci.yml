@@ -86,7 +86,9 @@ jobs:
           perl -e 'alarm 420; exec @ARGV' "$APP" --perf "$RUNNER_TEMP/perf" --enforce > "$RUNNER_TEMP/perf/perf.log" 2>&1
           RC=$?
           echo "exit=$RC" >> "$RUNNER_TEMP/perf/perf.log"
-          grep -E "^(perf|exit)" "$RUNNER_TEMP/perf/perf.log"
+          rm -rf "$SCRIBE_SYNC_HOME"
+          perl -e 'alarm 120; exec @ARGV' "$APP" --perf "$RUNNER_TEMP/perf" --first-visits > "$RUNNER_TEMP/perf/first-visits.log" 2>&1
+          grep -hE "^(perf|exit)" "$RUNNER_TEMP/perf/perf.log" "$RUNNER_TEMP/perf/first-visits.log"
           GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-files.sh "$RUNNER_TEMP/perf" perf || true
           rm -rf "$SCRIBE_SYNC_HOME"
           exit $RC

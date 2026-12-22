@@ -104,6 +104,24 @@ enum PerfTest {
         if let r = readerScrollView(main) {
             print("perf reader: \(r.convert(r.bounds, to: nil)) in \(main.frame.size), insets \(r.contentInsets.top), layout \(main.contentLayoutRect)")
         }
+        // a launch of its own: the first visit of each section, under the sampler and far enough apart to tell
+        // what belongs to which
+        if CommandLine.arguments.contains("--first-visits") {
+            let warmUp = sampler("warm-up", 1, dir)
+            while warmUp.isRunning { await pause(0.2) }
+            let watch = HangWatch()
+            for (name, s) in [("tasks", SidebarItem.tasks), ("learning", .learning), ("reading", .readingList), ("kindle", .kindleLibrary)] {
+                let p = sampler("visit-" + name, 5, dir)
+                await pause(2.5)
+                _ = watch.take()
+                model.sidebar = s
+                await pause(2)
+                let r = watch.take()
+                print("perf first visit of \(name): worst \(Int(r.worst)) ms (computing \(Int(r.cpu)) ms) at \(String(format: "%.1f", r.worstAt)) s, blocked \(Int(r.blocked)) ms")
+                while p.isRunning { await pause(0.2) }
+            }
+            exit(0)
+        }
         // the first clicks after the start, under the sampler
         let warmUp = sampler("warm-up", 1, dir)   // its own first start takes many seconds
         while warmUp.isRunning { await pause(0.2) }
