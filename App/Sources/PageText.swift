@@ -240,6 +240,7 @@ struct PageText: NSViewRepresentable {
         /// Heights by width: SwiftUI asks for the same few again and again.
         private var measured: [CGFloat: CGFloat] = [:]
         private var marked: [NSRange] = []
+        var probeWidth: CGFloat = 400
 
         static func make() -> TextView {
             // TextKit 1: exact heights at once, and these texts are short

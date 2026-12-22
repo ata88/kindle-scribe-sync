@@ -303,6 +303,13 @@ final class ReaderScrollView: NSScrollView {
             let before = items[i]
             items[i].set(c)
             if before.key != items[i].key || before.page?.vocabulary != items[i].page?.vocabulary { stale = true }
+            let sight = contentView.bounds
+            if let view = items[i].view, before.key != items[i].key, !isEdited(i),
+               items[i].y > sight.maxY || items[i].y + items[i].height < sight.minY {
+                // out of sight: built again when there is time
+                view.removeFromSuperview()
+                items[i].view = nil
+            }
             if let view = items[i].view {
                 show(items[i], in: view)
                 setHeight(i, view.height(for: contentWidth))

@@ -136,6 +136,7 @@ enum PerfTest {
             }
             exit(0)
         }
+        if CommandLine.arguments.contains("--text-probe") { await textProbe(main); exit(0) }
         // a launch of its own: scrolling through notebooks never shown before, full of corrections
         if CommandLine.arguments.contains("--first-scroll") {
             await firstScroll(model, main, dir)
@@ -294,6 +295,51 @@ enum PerfTest {
         speed("at the end")
         print("perf done, limits \(limitBroken ? "broken" : "kept")")
         exit(failed && CommandLine.arguments.contains("--enforce") ? 4 : 0)
+    }
+
+    /// Why text takes more lines in a window than measured outside of one.
+    private static func textProbe(_ main: NSWindow) async {
+        print("probe screen scale \(main.backingScaleFactor)")
+        let md = "# 3.4.26 Psalm 115\n- Gnade Budget lesen Kinder Weg Hoffnung heute Abend\n- [ ] Vertrauen gemeinsam Antwort Predigt Geduld\nGottes Wort Weg Gnade Hirte Gemeinde Frage Termin Anna Budget Vertrauen wichtig heute morgen (Joh 10,11-14).\n- hören Freude Ruhe Lied[?]"
+        guard case .text(let blocks)? = PageTextStyle.parts(md).first else { return }
+        let text = PageTextStyle.attributed(blocks)
+        func lines(_ m: NSLayoutManager, _ c: NSTextContainer) -> [String] {
+            m.ensureLayout(for: c)
+            var out: [String] = []
+            m.enumerateLineFragments(forGlyphRange: m.glyphRange(for: c)) { rect, used, _, glyphs, _ in
+                let chars = m.characterRange(forGlyphRange: glyphs, actualGlyphRange: nil)
+                out.append("\(String(format: "%.2f/%.2f/%.1f", used.width, rect.width, rect.height)) \((m.textStorage!.string as NSString).substring(with: chars).replacingOccurrences(of: "\n", with: "|"))")
+            }
+            return out
+        }
+        func show(_ name: String, _ v: PageText.TextView) {
+            guard let m = v.layoutManager, let c = v.textContainer else { print("probe \(name): no layout manager"); return }
+            print("probe \(name): height \(v.height(for: v.probeWidth)), container \(c.size.width) padding \(c.lineFragmentPadding), frame \(v.frame.size), manager \(type(of: m)), tracks \(c.widthTracksTextView), screen fonts \(m.responds(to: NSSelectorFromString("usesScreenFonts")) ? "\(m.value(forKey: "usesScreenFonts") ?? "-")" : "gone")")
+            for l in lines(m, c) { print("     \(l)") }
+        }
+        for width in [240, 391] as [CGFloat] {
+            let storage = NSTextStorage(attributedString: text), m = NSLayoutManager(), c = NSTextContainer(size: NSSize(width: width, height: .greatestFiniteMagnitude))
+            c.lineFragmentPadding = 0
+            m.addTextContainer(c); storage.addLayoutManager(m)
+            print("probe \(width) background"); for l in lines(m, c) { print("     \(l)") }
+            for plain in [false, true] {
+                let v = PageText.TextView.make()
+                v.probeWidth = width
+                if plain, let m = v.layoutManager, m.responds(to: NSSelectorFromString("setUsesScreenFonts:")) { m.setValue(false, forKey: "usesScreenFonts") }
+                v.show(text)
+                let tag = "\(width)\(plain ? " no screen fonts" : "")"
+                show("\(tag) alone", v)
+                v.frame = NSRect(x: 0, y: 0, width: width, height: v.height(for: width))
+                v.forget(); show("\(tag) framed", v)
+                main.contentView?.addSubview(v)
+                v.forget(); show("\(tag) in window", v)
+                await pause(0.3)
+                v.forget(); show("\(tag) drawn", v)
+                v.mark([NSRange(location: 20, length: 5)])
+                v.forget(); show("\(tag) marked", v)
+                v.removeFromSuperview()
+            }
+        }
     }
 
     /// Notebooks as they are after a while of use: corrected pages, learned words, sketches, unknown words. Each is
