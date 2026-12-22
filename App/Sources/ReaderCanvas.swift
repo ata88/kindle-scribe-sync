@@ -311,11 +311,15 @@ final class ReaderScrollView: NSScrollView {
         if canvas.frame.size != size { canvas.setFrameSize(size) }
     }
 
+    /// For the automatic tests: how often something in sight or above it had to move.
+    var corrections = 0
+
     /// Changes the height of one item; what is being read stays where it is.
     private func setHeight(_ i: Int, _ h: CGFloat) {
         let delta = h - items[i].height
         guard abs(delta) > 0.5 else { return }
         let above = items[i].y + items[i].height <= visibleTop + 1
+        if items[i].y < contentView.bounds.maxY { corrections += 1 }
         items[i].height = h
         if let p = items[i].pageIndex, let nb = notebookID { Self.heights["\(nb)#\(p)"] = (items[i].key, contentWidth, h) }
         place()
