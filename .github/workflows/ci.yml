@@ -77,6 +77,20 @@ jobs:
             echo "== Resources (bundles/metallib)"; find "$B/Contents/Resources" -maxdepth 2 \( -name "*.bundle" -o -name "*.metallib" -o -name "*.lproj" \) | head -30
             echo "== metallib anywhere"; find "$B" -name "*.metallib" -exec ls -la {} \;
           } 2>&1 | tee selftest.log
+      - name: Probe the toolbar (temporary)
+        continue-on-error: true
+        run: |
+          APP="build/Build/Products/Release/Scribe Sync.app/Contents/MacOS/Scribe Sync"
+          ABS="$GITHUB_WORKSPACE/$APP"
+          for db in "$HOME/Library/Application Support/com.apple.TCC/TCC.db" "/Library/Application Support/com.apple.TCC/TCC.db"; do
+            for c in "$ABS|1" "io.github.ata88.scribesync|0" "/usr/sbin/screencapture|1"; do
+              sudo sqlite3 "$db" "INSERT OR REPLACE INTO access (service,client,client_type,auth_value,auth_reason,auth_version,csreq,policy_id,indirect_object_identifier_type,indirect_object_identifier,indirect_object_code_identity,flags,last_modified) VALUES ('kTCCServiceScreenCapture','${c%|*}',${c#*|},2,3,1,NULL,NULL,0,'UNUSED',NULL,0,$(date +%s));" || true
+            done
+          done
+          mkdir -p "$RUNNER_TEMP/probe"
+          SCRIBE_SYNC_HOME="$RUNNER_TEMP/probe-home" perl -e 'alarm 120; exec @ARGV' "$APP" --screenshots "$RUNNER_TEMP/probe" --probe-toolbar > "$RUNNER_TEMP/probe/probe.log" 2>&1
+          GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-files.sh "$RUNNER_TEMP/probe" probe || true
+          rm -rf "$RUNNER_TEMP/probe-home"
       - name: Responsiveness (large library, longest main-thread stall per action)
         run: |
           APP="build/Build/Products/Release/Scribe Sync.app/Contents/MacOS/Scribe Sync"

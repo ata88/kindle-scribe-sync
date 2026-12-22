@@ -260,7 +260,7 @@ enum PerfTest {
     }
 
     /// The tallest document in the window that is not a list.
-    private static func readerScrollView(_ window: NSWindow) -> NSScrollView? {
+    static func readerScrollView(_ window: NSWindow) -> NSScrollView? {
         var found: [NSScrollView] = []
         func walk(_ v: NSView) {
             if let s = v as? NSScrollView, !(s.documentView is NSTableView), s.frame.width > 300 { found.append(s) }

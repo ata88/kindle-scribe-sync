@@ -37,6 +37,7 @@ struct ReaderView<Other: View>: View {
 private struct ReaderChrome: View {
     @Environment(AppModel.self) var model
     let notebook: NotebookRecord
+    @AppStorage("probeToolbar") private var probe = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -49,6 +50,7 @@ private struct ReaderChrome: View {
         .animation(.snappy, value: model.propagation)
         .navigationTitle(notebook.title)
         .navigationSubtitle(notebook.folderPath.joined(separator: " › "))
+        .toolbarBackground(probe ? .hidden : .automatic, for: .windowToolbar)
         .toolbar {
             ToolbarItemGroup {
                 Menu {
