@@ -75,14 +75,6 @@ enum PageTextStyle {
         return result
     }
 
-    /// Builds the pages of a notebook in the background, first ones first.
-    static func prepare(_ texts: [String]) async {
-        for t in texts {
-            if Task.isCancelled { return }
-            for case .text(let blocks) in parts(t) { _ = attributed(blocks, misspelled: []) }
-        }
-    }
-
     static let body = NSFont.systemFont(ofSize: 15)
     private static let lineSpacing: CGFloat = 4
     private static let plainStyle: NSParagraphStyle = { let s = NSMutableParagraphStyle(); s.lineSpacing = lineSpacing; return s }()

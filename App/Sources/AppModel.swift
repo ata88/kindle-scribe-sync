@@ -378,7 +378,11 @@ final class AppModel {
     var showSermonSettings = false
 
     // learning from corrections
-    private(set) var learning: LearningProfile = .empty
+    private(set) var learning: LearningProfile = .empty {
+        didSet { if learning.rules != oldValue.rules || learning.vocabulary != oldValue.vocabulary { learningVersion += 1 } }
+    }
+    /// Counts changes of the learned words and rules.
+    private(set) var learningVersion = 0
     var learningCategory: LearningCategory? = .overview
     /// After a correction: the same misreading on other pages, offered to fix there too.
     var propagation: Propagation?
