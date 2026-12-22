@@ -70,24 +70,19 @@ struct InfoRow: View {
     }
 }
 
-/// Placeholder lines that gently pulse while a page is being read.
+/// Placeholder lines of a page not read yet. They stand still: animated, each would make the main thread
+/// wait for the graphics chip on every frame, and the model keeps that one busy.
 struct SkeletonLines: View {
     var lines = 5
-    @State private var phase = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(0..<lines, id: \.self) { i in
                 RoundedRectangle(cornerRadius: 4)
-                    .fill(Color.secondary.opacity(phase ? 0.10 : 0.18))
+                    .fill(Color.secondary.opacity(0.14))
                     .frame(height: 11)
                     .frame(maxWidth: i == lines - 1 ? 260 : .infinity, alignment: .leading)
             }
-        }
-        .onAppear {
-            guard !reduceMotion, PerfTest.oldAnimations else { return }
-            withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { phase = true }
         }
     }
 }

@@ -370,13 +370,10 @@ struct PendingPageView: View {
                 Text(text).font(Theme.bodyFont).lineSpacing(Theme.bodyLineSpacing)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                // the system's own spinner: it turns without the app drawing anything
+                // The system's own spinner. No endless SwiftUI animation here or in the waiting pages: a
+                // notebook being read has dozens of them, and scrolling through it stood still for seconds.
                 HStack(spacing: 6) {
-                    if PerfTest.oldAnimations {
-                        Image(systemName: "sparkles").symbolEffect(.pulse)
-                    } else {
-                        ProgressView().controlSize(.mini)
-                    }
+                    ProgressView().controlSize(.mini)
                     Text(L("Die KI liest diese Seite …"))
                 }
                 .font(.caption).foregroundStyle(Theme.accent)

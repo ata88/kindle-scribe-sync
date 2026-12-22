@@ -75,8 +75,6 @@ enum PerfTest {
         return URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
     }
 
-    nonisolated(unsafe) static var oldAnimations = false
-
     static func run(into dir: URL) async {
         setvbuf(stdout, nil, _IONBF, 0)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -200,8 +198,7 @@ enum PerfTest {
             }
             model.receive(nb)
         }
-        for (name, old) in [("", false), ("-again", false), ("-old-animations", true)] {
-            oldAnimations = old
+        for name in ["", "-again"] {
             model.selectedNotebookID = "perf-001"
             await pause(0.5)
             model.selectedNotebookID = "perf-long-0"
@@ -235,7 +232,6 @@ enum PerfTest {
             reading(false)
             await pause(0.5)
         }
-        oldAnimations = false
         check("scroll-fast")
         await measure("jump", limit: 200) {
             for p in [120, 3, 77, 149, 0] { model.scrollTarget = p; await pause(0.7); check("jump \(p)") }
