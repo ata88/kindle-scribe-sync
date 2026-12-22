@@ -1,0 +1,18 @@
+perf library: 121 notebooks, 1162 pages
+perf speed at the start: 29 ms
+perf reader: (569.0, 0.0, 439.0, 661.0) in (1008.0, 661.0), insets 52.0, layout (0.0, 0.0, 1008.0, 609.0)
+perf learned: 38 rules, 3 words
+perf 0, first way down: worst 63 ms, >16 ms 19x, >50 ms 2x, >100 ms 0x, hitches 19 ms per second, 0 heights corrected in sight
+perf 0, up again: worst 44 ms, >16 ms 6x, >50 ms 0x, >100 ms 0x, hitches 7 ms per second, 6 heights corrected in sight
+perf 0, down again: worst 42 ms, >16 ms 9x, >50 ms 0x, >100 ms 0x, hitches 9 ms per second, 0 heights corrected in sight
+perf 1 under the pointer, first way down: worst 108 ms, >16 ms 29x, >50 ms 6x, >100 ms 1x, hitches 46 ms per second, 0 heights corrected in sight
+perf 1 under the pointer, up again: worst 44 ms, >16 ms 16x, >50 ms 0x, >100 ms 0x, hitches 15 ms per second, 6 heights corrected in sight
+perf 1 under the pointer, down again: worst 49 ms, >16 ms 20x, >50 ms 0x, >100 ms 0x, hitches 23 ms per second, 0 heights corrected in sight
+perf 2 with original, first way down: worst 53 ms, >16 ms 20x, >50 ms 2x, >100 ms 0x, hitches 19 ms per second, 0 heights corrected in sight
+perf 2 with original, up again: worst 46 ms, >16 ms 12x, >50 ms 0x, >100 ms 0x, hitches 9 ms per second, 4 heights corrected in sight
+perf 2 with original, down again: worst 61 ms, >16 ms 19x, >50 ms 1x, >100 ms 0x, hitches 15 ms per second, 0 heights corrected in sight
+perf 2: LAYOUT item 13 is 1094 high, its content 1006
+perf 3 with original under the pointer, first way down: worst 50 ms, >16 ms 29x, >50 ms 1x, >100 ms 0x, hitches 20 ms per second, 0 heights corrected in sight
+perf 3 with original under the pointer, up again: worst 88 ms, >16 ms 27x, >50 ms 7x, >100 ms 0x, hitches 41 ms per second, 3 heights corrected in sight
+perf 3 with original under the pointer, down again: worst 38 ms, >16 ms 19x, >50 ms 0x, >100 ms 0x, hitches 11 ms per second, 0 heights corrected in sight
+perf 3: LAYOUT item 11 is 1411 high, its content 1538
