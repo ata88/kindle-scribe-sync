@@ -7,22 +7,27 @@ import SwiftUI
 /// scroll is handled either – from about 100 ms it feels sluggish, from two seconds macOS
 /// shows the beachball.
 final class HangWatch: @unchecked Sendable {
-    struct Result { var worst = 0.0; var over50 = 0; var over100 = 0; var over250 = 0; var blocked = 0.0; var worstAt = 0.0 }
+    /// `cpu` is what the main thread itself computed during its busiest stall. Unlike the waiting time it does
+    /// not depend on how busy the machine is, or on the emulated graphics of a virtual one.
+    struct Result { var cpu = 0.0; var worst = 0.0; var over50 = 0; var over100 = 0; var over250 = 0; var blocked = 0.0; var worstAt = 0.0 }
     private let lock = NSLock()
     private var result = Result()
     private var stalls: [Double] = []
     private var running = true
     private var began = DispatchTime.now()
 
-    init() {
+    @MainActor init() {
+        let main = pthread_mach_thread_np(pthread_self())
         let t = Thread { [self] in
             while lock.withLock({ running }) {
-                let t0 = DispatchTime.now()
+                let t0 = DispatchTime.now(), c0 = Self.cpu(main)
                 let answered = DispatchSemaphore(value: 0)
                 DispatchQueue.main.async { answered.signal() }
                 answered.wait()
                 let ms = Double(DispatchTime.now().uptimeNanoseconds - t0.uptimeNanoseconds) / 1e6
+                let cpu = Self.cpu(main) - c0
                 lock.withLock {
+                    result.cpu = max(result.cpu, cpu)
                     if ms > result.worst {
                         result.worst = ms
                         result.worstAt = Double(t0.uptimeNanoseconds &- began.uptimeNanoseconds) / 1e9
@@ -37,6 +42,18 @@ final class HangWatch: @unchecked Sendable {
         }
         t.qualityOfService = .userInteractive
         t.start()
+    }
+
+    /// Milliseconds a thread has computed so far.
+    private static func cpu(_ thread: thread_act_t) -> Double {
+        var info = thread_basic_info()
+        var count = mach_msg_type_number_t(MemoryLayout<thread_basic_info>.size / MemoryLayout<integer_t>.size)
+        let ok = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { thread_info(thread, thread_flavor_t(THREAD_BASIC_INFO), $0, &count) }
+        }
+        guard ok == KERN_SUCCESS else { return 0 }
+        return Double(info.user_time.seconds + info.system_time.seconds) * 1000
+            + Double(info.user_time.microseconds + info.system_time.microseconds) / 1000
     }
 
     /// The numbers since the last call.
@@ -88,25 +105,28 @@ enum PerfTest {
             print("perf reader: \(r.convert(r.bounds, to: nil)) in \(main.frame.size), insets \(r.contentInsets.top), layout \(main.contentLayoutRect)")
         }
         // the first clicks after the start, under the sampler
-        let first = sampler("first", 9, dir)
-        await pause(5)   // it takes a while to attach
+        let warmUp = sampler("warm-up", 1, dir)   // its own first start takes many seconds
+        while warmUp.isRunning { await pause(0.2) }
+        let first = sampler("first", 6, dir)
+        await pause(2.5)   // it takes a while to attach
         for i in 100..<106 { model.selectedNotebookID = id(i); await pause(0.35) }
         while first.isRunning { await pause(0.2) }
 
         let watch = HangWatch()
         var limitBroken = false
-        // The virtual machines in CI are slow and vary by a factor of three: what is over a limit is printed,
-        // but only what users would certainly feel again fails the build – 1.5.2 was at 1000 to 9500 ms.
+        // The virtual machines in CI vary by a factor of three in what a stall lasts – over a limit it is only
+        // printed. The build fails when the main thread computes for longer than half a second in one go
+        // (1.5.2: up to 9500 ms) or stands still for three seconds, whatever the reason.
         var failed = false
-        func measure(_ name: String, limit: Double, unbearable: Double = 700, _ body: () async -> Void) async {
+        func measure(_ name: String, limit: Double, _ body: () async -> Void) async {
             await pause(0.6)
             _ = watch.take()
             await body()
             let r = watch.take()
             let ok = r.worst <= limit
             if !ok { limitBroken = true }
-            if r.worst > unbearable { failed = true }
-            print("perf \(name): worst \(Int(r.worst)) ms at \(String(format: "%.1f", r.worstAt)) s, >50 ms \(r.over50)x, >100 ms \(r.over100)x, >250 ms \(r.over250)x, blocked \(Int(r.blocked)) ms\(ok ? "" : "  OVER LIMIT \(Int(limit)) ms")")
+            if r.cpu > 500 || r.worst > 3000 { failed = true }
+            print("perf \(name): worst \(Int(r.worst)) ms (computing \(Int(r.cpu)) ms) at \(String(format: "%.1f", r.worstAt)) s, >50 ms \(r.over50)x, >100 ms \(r.over100)x, >250 ms \(r.over250)x, blocked \(Int(r.blocked)) ms\(ok ? "" : "  OVER LIMIT \(Int(limit)) ms")\(r.cpu > 500 || r.worst > 3000 ? "  FAILED" : "")")
         }
 
         /// One part of a measurement, printed when it alone was noticeable.
@@ -139,8 +159,7 @@ enum PerfTest {
         check("switch-fast")
         // the first visit builds each view, after that it has to be quick
         for name in ["sidebar", "sidebar-again"] {
-          // the Kindle library starts the web engine once: up to 800 ms here, and only macOS could change that
-          await measure(name, limit: 250, unbearable: name == "sidebar" ? 1500 : 700) {
+          await measure(name, limit: 250) {
             for s in [SidebarItem.recent, .tasks, .review, .learning, .all, .kindleLibrary, .readingList, .folder("Arbeit"), .all] {
                 await step("\(s)") { model.sidebar = s; await pause(0.4) }
             }
