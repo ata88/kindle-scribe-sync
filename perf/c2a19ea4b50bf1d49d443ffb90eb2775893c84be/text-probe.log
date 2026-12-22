@@ -1,0 +1,216 @@
+perf library: 113 notebooks, 1050 pages
+perf speed at the start: 28 ms
+perf reader: (569.0, 0.0, 439.0, 661.0) in (1008.0, 661.0), insets 52.0, layout (0.0, 0.0, 1008.0, 609.0)
+probe screen scale 1.0
+probe 240.0 background
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 alone: height 158.0, container 400.0 padding 0.0, frame (400.0, 14.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/400.00/30.0 3.4.26 Psalm 115|
+     397.83/400.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute Abend|
+     338.96/400.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/400.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/400.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/400.00/22.0 10,11-14).|
+     197.58/400.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 framed: height 224.0, container 240.0 padding 0.0, frame (240.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 in window: height 224.0, container 240.0 padding 0.0, frame (240.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 drawn: height 224.0, container 240.0 padding 0.0, frame (240.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 marked: height 224.0, container 240.0 padding 0.0, frame (240.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 no screen fonts alone: height 158.0, container 400.0 padding 0.0, frame (400.0, 14.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/400.00/30.0 3.4.26 Psalm 115|
+     397.83/400.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute Abend|
+     338.96/400.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/400.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/400.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/400.00/22.0 10,11-14).|
+     197.58/400.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 no screen fonts framed: height 224.0, container 240.0 padding 0.0, frame (240.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 no screen fonts in window: height 224.0, container 240.0 padding 0.0, frame (240.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 no screen fonts drawn: height 224.0, container 240.0 padding 0.0, frame (240.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 240.0 no screen fonts marked: height 224.0, container 240.0 padding 0.0, frame (240.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/240.00/30.0 3.4.26 Psalm 115|
+     240.00/240.00/22.0 •	Gnade Budget lesen Kinder Weg 
+     155.91/240.00/22.0 Hoffnung heute Abend|
+     236.18/240.00/22.0 ￼	Vertrauen gemeinsam Antwort 
+     102.78/240.00/22.0 Predigt Geduld|
+     207.87/240.00/22.0 Gottes Wort Weg Gnade Hirte 
+     206.33/240.00/22.0 Gemeinde Frage Termin Anna 
+     220.80/240.00/22.0 Budget Vertrauen wichtig heute 
+     156.25/240.00/22.0 morgen (Joh 10,11-14).|
+     197.58/240.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 background
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 alone: height 158.0, container 400.0 padding 0.0, frame (400.0, 14.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/400.00/30.0 3.4.26 Psalm 115|
+     397.83/400.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute Abend|
+     338.96/400.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/400.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/400.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/400.00/22.0 10,11-14).|
+     197.58/400.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 framed: height 180.0, container 391.0 padding 0.0, frame (391.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 in window: height 180.0, container 391.0 padding 0.0, frame (391.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 drawn: height 180.0, container 391.0 padding 0.0, frame (391.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 marked: height 180.0, container 391.0 padding 0.0, frame (391.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 no screen fonts alone: height 158.0, container 400.0 padding 0.0, frame (400.0, 14.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/400.00/30.0 3.4.26 Psalm 115|
+     397.83/400.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute Abend|
+     338.96/400.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/400.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/400.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/400.00/22.0 10,11-14).|
+     197.58/400.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 no screen fonts framed: height 180.0, container 391.0 padding 0.0, frame (391.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 no screen fonts in window: height 180.0, container 391.0 padding 0.0, frame (391.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 no screen fonts drawn: height 180.0, container 391.0 padding 0.0, frame (391.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
+probe 391.0 no screen fonts marked: height 180.0, container 391.0 padding 0.0, frame (391.0, 158.0), manager NSLayoutManager, tracks false, screen fonts 0
+     174.77/391.00/30.0 3.4.26 Psalm 115|
+     353.15/391.00/22.0 •	Gnade Budget lesen Kinder Weg Hoffnung heute 
+     44.69/391.00/22.0 Abend|
+     338.96/391.00/22.0 ￼	Vertrauen gemeinsam Antwort Predigt Geduld|
+     375.26/391.00/22.0 Gottes Wort Weg Gnade Hirte Gemeinde Frage Termin 
+     350.72/391.00/22.0 Anna Budget Vertrauen wichtig heute morgen (Joh 
+     65.27/391.00/22.0 10,11-14).|
+     197.58/391.00/18.0 •	hören Freude Ruhe Lied[?]
