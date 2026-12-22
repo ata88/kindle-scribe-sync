@@ -77,6 +77,18 @@ enum PerfTest {
         return URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
     }
 
+    /// In the test: says when one piece of work on the main thread took longer than a frame.
+    static func timed<T>(_ name: String, _ body: () -> T) -> T {
+        guard requested else { return body() }
+        let t0 = DispatchTime.now()
+        defer {
+            let ms = Double(DispatchTime.now().uptimeNanoseconds - t0.uptimeNanoseconds) / 1e6
+            if ms > 16 { print("     \(name): \(Int(ms)) ms") }
+        }
+        return body()
+    }
+    private static let requested = requestedDirectory != nil
+
     static func run(into dir: URL) async {
         setvbuf(stdout, nil, _IONBF, 0)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -296,7 +308,7 @@ enum PerfTest {
         let watch = HangWatch()
         func report(_ name: String, _ seconds: Double, _ corrections: Int) {
             let r = watch.take()
-            print("perf \(name): worst \(Int(r.worst)) ms, >16 ms \(r.over16)x, >50 ms \(r.over50)x, >100 ms \(r.over100)x, "
+            print("perf \(name): worst \(Int(r.worst)) ms (computing \(Int(r.cpu)) ms) at \(String(format: "%.1f", r.worstAt)) s, >16 ms \(r.over16)x, >50 ms \(r.over50)x, >100 ms \(r.over100)x, "
                   + "hitches \(Int(r.hitch / max(0.1, seconds))) ms per second, \(corrections) heights corrected in sight")
         }
         for n in 0..<5 {

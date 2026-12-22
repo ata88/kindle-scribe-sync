@@ -20,7 +20,9 @@ final class KnownWords: @unchecked Sendable {
                                                         inSpellDocumentWithTag: 0, wordCount: nil)
             return r.location == NSNotFound
         }
-        // the spell checker belongs to the main thread; learning runs in the background
+        // the spell checker belongs to the main thread; learning runs in the background and lets everything
+        // the user does go first
+        if !Thread.isMainThread { UserActivity.shared.giveWay(atMost: 3) }
         let known = Thread.isMainThread ? check() : DispatchQueue.main.sync(execute: check)
         lock.withLock { cache[key] = known }
         return known

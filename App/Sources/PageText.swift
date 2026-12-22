@@ -56,13 +56,12 @@ enum PageTextStyle {
         let c = NSCache<KeyBox, NSAttributedString>(); c.countLimit = 1000; return c
     }()
 
-    static func attributed(_ blocks: [MDBlock], misspelled: Set<String>) -> NSAttributedString {
-        // only the words on this page matter
-        let key = KeyBox(Key(blocks: blocks, misspelled: misspelled))
+    static func attributed(_ blocks: [MDBlock]) -> NSAttributedString {
+        let key = KeyBox(Key(blocks: blocks, misspelled: []))
         if let hit = cache.object(forKey: key) { return hit }
         let out = NSMutableAttributedString()
         for (i, block) in blocks.enumerated() {
-            let p = paragraph(block, misspelled: misspelled)
+            let p = paragraph(block)
             out.append(p)
             guard i < blocks.count - 1 else { break }
             // the line break belongs to its line: an empty line is as high as a line of text
@@ -75,6 +74,20 @@ enum PageTextStyle {
         return result
     }
 
+    private final class RangesBox { let value: [NSRange]; init(_ v: [NSRange]) { value = v } }
+    private static let marksCache: NSCache<KeyBox, RangesBox> = { let c = NSCache<KeyBox, RangesBox>(); c.countLimit = 1000; return c }()
+
+    /// Where the unknown words stand in the text of `attributed`.
+    static func marks(_ blocks: [MDBlock], misspelled: Set<String>) -> [NSRange] {
+        guard !misspelled.isEmpty else { return [] }
+        let key = KeyBox(Key(blocks: blocks, misspelled: misspelled))
+        if let hit = marksCache.object(forKey: key) { return hit.value }
+        let plain = attributed(blocks).string
+        let found = plain.matches(of: TextPattern.word).filter { misspelled.contains(plain[$0.range].lowercased()) }.map { NSRange($0.range, in: plain) }
+        marksCache.setObject(RangesBox(found), forKey: key)
+        return found
+    }
+
     static let body = NSFont.systemFont(ofSize: 15)
     private static let lineSpacing: CGFloat = 4
     private static let plainStyle: NSParagraphStyle = { let s = NSMutableParagraphStyle(); s.lineSpacing = lineSpacing; return s }()
@@ -82,7 +95,7 @@ enum PageTextStyle {
         NSFont(descriptor: f.fontDescriptor.withSymbolicTraits(f.fontDescriptor.symbolicTraits.union(trait)), size: f.pointSize) ?? f
     }
 
-    private static func paragraph(_ block: MDBlock, misspelled: Set<String>) -> NSAttributedString {
+    private static func paragraph(_ block: MDBlock) -> NSAttributedString {
         let style = NSMutableParagraphStyle()
         style.lineSpacing = lineSpacing
         switch block {
@@ -90,11 +103,11 @@ enum PageTextStyle {
             style.paragraphSpacingBefore = level == 1 ? 6 : 4
             let font = level == 1 ? NSFont.systemFont(ofSize: 22, weight: .bold)
                 : NSFont.systemFont(ofSize: level == 2 ? 18 : 16, weight: .semibold)
-            return inline(text, font: font, color: .labelColor, style: style, misspelled: misspelled)
+            return inline(text, font: font, color: .labelColor, style: style)
         case .paragraph(let text):
-            return inline(text, font: body, color: .labelColor, style: style, misspelled: misspelled)
+            return inline(text, font: body, color: .labelColor, style: style)
         case .quote(let text):
-            return inline(text, font: body, color: .secondaryLabelColor, style: style, misspelled: misspelled)
+            return inline(text, font: body, color: .secondaryLabelColor, style: style)
         case .item(let indent, let marker, let text, let line):
             let left = CGFloat(indent) * 20
             var width: CGFloat = 16
@@ -125,7 +138,7 @@ enum PageTextStyle {
             style.firstLineHeadIndent = left
             style.headIndent = left + width
             style.tabStops = [NSTextTab(textAlignment: .left, location: left + width)]
-            head.append(inline(text, font: body, color: color, style: style, misspelled: misspelled))
+            head.append(inline(text, font: body, color: color, style: style))
             if done {
                 head.addAttributes([.strikethroughStyle: NSUnderlineStyle.single.rawValue, .strikethroughColor: NSColor.secondaryLabelColor],
                                    range: NSRange(location: 2, length: max(0, head.length - 2)))
@@ -153,7 +166,7 @@ enum PageTextStyle {
     private static let checked = symbol("checkmark.square.fill", .white, NSColor(Theme.accent))   // tick, box
 
     /// **bold**, *italic*, `code`, Bible references, uncertain and unknown words.
-    private static func inline(_ text: String, font: NSFont, color: NSColor, style: NSParagraphStyle, misspelled: Set<String>) -> NSAttributedString {
+    private static func inline(_ text: String, font: NSFont, color: NSColor, style: NSParagraphStyle) -> NSAttributedString {
         let out = NSMutableAttributedString()
         func add(_ s: Substring, _ font: NSFont) {
             guard !s.isEmpty else { return }
@@ -180,12 +193,6 @@ enum PageTextStyle {
         let all = NSRange(location: 0, length: out.length)
         out.addAttributes([.foregroundColor: color, .paragraphStyle: style], range: all)
         let plain = out.string
-        if !misspelled.isEmpty {
-            for m in plain.matches(of: TextPattern.word) where misspelled.contains(plain[m.range].lowercased()) {
-                out.addAttributes([.underlineStyle: NSUnderlineStyle([.single, .patternDot]).rawValue, .underlineColor: NSColor.systemRed],
-                                  range: NSRange(m.range, in: plain))
-            }
-        }
         if plain.contains(where: \.isNumber) {
             for ref in BibleRefs.find(in: plain) {
                 guard let url = BibleLinks.url(for: ref.ref) else { continue }
@@ -232,6 +239,7 @@ struct PageText: NSViewRepresentable {
         var tick: ((Int) -> Void)?
         /// Heights by width: SwiftUI asks for the same few again and again.
         private var measured: [CGFloat: CGFloat] = [:]
+        private var marked: [NSRange] = []
 
         static func make() -> TextView {
             // TextKit 1: exact heights at once, and these texts are short
@@ -252,10 +260,29 @@ struct PageText: NSViewRepresentable {
         }
         func show(_ text: NSAttributedString) {
             guard let textStorage, !textStorage.isEqual(to: text) else { return }
+            mark([])
             textStorage.setAttributedString(text)
             measured = [:]
             needsDisplay = true
         }
+
+        /// A red dotted line under the words the dictionary does not know. Only drawn on top: as part of the
+        /// text it changed where lines break, and pages grew while they were read.
+        func mark(_ ranges: [NSRange]) {
+            guard ranges != marked, let layoutManager, let length = textStorage?.length else { return }
+            for r in marked where NSMaxRange(r) <= length {
+                layoutManager.removeTemporaryAttribute(.underlineStyle, forCharacterRange: r)
+                layoutManager.removeTemporaryAttribute(.underlineColor, forCharacterRange: r)
+            }
+            for r in ranges where NSMaxRange(r) <= length {
+                layoutManager.addTemporaryAttributes([.underlineStyle: NSUnderlineStyle([.single, .patternDot]).rawValue,
+                                                      .underlineColor: NSColor.systemRed], forCharacterRange: r)
+            }
+            marked = ranges
+        }
+
+        /// For the automatic tests: measure again.
+        func forget() { measured = [:] }
 
         func height(for width: CGFloat) -> CGFloat {
             if let known = measured[width] { return known }

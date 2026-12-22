@@ -11,7 +11,7 @@ struct PageContent: Equatable {
     /// "Page 2" above the text.
     let labels: Bool
     /// Version of the learned words and rules – pages check their spelling again when it changes.
-    let vocabulary: Int
+    var vocabulary: Int
     let highlighted: Bool
 }
 
@@ -48,8 +48,8 @@ enum PageLayout {
         var heights: [CGFloat] = []
         for part in PageTextStyle.parts(page.text) {
             switch part {
-            case .text(let blocks): heights.append(textHeight(PageTextStyle.attributed(blocks, misspelled: []), width: width))
-            case .quote(let blocks): heights.append(textHeight(PageTextStyle.attributed(blocks, misspelled: []), width: width - quote))
+            case .text(let blocks): heights.append(textHeight(PageTextStyle.attributed(blocks), width: width))
+            case .quote(let blocks): heights.append(textHeight(PageTextStyle.attributed(blocks), width: width - quote))
             case .figure(let id): heights.append(figure(page.figures.first { $0.id == id }, width: width).height)
             case .gap: heights.append(blank)
             case .table: return nil
@@ -104,7 +104,7 @@ enum PageLooks {
         let look = PageLook(misspelled: words, suggestions: suggestions(in: text, misspelled: words, profile: profile))
         for part in PageTextStyle.parts(text) {
             switch part {
-            case .text(let blocks), .quote(let blocks): _ = PageTextStyle.attributed(blocks, misspelled: words)
+            case .text(let blocks), .quote(let blocks): _ = PageTextStyle.marks(blocks, misspelled: words)
             default: break
             }
         }
@@ -177,6 +177,9 @@ final class HostedRow: NSView, ReaderRow {
             DispatchQueue.main.async { self?.reported(size) }
         }
     }
+
+    /// For the automatic tests: measure again.
+    func forget() { measured = nil }
 
     private func reported(_ size: CGSize) {
         // a report from before the last change of width says nothing any more
@@ -353,45 +356,101 @@ struct FigureView: NSViewRepresentable {
     }
 }
 
-/// Small capsule above a page ("corrected", "3 hints" …), drawn directly.
-final class PillButton: NSButton {
-    private let label: NSAttributedString
-    private let symbol: NSImage?
+/// Small capsule above a page ("corrected", "3 hints" …). A picture drawn once per text: symbols are slow
+/// to draw, and every page has some.
+final class PillButton: NSView {
+    private let text: String, symbol: String
     private let tint: NSColor
     private let pressed: ((PillButton) -> Void)?
-    private static let font = NSFont.systemFont(ofSize: NSFont.preferredFont(forTextStyle: .caption1).pointSize, weight: .medium)
+    private var down = false { didSet { if down != oldValue { needsDisplay = true } } }
 
-    init(_ text: String, symbol name: String, tint: NSColor, help: String? = nil, pressed: ((PillButton) -> Void)? = nil) {
+    private static let font = NSFont.systemFont(ofSize: NSFont.preferredFont(forTextStyle: .caption1).pointSize, weight: .medium)
+    private static var pictures: [String: CGImage] = [:]
+    private static var sizes: [String: NSSize] = [:]
+
+    init(_ text: String, symbol: String, tint: NSColor, help: String? = nil, pressed: ((PillButton) -> Void)? = nil) {
+        self.text = text
+        self.symbol = symbol
         self.tint = tint
         self.pressed = pressed
-        label = NSAttributedString(string: text, attributes: [.font: Self.font, .foregroundColor: tint])
-        symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: Self.font.pointSize, weight: .medium, scale: .small).applying(.init(paletteColors: [tint])))
         super.init(frame: .zero)
-        isBordered = false
-        title = text   // for VoiceOver
+        wantsLayer = true
+        layerContentsRedrawPolicy = .onSetNeedsDisplay
         toolTip = help
-        target = self
-        action = #selector(press)
-        if pressed == nil { setAccessibilityRole(.staticText); refusesFirstResponder = true }
-        let icon = symbol.map { $0.size.width + 4 } ?? 0
-        frame.size = NSSize(width: ceil(label.size().width + icon) + 14, height: ceil(label.size().height) + 4)
+        setAccessibilityElement(true)
+        setAccessibilityRole(pressed == nil ? .staticText : .button)
+        setAccessibilityLabel(text)
+        if pressed == nil { setAccessibilityValue(text) }
+        let key = symbol + "|" + text
+        if let known = Self.sizes[key] {
+            frame.size = known
+        } else {
+            let words = self.label.size(), sign = self.icon?.size.width ?? -4
+            frame.size = NSSize(width: ceil(words.width + sign) + 4 + 14, height: ceil(words.height) + 4)
+            Self.sizes[key] = frame.size
+        }
     }
     @available(*, unavailable) required init?(coder: NSCoder) { fatalError() }
 
-    @objc private func press() { pressed?(self) }
+    private var label: NSAttributedString { NSAttributedString(string: text, attributes: [.font: Self.font, .foregroundColor: tint]) }
+    private var icon: NSImage? {
+        NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: Self.font.pointSize, weight: .medium, scale: .small).applying(.init(paletteColors: [tint])))
+    }
 
-    override func draw(_ dirtyRect: NSRect) {
-        tint.withAlphaComponent(isHighlighted && pressed != nil ? 0.24 : 0.12).setFill()
-        NSBezierPath(roundedRect: bounds, xRadius: bounds.height / 2, yRadius: bounds.height / 2).fill()
+    override var wantsUpdateLayer: Bool { true }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        needsDisplay = true
+    }
+
+    override func updateLayer() {
+        let scale = window?.backingScaleFactor ?? 2
+        let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+        let key = "\(symbol)|\(text)|\(dark)|\(scale)|\(down)"
+        if Self.pictures[key] == nil {
+            if Self.pictures.count > 400 { Self.pictures = [:] }
+            effectiveAppearance.performAsCurrentDrawingAppearance { Self.pictures[key] = picture(scale) }
+        }
+        layer?.contentsScale = scale
+        layer?.contents = Self.pictures[key]
+    }
+
+    private func picture(_ scale: CGFloat) -> CGImage? {
+        let size = bounds.size
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data: nil, width: Int(size.width * scale), height: Int(size.height * scale), bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) else { return nil }
+        ctx.scaleBy(x: scale, y: scale)
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: false)
+        tint.withAlphaComponent(down ? 0.24 : 0.12).setFill()
+        NSBezierPath(roundedRect: NSRect(origin: .zero, size: size), xRadius: size.height / 2, yRadius: size.height / 2).fill()
         var x: CGFloat = 7
-        if let symbol {
-            symbol.draw(in: NSRect(x: x, y: ((bounds.height - symbol.size.height) / 2).rounded(), width: symbol.size.width, height: symbol.size.height),
-                        from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
-            x += symbol.size.width + 4
+        if let icon {
+            icon.draw(in: NSRect(x: x, y: ((size.height - icon.size.height) / 2).rounded(), width: icon.size.width, height: icon.size.height))
+            x += icon.size.width + 4
         }
         label.draw(at: NSPoint(x: x, y: 2))
+        return ctx.makeImage()
     }
+
+    // MARK: a button as any other
+
+    override func mouseDown(with event: NSEvent) { if pressed == nil { super.mouseDown(with: event) } else { down = true } }
+    override func mouseUp(with event: NSEvent) {
+        guard down else { return super.mouseUp(with: event) }
+        down = false
+        if bounds.contains(convert(event.locationInWindow, from: nil)) { pressed?(self) }
+    }
+    override func accessibilityPerformPress() -> Bool { pressed?(self); return pressed != nil }
+    override var acceptsFirstResponder: Bool { pressed != nil && NSApp.isFullKeyboardAccessEnabled }
+    override var canBecomeKeyView: Bool { acceptsFirstResponder }
+    override func keyDown(with event: NSEvent) { if event.keyCode == 49, let pressed { pressed(self) } else { super.keyDown(with: event) } }
+    override var focusRingMaskBounds: NSRect { bounds }
+    override func drawFocusRingMask() { NSBezierPath(roundedRect: bounds, xRadius: bounds.height / 2, yRadius: bounds.height / 2).fill() }
 }
 
 private final class ActionItem: NSMenuItem {
@@ -453,6 +512,10 @@ final class PageView: NSView, ReaderRow {
         guard new != content else { return }
         let old = content
         content = new
+        // only the learned words changed: the look comes when it is ready
+        var same = new
+        same.vocabulary = old.vocabulary
+        if same == old { return }
         if let known = PageLooks.known(new.page.text, vocabulary: new.vocabulary) { look = known }
         else if new.page.text != old.page.text { look = PageLook() }
         if new.highlighted != old.highlighted { showHighlight() }
@@ -465,10 +528,12 @@ final class PageView: NSView, ReaderRow {
     /// Spelling and suggestions are ready. The text stays as high as it was.
     func applyLook() {
         guard let known = PageLooks.known(page.text, vocabulary: content.vocabulary), known != look else { return }
+        let before = height(for: bounds.width)
         look = known
         buildParts()
         buildHeader()
         arrange()
+        if height(for: bounds.width) != before { resized?() }   // a table: its cells are laid out again
     }
 
     // MARK: body
@@ -548,7 +613,8 @@ final class PageView: NSView, ReaderRow {
     }
 
     private func show(_ blocks: [MDBlock], in view: PageText.TextView) {
-        view.show(PageTextStyle.attributed(blocks, misspelled: look.misspelled))
+        view.show(PageTextStyle.attributed(blocks))
+        view.mark(PageTextStyle.marks(blocks, misspelled: look.misspelled))
         view.edit = { [weak self] in self?.startEditing() }
     }
 
@@ -704,6 +770,18 @@ final class PageView: NSView, ReaderRow {
 
     func height(for width: CGFloat) -> CGFloat {
         ceil(PageLayout.total(body: PageLayout.stacked(parts.map { $0.view.height(for: width) }), isLast: content.isLast))
+    }
+
+    /// For the automatic tests: the parts that are not as high as they were taken to be.
+    func wrongParts() -> [String] {
+        parts.enumerated().compactMap { i, p in
+            let before = p.view.height(for: bounds.width)
+            (p.view as? PageText.TextView)?.forget()
+            (p.view as? QuoteRow)?.text.forget()
+            (p.view as? HostedRow)?.forget()
+            let now = p.view.height(for: bounds.width)
+            return now == before ? nil : "part \(i) \(type(of: p.view)) \(Int(before)) → \(Int(now))"
+        }
     }
 
     override func setFrameSize(_ newSize: NSSize) {

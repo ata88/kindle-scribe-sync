@@ -207,9 +207,9 @@ struct BlockStack: View {
     @ViewBuilder private func view(for part: PageTextStyle.Part) -> some View {
         switch part {
         case .text(let blocks):
-            PageText(text: PageTextStyle.attributed(blocks, misspelled: []))
+            PageText(text: PageTextStyle.attributed(blocks))
         case .quote(let blocks):
-            PageText(text: PageTextStyle.attributed(blocks, misspelled: []))
+            PageText(text: PageTextStyle.attributed(blocks))
                 .padding(.leading, PageLayout.quote)
                 .overlay(alignment: .leading) {
                     RoundedRectangle(cornerRadius: 1.5).fill(Theme.accent.opacity(0.6)).frame(width: 3)
@@ -463,12 +463,13 @@ enum SpellService {
         let tag = NSSpellChecker.uniqueSpellDocumentTag()
         defer { checker.closeSpellDocument(withTag: tag) }
         return await withCheckedContinuation { cont in
-            _ = checker.requestChecking(of: text, range: NSRange(location: 0, length: (text as NSString).length),
+            let ask = { checker.requestChecking(of: text, range: NSRange(location: 0, length: (text as NSString).length),
                                         types: NSTextCheckingResult.CheckingType.spelling.rawValue,
                                         options: nil, inSpellDocumentWithTag: tag) { @Sendable _, results, _, _ in
                 // called on a background queue: must not be isolated to the main actor
                 cont.resume(returning: results)
-            }
+            } }
+            _ = PerfTest.timed("spelling", ask)
         }
     }
 }

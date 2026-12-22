@@ -247,7 +247,7 @@ final class ReaderScrollView: NSScrollView {
         let ready = items.filter { $0.view != nil && $0.pageIndex.map(looks.contains) == true }
             .sorted { abs($0.y + $0.height / 2 - sight.midY) < abs($1.y + $1.height / 2 - sight.midY) }
         for i in ready.prefix(2) {
-            (i.view as? PageView)?.applyLook()
+            PerfTest.timed("look") { (i.view as? PageView)?.applyLook() }
             looks.remove(i.pageIndex ?? -1)
         }
         if ready.count > 2 { perform(#selector(rest), with: nil, afterDelay: 0.01, inModes: [.common]) }
@@ -491,7 +491,7 @@ final class ReaderScrollView: NSScrollView {
     @objc private func fillAhead() {
         fillScheduled = false
         guard window != nil, !isHidden, let i = nextAhead() else { return }
-        build(i)
+        PerfTest.timed("build") { build(i) }
         scheduleFill()
     }
 
@@ -528,6 +528,7 @@ final class ReaderScrollView: NSScrollView {
                 if inSight { return "item \(i) in sight but not built" }
                 continue
             }
+            if let wrong = (view as? PageView)?.wrongParts(), !wrong.isEmpty { return "item \(i): \(wrong.joined(separator: ", "))" }
             let real = view.height(for: contentWidth)
             if abs(real - item.height) > 2 { return "item \(i) is \(Int(item.height)) high, its content \(Int(real))" }
             if real < 10 { return "item \(i) is empty" }
