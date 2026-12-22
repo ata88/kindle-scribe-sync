@@ -6,8 +6,10 @@ import ImageIO
 import PDFKit
 import KSSCore
 import SwiftUI
+import Metal
 import MLX
 import UniformTypeIdentifiers
+import os
 
 /// Headless checks run by CI against the built app:
 ///
@@ -346,14 +348,15 @@ enum SelfTest {
             print("INFO model loaded in \(Int(Date().timeIntervalSince(t0))) s, footprint \(ProcessMemory.format(before)) → \(ProcessMemory.format(loaded)), MLX active \(ProcessMemory.format(UInt64(Memory.activeMemory)))")
             let t1 = Date()
             let ctx = RecognitionContext(notebookTitle: "Selbsttest", pageNumber: 1, pageCount: 1)
+            var f = 0
             let result = try await rec.recognize(png: page, context: ctx) { _ in }
             print("INFO recognized in \(Int(Date().timeIntervalSince(t1))) s")
             print("----- markdown -----\n\(result.markdown)\n----- figures: \(result.figures.map { "\($0.id): \($0.box)" }) -----")
+            f += await givingWayTest(rec, page: page, expected: result.markdown)
             await rec.release()
             let after = ProcessMemory.footprint()
             print("INFO after release: footprint \(ProcessMemory.format(after)), MLX active \(ProcessMemory.format(UInt64(Memory.activeMemory))), cache \(ProcessMemory.format(UInt64(Memory.cacheMemory)))")
             let lower = result.markdown.lowercased()
-            var f = 0
             let readSomething = lower.contains("einkauf") || lower.contains("milch") || lower.contains("brot")
             print("\(readSomething ? "PASS" : "FAIL") recognition-reads-text")
             if !readSomething { f += 1 }
@@ -365,6 +368,64 @@ enum SelfTest {
             print("FAIL recognition – \(error.localizedDescription)")
             await rec.release()
             return 1
+        }
+    }
+
+    /// The recognition pauses while the app is being used, reads the same text afterwards, and the graphics
+    /// chip answers quickly in the meantime.
+    private static func givingWayTest(_ rec: MLXRecognizer, page: Data, expected: String) async -> Int {
+        let ctx = RecognitionContext(notebookTitle: "Selbsttest", pageNumber: 1, pageCount: 1)
+        let pieces = OSAllocatedUnfairLock(initialState: [Double]())
+        func now() -> Double { ProcessInfo.processInfo.systemUptime }
+        let probe = GPUProbe()
+        let idle = await probe?.latency(for: 1.5)
+        let reading = Task { try await rec.recognize(png: page, context: ctx) { _ in pieces.withLock { $0.append(now()) } } }
+        for _ in 0..<600 where pieces.withLock({ $0.isEmpty }) { try? await Task.sleep(for: .milliseconds(100)) }
+        let busy = await probe?.latency(for: 1.5)
+        // three seconds of scrolling
+        let start = now()
+        let scrolling = Task.detached { while !Task.isCancelled { UserActivity.shared.note(); try? await Task.sleep(for: .milliseconds(16)) } }
+        try? await Task.sleep(for: .milliseconds(600))
+        let paused = await probe?.latency(for: 2)
+        try? await Task.sleep(for: .milliseconds(200))
+        scrolling.cancel()
+        let end = now()
+        let result = try? await reading.value
+        let during = pieces.withLock { $0.filter { $0 > start + 0.6 && $0 < end }.count }, later = pieces.withLock { $0.filter { $0 >= end }.count }
+        print("INFO graphics chip answers after (median / slowest 5 %): idle \(idle ?? "-"), reading \(busy ?? "-"), reading while scrolling \(paused ?? "-")")
+        print("INFO pieces of text while scrolling: \(during), afterwards: \(later)")
+        var f = 0
+        func check(_ name: String, _ ok: Bool) { print("\(ok ? "PASS" : "FAIL") \(name)"); if !ok { f += 1 } }
+        check("recognition-pauses-while-scrolling", during == 0)
+        check("recognition-reads-the-same-after-a-pause", result?.markdown == expected)
+        return f
+    }
+
+    /// Small jobs for the graphics chip, one per frame like the screen's: how long until each is done.
+    private final class GPUProbe: @unchecked Sendable {
+        private let queue: MTLCommandQueue, buffer: MTLBuffer
+        init?() {
+            guard let d = MTLCreateSystemDefaultDevice(), let q = d.makeCommandQueue(), let b = d.makeBuffer(length: 1 << 20) else { return nil }
+            queue = q; buffer = b
+        }
+        func latency(for seconds: Double) async -> String {
+            await withCheckedContinuation { done in
+                Thread.detachNewThread { [self] in
+                    var ms: [Double] = []
+                    let end = ProcessInfo.processInfo.systemUptime + seconds
+                    while ProcessInfo.processInfo.systemUptime < end {
+                        let t0 = ProcessInfo.processInfo.systemUptime
+                        if let c = queue.makeCommandBuffer(), let e = c.makeBlitCommandEncoder() {
+                            e.fill(buffer: buffer, range: 0..<buffer.length, value: 1)
+                            e.endEncoding(); c.commit(); c.waitUntilCompleted()
+                        }
+                        ms.append((ProcessInfo.processInfo.systemUptime - t0) * 1000)
+                        Thread.sleep(forTimeInterval: 0.008)
+                    }
+                    ms.sort()
+                    done.resume(returning: String(format: "%.1f / %.1f ms", ms[ms.count / 2], ms[ms.count * 95 / 100]))
+                }
+            }
         }
     }
 

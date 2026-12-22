@@ -247,8 +247,11 @@ private struct TokenizerBridge: MLXLMCommon.Tokenizer {
     func encode(text: String, addSpecialTokens: Bool) -> [Int] {
         upstream.encode(text: text, addSpecialTokens: addSpecialTokens)
     }
+    /// Called for every piece of text the model produces, on the thread that drives it – the one place
+    /// where the generation can be held up between two pieces.
     func decode(tokenIds: [Int], skipSpecialTokens: Bool) -> String {
-        upstream.decode(tokens: tokenIds, skipSpecialTokens: skipSpecialTokens)
+        UserActivity.shared.giveWay()
+        return upstream.decode(tokens: tokenIds, skipSpecialTokens: skipSpecialTokens)
     }
     func convertTokenToId(_ token: String) -> Int? { upstream.convertTokenToId(token) }
     func convertIdToToken(_ id: Int) -> String? { upstream.convertIdToToken(id) }
@@ -309,6 +312,10 @@ actor MLXRecognizer: PageRecognizer {
         guard FileManager.default.fileExists(atPath: directory.appendingPathComponent(".complete").path) else {
             throw RecognizerError.notInstalled(info.title)
         }
+        // Small portions of work for the graphics chip (default: 40–50 operations each), so the screen gets
+        // its turn in between, also while a page image is being taken in. Read by MLX on first use.
+        setenv("MLX_MAX_OPS_PER_BUFFER", "10", 0)
+        setenv("MLX_MAX_MB_PER_BUFFER", "20", 0)
         Memory.cacheLimit = 256 * 1024 * 1024
         let config = ModelConfiguration(directory: directory, extraEOSTokens: info.stopTokens)
         container = try await VLMModelFactory.shared.loadContainer(
@@ -319,11 +326,14 @@ actor MLXRecognizer: PageRecognizer {
     func recognize(png: Data, context: RecognitionContext,
                    onPartial: @escaping @Sendable (String) -> Void) async throws -> RecognitionResult {
         guard let container else { throw RecognizerError.notLoaded }
+        UserActivity.shared.giveWay()
         guard let flat = imageTools.flattenedForModel(png) else { throw RecognizerError.badImage }
         let session = ChatSession(
             container,
             instructions: RecognitionPrompt.system,
-            generateParameters: GenerateParameters(maxTokens: 3000, temperature: 0, repetitionPenalty: 1.05),
+            generateParameters: GenerateParameters(
+                maxTokens: 3000, temperature: 0, repetitionPenalty: 1.05,
+                prefill: PrefillParameters(progress: { _, _ in UserActivity.shared.giveWay() })),
             processing: UserInput.Processing(resize: nil),
             additionalContext: ["enable_thinking": false])
         var raw = ""

@@ -189,11 +189,21 @@ enum PerfTest {
         check("scroll-long")
         await measure("scroll-fast", limit: 150) { await scroll(main, steps: 160, by: 700) }
         // while a sync runs: progress, log lines and the text being read keep arriving
+        // – the text of a page of the very notebook on the screen
+        if let i = model.notebooks.firstIndex(where: { $0.id == "perf-long-0" }) { model.notebooks[i].pages[1].status = .pending }
+        readerScrollView(main)?.contentView.scroll(to: .zero)
+        await measure("reading-in-sight", limit: 100) {
+            for n in 1...30 {
+                model.publishPreview("perf-long-0", 1, String(repeating: "Text der gerade gelesen wird\n", count: n))
+                await pause(0.2)
+            }
+        }
+        check("reading-in-sight")
         await measure("scroll-during-sync", limit: 100) {
             let noise = Task { @MainActor in
                 var n = 0
                 while !Task.isCancelled {
-                    model.live.value = ("perf-003", 0, String(repeating: "Text ", count: n % 80))
+                    model.publishPreview("perf-long-0", 1, String(repeating: "Text der gerade gelesen wird\n", count: 1 + n % 40))
                     model.log.log(.sync, "Lauf \(n)")
                     n += 1
                     await pause(0.1)
@@ -202,6 +212,9 @@ enum PerfTest {
             await scroll(main, steps: 200, by: 90)
             noise.cancel()
         }
+        if let i = model.notebooks.firstIndex(where: { $0.id == "perf-long-0" }) { model.notebooks[i].pages[1].status = .recognized }
+        model.live.value = nil
+        await pause(0.5)
         check("scroll-fast")
         await measure("jump", limit: 200) {
             for p in [120, 3, 77, 149, 0] { model.scrollTarget = p; await pause(0.7); check("jump \(p)") }
@@ -271,6 +284,7 @@ enum PerfTest {
             let maxY = max(0, (view.documentView?.frame.height ?? 0) - clip.bounds.height)
             var y = clip.bounds.origin.y + dy * dir
             if y >= maxY { y = maxY; dir = -1 } else if y <= 0 { y = 0; dir = 1 }
+            UserActivity.shared.note()   // what a trackpad would do
             clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: y))
             view.reflectScrolledClipView(clip)
             try? await Task.sleep(for: .milliseconds(12))

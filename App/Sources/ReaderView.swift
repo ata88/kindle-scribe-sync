@@ -370,8 +370,6 @@ struct PendingPageView: View {
                 Text(text).font(Theme.bodyFont).lineSpacing(Theme.bodyLineSpacing)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .contentTransition(.interpolate)
-                    .animation(.easeOut(duration: 0.25), value: text)
                 Label(L("Die KI liest diese Seite …"), systemImage: "sparkles")
                     .font(.caption).foregroundStyle(Theme.accent)
                     .symbolEffect(.pulse)

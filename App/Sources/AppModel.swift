@@ -295,9 +295,10 @@ final class AppModel {
     /// 1.5: blank lines of pages already read are set to those of the paper once.
     /// 1.5.2: again, now that margin lines and underlines no longer hide the lines of a page.
     /// 1.6: again, with the text laid over the page; now on corrected pages as well.
+    /// 1.6.1: again – 1.6 took out many blank lines above the headings of a page, they come back.
     private func applyPaperLinesOnce() async {
         let key = "paperLinesRevision"
-        let revision = 3
+        let revision = 4
         guard UserDefaults.standard.integer(forKey: key) < revision else { return }
         do {
             try await makeEngine(offline: true).applyPaperLines()
@@ -543,7 +544,7 @@ final class AppModel {
             log: log, settings: settings.syncSettings,
             recognitionAllowed: { [modelID = info.id] in AppModel.recognitionPolicy(modelID: modelID) },
             onProgress: { p in Task { @MainActor in AppModel.shared.progress = p } },
-            onChange: { nb in Task { @MainActor in AppModel.shared.updateNotebook(nb) } },
+            onChange: { nb in Task { @MainActor in AppModel.shared.receive(nb) } },
             onPartialText: { id, page, text in Task { @MainActor in AppModel.shared.publishPreview(id, page, text) } },
             learning: learningStore)
     }
@@ -554,8 +555,29 @@ final class AppModel {
         func renderNotebook(_ id: String, meta: RemoteNotebookMeta, size: RenderSize) async throws -> [Data] { [] }
     }
 
-    private func publishPreview(_ id: String, _ page: Int, _ text: String) {
+    /// The text read so far. It stands still while the user scrolls: every new line would move the page
+    /// under their fingers. The next one follows a moment later.
+    func publishPreview(_ id: String, _ page: Int, _ text: String) {
+        guard !UserActivity.shared.isActive else { return }
         live.value = (id, page, text)
+    }
+
+    /// Notebooks changed by a running sync, held back while the user scrolls (three seconds at most).
+    @ObservationIgnored private var arriving: [String: NotebookRecord] = [:]
+    @ObservationIgnored private var delivery: Task<Void, Never>?
+
+    func receive(_ nb: NotebookRecord) {
+        guard delivery != nil || (isSyncing && UserActivity.shared.isActive) else { return updateNotebook(nb) }
+        arriving[nb.id] = nb
+        guard delivery == nil else { return }
+        delivery = Task {
+            let start = Date()
+            while UserActivity.shared.isActive, Date().timeIntervalSince(start) < 3 { try? await Task.sleep(for: .milliseconds(100)) }
+            let all = arriving
+            arriving = [:]
+            delivery = nil
+            all.values.forEach(updateNotebook)
+        }
     }
 
     /// The model is in use for notes from a sermon draft – the sync waits instead of loading it twice.
