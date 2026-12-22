@@ -309,11 +309,16 @@ enum PerfTest {
             model.selectedNotebookID = "perf-fresh-\(n)"
             await pause(0.5)
             guard let view = readerScrollView(main) as? ReaderScrollView else { print("no reader"); exit(1) }
+            // the pointer rests on the text while scrolling: odd rounds with it, even ones without
+            let frame = main.convertToScreen(view.convert(view.bounds, to: nil))
+            let top = NSScreen.screens[0].frame.maxY
+            CGWarpMouseCursorPosition(n % 2 == 1 ? CGPoint(x: frame.midX, y: top - frame.midY) : CGPoint(x: 2, y: top - 2))
+            await pause(0.1)
             for (name, down) in [("first way down", true), ("up again", false), ("down again", true)] {
                 _ = watch.take(); view.corrections = 0
                 let t0 = Date()
                 await glide(view, down: down)
-                report("\(n)\(inspector ? " with original" : ""), \(name)", Date().timeIntervalSince(t0), view.corrections)
+                report("\(n)\(inspector ? " with original" : "")\(n % 2 == 1 ? " under the pointer" : ""), \(name)", Date().timeIntervalSince(t0), view.corrections)
                 await pause(0.3)
             }
             if let bad = view.problem { print("perf \(n): LAYOUT \(bad)") }
