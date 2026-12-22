@@ -370,11 +370,13 @@ struct PendingPageView: View {
                 Text(text).font(Theme.bodyFont).lineSpacing(Theme.bodyLineSpacing)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                    .contentTransition(.interpolate)
-                    .animation(.easeOut(duration: 0.25), value: text)
-                Label(L("Die KI liest diese Seite …"), systemImage: "sparkles")
-                    .font(.caption).foregroundStyle(Theme.accent)
-                    .symbolEffect(.pulse)
+                // The system's own spinner. No endless SwiftUI animation here or in the waiting pages: a
+                // notebook being read has dozens of them, and scrolling through it stood still for seconds.
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.mini)
+                    Text(L("Die KI liest diese Seite …"))
+                }
+                .font(.caption).foregroundStyle(Theme.accent)
             } else if page.ocrText != nil {
                 BlockStack(notebook: notebook, page: page, misspelled: []).opacity(0.55)
                 Label(L("Seite wurde ergänzt – wird neu erkannt"), systemImage: "hourglass")

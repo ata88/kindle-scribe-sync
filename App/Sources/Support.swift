@@ -100,36 +100,7 @@ enum AppPaths {
     static var logFile: URL { support.appendingPathComponent("activity.log") }
 }
 
-// MARK: - Keychain (Amazon session)
-
-enum Keychain {
-    static let service = "io.github.ata88.scribesync"
-
-    static func save(_ data: Data, account: String) {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: service, kSecAttrAccount as String: account]
-        SecItemDelete(query as CFDictionary)
-        var add = query
-        add[kSecValueData as String] = data
-        add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-        SecItemAdd(add as CFDictionary, nil)
-    }
-
-    static func load(account: String) -> Data? {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: service, kSecAttrAccount as String: account,
-                                    kSecReturnData as String: true, kSecMatchLimit as String: kSecMatchLimitOne]
-        var out: AnyObject?
-        guard SecItemCopyMatching(query as CFDictionary, &out) == errSecSuccess else { return nil }
-        return out as? Data
-    }
-
-    static func delete(account: String) {
-        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
-                                    kSecAttrService as String: service, kSecAttrAccount as String: account]
-        SecItemDelete(query as CFDictionary)
-    }
-}
+// MARK: - Amazon session
 
 /// The Amazon web session (cookies + browser user agent + working marketplace id).
 struct AmazonSession: Codable {
@@ -141,17 +112,17 @@ struct AmazonSession: Codable {
     static let account = "amazon-session"
 
     static func load() -> AmazonSession? {
-        guard let data = Keychain.load(account: account) else { return nil }
+        guard let data = SecretStore.load(account: account) else { return nil }
         let dec = JSONDecoder(); dec.dateDecodingStrategy = .iso8601
         return try? dec.decode(AmazonSession.self, from: data)
     }
 
     func save() {
         let enc = JSONEncoder(); enc.dateEncodingStrategy = .iso8601
-        if let data = try? enc.encode(self) { Keychain.save(data, account: Self.account) }
+        if let data = try? enc.encode(self) { SecretStore.save(data, account: Self.account) }
     }
 
-    static func clear() { Keychain.delete(account: account) }
+    static func clear() { SecretStore.delete(account: account) }
 }
 
 // MARK: - Power

@@ -6,8 +6,10 @@ import ImageIO
 import PDFKit
 import KSSCore
 import SwiftUI
+import Metal
 import MLX
 import UniformTypeIdentifiers
+import os
 
 /// Headless checks run by CI against the built app:
 ///
@@ -18,12 +20,16 @@ enum SelfTest {
     static var requested: Bool {
         CommandLine.arguments.contains("--self-test") || CommandLine.arguments.contains("--self-test-recognition")
             || CommandLine.arguments.contains("--self-test-notes") || CommandLine.arguments.contains("--self-test-stk")
+            || CommandLine.arguments.contains("--self-test-secrets")
     }
 
     static func run() async -> Int32 {
         if CommandLine.arguments.contains("--self-test-notes") { return await notesTest() }
         if let i = CommandLine.arguments.firstIndex(of: "--self-test-stk"), i + 1 < CommandLine.arguments.count {
             return stkSignatureTest(vector: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
+        }
+        if let i = CommandLine.arguments.firstIndex(of: "--self-test-secrets"), i + 1 < CommandLine.arguments.count {
+            return secretsTest(afterUpdate: CommandLine.arguments[i + 1] == "after")
         }
         var failures = 0
         func check(_ name: String, _ ok: Bool, _ detail: String = "") {
@@ -99,6 +105,48 @@ enum SelfTest {
         }
 
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")
+        return failures == 0 ? 0 : 1
+    }
+
+    /// The sign-ins must survive an update without macOS asking for a password. `scripts/test-update-secrets.sh`
+    /// runs this twice: "before" with one build of the app, "after" with another one signed the same way.
+    private static func secretsTest(afterUpdate: Bool) -> Int32 {
+        var failures = 0
+        func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+            print("\(ok ? "PASS" : "FAIL") \(name)\(detail.isEmpty ? "" : " – \(detail)")")
+            if !ok { failures += 1 }
+        }
+        let secret = Data(String(repeating: "geheim ", count: 900).utf8)
+        if !afterUpdate {
+            for a in ["selftest-old", "selftest-same"] {
+                let status = LegacyKeychain.add(secret, account: a)
+                check("secrets-old-entry-\(a)", status == errSecSuccess, "status \(status)")
+            }
+            // the build that wrote an entry may read it: moves without a question
+            check("secrets-moved-silently", SecretStore.load(account: "selftest-same") == secret)
+            check("secrets-old-entry-gone", LegacyKeychain.read(account: "selftest-same", mayAsk: false).1 == errSecItemNotFound)
+            check("secrets-saved", SecretStore.save(secret, account: "selftest-new"))
+            let file = SecretStore.file("selftest-new")
+            let raw = (try? Data(contentsOf: file)) ?? Data()
+            check("secrets-file-encrypted", raw.count > secret.count && raw.range(of: Data("geheim".utf8)) == nil,
+                  raw.first == 1 ? "key in the Secure Enclave" : "no Secure Enclave on this machine")
+            let mode = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.posixPermissions] as? Int
+            check("secrets-file-private", mode == 0o600, mode.map { String($0, radix: 8) } ?? "nil")
+        } else {
+            // the cause of the password windows up to 1.6.0 (–25308: macOS wants to ask, but may not)
+            let old = LegacyKeychain.read(account: "selftest-old", mayAsk: false)
+            check("secrets-old-entry-needs-password", old.0 == nil && old.1 != errSecItemNotFound, "status \(old.1)")
+            check("secrets-old-entry-waits", SecretStore.isWaiting("selftest-old"))
+            for a in ["selftest-new", "selftest-same"] {
+                check("secrets-after-update-\(a)", SecretStore.load(account: a) == secret)
+            }
+            SecretStore.delete(account: "selftest-new")
+            check("secrets-deleted", SecretStore.load(account: "selftest-new") == nil)
+            // "sign in again instead": gone without a question, and never asked for again
+            SecretStore.delete(account: "selftest-old")
+            print("INFO old entry after deleting: status \(LegacyKeychain.read(account: "selftest-old", mayAsk: false).1)")
+            check("secrets-old-entry-settled", !SecretStore.isWaiting("selftest-old"))
+        }
         return failures == 0 ? 0 : 1
     }
 
@@ -300,14 +348,15 @@ enum SelfTest {
             print("INFO model loaded in \(Int(Date().timeIntervalSince(t0))) s, footprint \(ProcessMemory.format(before)) → \(ProcessMemory.format(loaded)), MLX active \(ProcessMemory.format(UInt64(Memory.activeMemory)))")
             let t1 = Date()
             let ctx = RecognitionContext(notebookTitle: "Selbsttest", pageNumber: 1, pageCount: 1)
+            var f = 0
             let result = try await rec.recognize(png: page, context: ctx) { _ in }
             print("INFO recognized in \(Int(Date().timeIntervalSince(t1))) s")
             print("----- markdown -----\n\(result.markdown)\n----- figures: \(result.figures.map { "\($0.id): \($0.box)" }) -----")
+            f += await givingWayTest(rec, page: page, expected: result.markdown)
             await rec.release()
             let after = ProcessMemory.footprint()
             print("INFO after release: footprint \(ProcessMemory.format(after)), MLX active \(ProcessMemory.format(UInt64(Memory.activeMemory))), cache \(ProcessMemory.format(UInt64(Memory.cacheMemory)))")
             let lower = result.markdown.lowercased()
-            var f = 0
             let readSomething = lower.contains("einkauf") || lower.contains("milch") || lower.contains("brot")
             print("\(readSomething ? "PASS" : "FAIL") recognition-reads-text")
             if !readSomething { f += 1 }
@@ -319,6 +368,64 @@ enum SelfTest {
             print("FAIL recognition – \(error.localizedDescription)")
             await rec.release()
             return 1
+        }
+    }
+
+    /// The recognition pauses while the app is being used, reads the same text afterwards, and the graphics
+    /// chip answers quickly in the meantime.
+    private static func givingWayTest(_ rec: MLXRecognizer, page: Data, expected: String) async -> Int {
+        let ctx = RecognitionContext(notebookTitle: "Selbsttest", pageNumber: 1, pageCount: 1)
+        let pieces = OSAllocatedUnfairLock(initialState: [Double]())
+        @Sendable func now() -> Double { ProcessInfo.processInfo.systemUptime }
+        let probe = GPUProbe()
+        let idle = await probe?.latency(for: 1.5)
+        let reading = Task { try await rec.recognize(png: page, context: ctx) { _ in pieces.withLock { $0.append(now()) } } }
+        for _ in 0..<600 where pieces.withLock({ $0.isEmpty }) { try? await Task.sleep(for: .milliseconds(100)) }
+        let busy = await probe?.latency(for: 1.5)
+        // three seconds of scrolling
+        let start = now()
+        let scrolling = Task.detached { while !Task.isCancelled { UserActivity.shared.note(); try? await Task.sleep(for: .milliseconds(16)) } }
+        try? await Task.sleep(for: .milliseconds(600))
+        let paused = await probe?.latency(for: 2)
+        try? await Task.sleep(for: .milliseconds(200))
+        scrolling.cancel()
+        let end = now()
+        let result = try? await reading.value
+        let during = pieces.withLock { $0.filter { $0 > start + 0.6 && $0 < end }.count }, later = pieces.withLock { $0.filter { $0 >= end }.count }
+        print("INFO graphics chip answers after (median / slowest 5 %): idle \(idle ?? "-"), reading \(busy ?? "-"), reading while scrolling \(paused ?? "-")")
+        print("INFO pieces of text while scrolling: \(during), afterwards: \(later)")
+        var f = 0
+        func check(_ name: String, _ ok: Bool) { print("\(ok ? "PASS" : "FAIL") \(name)"); if !ok { f += 1 } }
+        check("recognition-pauses-while-scrolling", during == 0)
+        check("recognition-reads-the-same-after-a-pause", result?.markdown == expected)
+        return f
+    }
+
+    /// Small jobs for the graphics chip, one per frame like the screen's: how long until each is done.
+    private final class GPUProbe: @unchecked Sendable {
+        private let queue: MTLCommandQueue, buffer: MTLBuffer
+        init?() {
+            guard let d = MTLCreateSystemDefaultDevice(), let q = d.makeCommandQueue(), let b = d.makeBuffer(length: 1 << 20) else { return nil }
+            queue = q; buffer = b
+        }
+        func latency(for seconds: Double) async -> String {
+            await withCheckedContinuation { done in
+                Thread.detachNewThread { [self] in
+                    var ms: [Double] = []
+                    let end = ProcessInfo.processInfo.systemUptime + seconds
+                    while ProcessInfo.processInfo.systemUptime < end {
+                        let t0 = ProcessInfo.processInfo.systemUptime
+                        if let c = queue.makeCommandBuffer(), let e = c.makeBlitCommandEncoder() {
+                            e.fill(buffer: buffer, range: 0..<buffer.length, value: 1)
+                            e.endEncoding(); c.commit(); c.waitUntilCompleted()
+                        }
+                        ms.append((ProcessInfo.processInfo.systemUptime - t0) * 1000)
+                        Thread.sleep(forTimeInterval: 0.008)
+                    }
+                    ms.sort()
+                    done.resume(returning: String(format: "%.1f / %.1f ms", ms[ms.count / 2], ms[ms.count * 95 / 100]))
+                }
+            }
         }
     }
 

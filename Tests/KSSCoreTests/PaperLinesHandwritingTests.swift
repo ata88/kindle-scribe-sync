@@ -75,6 +75,80 @@ private struct Handwriting {
         #expect(PaperLines.apply(md, gray: Self.page(UInt64(seed), skip: true), figures: []) == nil)
     }
 
+    // MARK: several entries on one page
+
+    enum Style: CaseIterable { case oneLine, twoLines, plainDate }
+
+    /// Three entries: date in the margin, underlined title, notes right below, a skipped line before the
+    /// next entry. One note runs over many rows, which the model reads as one line of text.
+    private static func journal(_ seed: UInt64, _ style: Style, paragraph: Int) -> (page: InkDiff.Gray, text: String) {
+        var p = Handwriting(seed: seed)
+        p.pitch = 34 + Double(seed % 4) * 2
+        var row = 0, md: [String] = []
+        let rows = ["Gottes Wort zu meinem Weg und so", "weiter lesen wir in der Gemeinde", "mit viel Geduld und Vertrauen an", "jedem neuen Tag nach dem anderen", "bis wir am Ziel sind und bleiben"]
+        for (n, title) in ["Psalm 115, 57-64", "Gebet für Jgd", "Hauskreis Fragen"].enumerated() {
+            if n > 0 { row += 1; md.append("") }
+            let date = "\(11 + n).12.26"
+            p.write(date, row: row, x: 12); p.write(title, row: row, x: 140); p.underline(row: row, to: 500 + n * 100)
+            row += 1
+            switch style {
+            case .oneLine: md.append("# \(date) \(title)")
+            case .twoLines: md += ["**\(date)**", "# \(title)"]
+            case .plainDate: md += [date, "**\(title)**"]
+            }
+            for note in ["und so weiter", "Frage an die Gemeinde"] { p.write(note, row: row, x: 160); row += 1; md.append("- " + note) }
+            if n < 2 {
+                for r in rows.prefix(paragraph) { p.write(r, row: row, x: 160); row += 1 }
+                md.append("- " + rows.prefix(paragraph).joined(separator: " "))
+            }
+        }
+        return (p.g, md.joined(separator: "\n"))
+    }
+
+    @Test(arguments: 1...8, Style.allCases) func skippedLinesAboveEveryEntryStay(seed: Int, style: Style) {
+        for paragraph in [1, 5] {
+            let (page, text) = Self.journal(UInt64(seed), style, paragraph: paragraph)
+            #expect(PaperLines.apply(text, gray: page, figures: []) ?? text == text)
+        }
+    }
+
+    /// The page goes on from the one before; its second line is already the next title.
+    @Test(arguments: 1...8) func aPageThatStartsInTheMiddleOfAnEntry(seed: Int) {
+        for skip in [true, false] {
+            var p = Handwriting(seed: UInt64(seed))
+            p.write("und noch ein Rest von gestern", row: 0, x: 160)
+            let row = skip ? 2 : 1
+            p.write("12.12.26", row: row, x: 12); p.write("Psalm 116", row: row, x: 140); p.underline(row: row, to: 500)
+            for (i, b) in Self.bullets.enumerated() { p.write(b, row: row + 1 + i, x: 160) }
+            for title in ["# 12.12.26 Psalm 116", "**12.12.26**\n# Psalm 116"] {
+                let list = "\n" + Self.bullets.map { "- " + $0 }.joined(separator: "\n")
+                let right = "- und noch ein Rest von gestern" + (skip ? "\n\n" : "\n") + title + list
+                #expect(PaperLines.apply("- und noch ein Rest von gestern\n\n" + title + "\n" + list, gray: p.g, figures: []) == right)
+            }
+        }
+        // a page image that says nothing: the blank line above the title is not touched
+        let empty = InkDiff.Gray(width: 900, height: 1200)
+        #expect(PaperLines.apply("- Rest\n\n# Psalm 116\n\n- Gottes Wort", gray: empty, figures: []) == "- Rest\n\n# Psalm 116\n- Gottes Wort")
+    }
+
+    /// The model's blank lines under every title go, those above the entries stay.
+    @Test(arguments: 1...8, Style.allCases) func onlyTheBlankLinesUnderTheTitlesGo(seed: Int, style: Style) {
+        let (page, text) = Self.journal(UInt64(seed), style, paragraph: 4)
+        let model = text.replacingOccurrences(of: "\n- und so weiter", with: "\n\n- und so weiter")
+        #expect(PaperLines.apply(model, gray: page, figures: []) == text)
+    }
+
+    /// Pages from which 1.6.0 had taken the blank lines above the entries get them back from the paper.
+    @Test(arguments: 1...8, Style.allCases) func lostLinesComeBack(seed: Int, style: Style) {
+        let (page, text) = Self.journal(UInt64(seed), style, paragraph: 3)
+        let lost = text.replacingOccurrences(of: "\n\n", with: "\n")
+        #expect(PaperLines.apply(lost, gray: page, figures: []) == text)
+        // on a corrected page as well, and the correction stays
+        let corrected = lost.replacingOccurrences(of: "Jgd", with: "Jugend")
+        #expect(PaperLines.apply(corrected: corrected, reading: lost, gray: page, figures: [])
+                == text.replacingOccurrences(of: "Jgd", with: "Jugend"))
+    }
+
     @Test func correctedPageFollowsThePaperToo() {
         let g = Self.page(3, skip: false)
         let list = Self.bullets.map { "* " + $0 }.joined(separator: "\n")

@@ -83,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        UserActivity.shared.start()
         if FigureLab.requested {
             Task.detached { exit(await FigureLab.run()) }
             return

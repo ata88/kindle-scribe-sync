@@ -223,7 +223,7 @@ struct AccountSettings: View {
                     Button(L("Abmelden"), role: .destructive) { model.auth.signOut() }
                 }
             } footer: {
-                Text(L("Die Anmeldung liegt verschlüsselt im macOS-Schlüsselbund. Scribe-Notizbücher werden für alle Länder über read.amazon.com abgerufen."))
+                Text(L("Die Anmeldung liegt verschlüsselt auf diesem Mac, der Schlüssel in seiner Secure Enclave. Scribe-Notizbücher werden für alle Länder über read.amazon.com abgerufen."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

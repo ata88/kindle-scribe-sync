@@ -10,3 +10,4 @@ DerivedData/
 *.pem
 *.key
 sparkle_private_key*
+__pycache__/

@@ -145,7 +145,7 @@ final class SendToKindleService {
     @ObservationIgnored private var worker: Task<Void, Never>?
     private let transport = URLSessionSTKTransport()
     private let crypto = MacSTKCrypto()
-    private static let keychainAccount = "send-to-kindle"
+    static let account = "send-to-kindle"
     private static var historyFile: URL { AppPaths.support.appendingPathComponent("send-to-kindle.json") }
     private static var archive: URL {
         let u = AppPaths.support.appendingPathComponent("Send to Kindle/Originale", isDirectory: true)
@@ -168,9 +168,7 @@ final class SendToKindleService {
         method = Method(rawValue: d.string(forKey: "stkMethod") ?? "") ?? .app
         kindleEmail = d.string(forKey: "stkKindleEmail") ?? ""
         keepPDFLayout = d.object(forKey: "stkKeepPDFLayout") as? Bool ?? true
-        if let data = Keychain.load(account: Self.keychainAccount) {
-            registration = try? JSONDecoder().decode(STKRegistration.self, from: data)
-        }
+        registration = Self.storedRegistration()
         if let data = try? Data(contentsOf: Self.historyFile),
            let saved = try? JSONDecoder().decode([SendJob].self, from: data) {
             // anything that was still running when the app quit starts over
@@ -183,6 +181,17 @@ final class SendToKindleService {
         }
         if registration != nil { Task { await refreshDevices() } }
         if jobs.contains(where: { $0.state == .waiting }) { startWorker() }
+    }
+
+    private static func storedRegistration() -> STKRegistration? {
+        SecretStore.load(account: account).flatMap { try? JSONDecoder().decode(STKRegistration.self, from: $0) }
+    }
+
+    /// The sign-in has just moved out of the keychain: go on with it.
+    func reloadRegistration() {
+        guard registration == nil, let reg = Self.storedRegistration() else { return }
+        registration = reg
+        Task { await refreshDevices(); resume() }
     }
 
     var isReady: Bool {
@@ -241,7 +250,7 @@ final class SendToKindleService {
             let reg = try await SendToKindleClient.register(code: code, verifier: pkce.verifier, serial: Self.installationSerial(),
                                                             deviceName: L("Scribe Sync auf %@", Host.current().localizedName ?? "Mac"),
                                                             transport: transport)
-            Keychain.save(try JSONEncoder().encode(reg), account: Self.keychainAccount)
+            SecretStore.save(try JSONEncoder().encode(reg), account: Self.account)
             registration = reg
             lastError = nil
             log.log(.amazon, L("Für „Send to Kindle“ angemeldet (%@)", reg.userName))
@@ -254,7 +263,7 @@ final class SendToKindleService {
     }
 
     func signOut() {
-        Keychain.delete(account: Self.keychainAccount)
+        SecretStore.delete(account: Self.account)
         registration = nil
         devices = []
         log.log(.amazon, L("Von „Send to Kindle“ abgemeldet"))
