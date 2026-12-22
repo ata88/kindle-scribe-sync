@@ -344,7 +344,7 @@ enum SelfTest {
                        figures: [Figure(id: 1, box: crop.box, imageFile: "1"), Figure(id: 2, box: crop.box, imageFile: "2")],
                        status: .recognized)])
         let notes = NotesScripting(accountName: { "" })
-        let watch = HangWatch()
+        let watch = await HangWatch()
         defer { watch.stop() }
         func verify(_ id: String, _ label: String) async {
             try? await Task.sleep(for: .seconds(3))
