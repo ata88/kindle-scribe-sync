@@ -240,7 +240,7 @@ struct PageText: NSViewRepresentable {
         /// Heights by width: SwiftUI asks for the same few again and again.
         private var measured: [CGFloat: CGFloat] = [:]
         private var marked: [NSRange] = []
-        var probeWidth: CGFloat = 400
+        private var measuring = false
 
         static func make() -> TextView {
             // TextKit 1: exact heights at once, and these texts are short
@@ -267,8 +267,8 @@ struct PageText: NSViewRepresentable {
             needsDisplay = true
         }
 
-        /// A red dotted line under the words the dictionary does not know. Only drawn on top: as part of the
-        /// text it changed where lines break, and pages grew while they were read.
+        /// A red dotted line under the words the dictionary does not know, drawn on top of the text: showing it
+        /// needs no new layout.
         func mark(_ ranges: [NSRange]) {
             guard ranges != marked, let layoutManager, let length = textStorage?.length else { return }
             for r in marked where NSMaxRange(r) <= length {
@@ -288,6 +288,9 @@ struct PageText: NSViewRepresentable {
         func height(for width: CGFloat) -> CGFloat {
             if let known = measured[width] { return known }
             guard let layoutManager, let textContainer else { return 0 }
+            // the view answers a new width by sizing itself, which would put the old width back
+            measuring = true
+            defer { measuring = false }
             textContainer.size = NSSize(width: width, height: .greatestFiniteMagnitude)
             layoutManager.ensureLayout(for: textContainer)
             let h = ceil(layoutManager.usedRect(for: textContainer).height)
@@ -297,6 +300,7 @@ struct PageText: NSViewRepresentable {
         }
 
         override func setFrameSize(_ newSize: NSSize) {
+            guard !measuring else { return }
             super.setFrameSize(newSize)
             fitContainer()
         }
