@@ -9,7 +9,8 @@ import SwiftUI
 final class HangWatch: @unchecked Sendable {
     /// `cpu` is what the main thread itself computed during its busiest stall. Unlike the waiting time it does
     /// not depend on how busy the machine is, or on the emulated graphics of a virtual one.
-    struct Result { var cpu = 0.0; var worst = 0.0; var over50 = 0; var over100 = 0; var over250 = 0; var blocked = 0.0; var worstAt = 0.0 }
+    /// `hitch` is what was missing for sixty frames a second, all stalls together.
+    struct Result { var over16 = 0; var hitch = 0.0; var cpu = 0.0; var worst = 0.0; var over50 = 0; var over100 = 0; var over250 = 0; var blocked = 0.0; var worstAt = 0.0 }
     private let lock = NSLock()
     private var result = Result()
     private var stalls: [Double] = []
@@ -33,6 +34,7 @@ final class HangWatch: @unchecked Sendable {
                         result.worstAt = Double(t0.uptimeNanoseconds &- began.uptimeNanoseconds) / 1e9
                     }
                     if ms > 20 { stalls.append(ms) }
+                    if ms > 16.7 { result.over16 += 1; result.hitch += ms - 16.7 }
                     if ms > 50 { result.over50 += 1; result.blocked += ms }
                     if ms > 100 { result.over100 += 1 }
                     if ms > 250 { result.over250 += 1 }
@@ -74,6 +76,18 @@ enum PerfTest {
         guard let i = CommandLine.arguments.firstIndex(of: "--perf"), i + 1 < CommandLine.arguments.count else { return nil }
         return URL(fileURLWithPath: CommandLine.arguments[i + 1], isDirectory: true)
     }
+
+    /// In the test: says when one piece of work on the main thread took longer than a frame.
+    static func timed<T>(_ name: String, _ body: () -> T) -> T {
+        guard requested else { return body() }
+        let t0 = DispatchTime.now()
+        defer {
+            let ms = Double(DispatchTime.now().uptimeNanoseconds - t0.uptimeNanoseconds) / 1e6
+            if ms > 16 { print("     \(name): \(Int(ms)) ms") }
+        }
+        return body()
+    }
+    private static let requested = requestedDirectory != nil
 
     static func run(into dir: URL) async {
         setvbuf(stdout, nil, _IONBF, 0)
@@ -121,6 +135,10 @@ enum PerfTest {
                 while p.isRunning { await pause(0.2) }
             }
             exit(0)
+        }
+        // a launch of its own: scrolling through notebooks never shown before, full of corrections
+        if CommandLine.arguments.contains("--first-scroll") {
+            await firstScroll(model, main, dir)
         }
         // the first clicks after the start, under the sampler
         let warmUp = sampler("warm-up", 1, dir)   // its own first start takes many seconds
@@ -278,6 +296,64 @@ enum PerfTest {
         exit(failed && CommandLine.arguments.contains("--enforce") ? 4 : 0)
     }
 
+    /// Notebooks as they are after a while of use: corrected pages, learned words, sketches, unknown words. Each is
+    /// opened for the first time and scrolled to its end right away, then up and down once more – both must be
+    /// equally smooth.
+    private static func firstScroll(_ model: AppModel, _ main: NSWindow, _ dir: URL) async -> Never {
+        model.refreshLearning()
+        for _ in 0..<100 where model.learning.vocabulary.isEmpty { await pause(0.2) }
+        print("perf learned: \(model.learning.rules.count) rules, \(model.learning.vocabulary.count) words")
+        let warmUp = sampler("warm-up", 1, dir)
+        while warmUp.isRunning { await pause(0.2) }
+        let watch = HangWatch()
+        func report(_ name: String, _ seconds: Double, _ corrections: Int) {
+            let r = watch.take()
+            print("perf \(name): worst \(Int(r.worst)) ms (computing \(Int(r.cpu)) ms) at \(String(format: "%.1f", r.worstAt)) s, >16 ms \(r.over16)x, >50 ms \(r.over50)x, >100 ms \(r.over100)x, "
+                  + "hitches \(Int(r.hitch / max(0.1, seconds))) ms per second, \(corrections) heights corrected in sight")
+        }
+        for n in 0..<5 {
+            // the last round under the sampler: where the time goes
+            let inspector = n == 2 || n == 3, sampled = n == 4, pointer = n % 2 == 1 || sampled
+            if model.showInspector != inspector { model.showInspector = inspector; await pause(1.5) }
+            model.selectedNotebookID = "perf-000"
+            await pause(1)
+            let p = sampled ? sampler("first-scroll-\(n)", 6, dir) : nil
+            if sampled { await pause(2.5) }
+            model.selectedNotebookID = "perf-fresh-\(n)"
+            await pause(0.5)
+            guard let view = readerScrollView(main) as? ReaderScrollView else { print("no reader"); exit(1) }
+            // the pointer rests on the text while scrolling: some rounds with it, some without
+            let frame = main.convertToScreen(view.convert(view.bounds, to: nil))
+            let top = NSScreen.screens[0].frame.maxY
+            CGWarpMouseCursorPosition(pointer ? CGPoint(x: frame.midX, y: top - frame.midY) : CGPoint(x: 2, y: top - 2))
+            await pause(0.1)
+            for (name, down) in [("first way down", true), ("up again", false), ("down again", true)] {
+                _ = watch.take(); view.corrections = 0
+                let t0 = Date()
+                await glide(view, down: down)
+                report("\(n)\(inspector ? " with original" : "")\(pointer ? " under the pointer" : "")\(sampled ? " (sampled)" : ""), \(name)", Date().timeIntervalSince(t0), view.corrections)
+                await pause(0.3)
+            }
+            if let bad = view.problem { print("perf \(n): LAYOUT \(bad)") }
+            while p?.isRunning == true { await pause(0.2) }
+        }
+        exit(0)
+    }
+
+    /// One way to the end or the start, as fast as a good flick on the trackpad.
+    private static func glide(_ view: ReaderScrollView, down: Bool) async {
+        for _ in 0..<2000 {
+            let clip = view.contentView
+            let maxY = max(0, (view.documentView?.frame.height ?? 0) - clip.bounds.height)
+            let y = min(max(0, clip.bounds.origin.y + (down ? 40 : -40)), maxY)
+            if y == clip.bounds.origin.y { break }
+            UserActivity.shared.note()
+            clip.scroll(to: NSPoint(x: clip.bounds.origin.x, y: y))
+            view.reflectScrolledClipView(clip)
+            try? await Task.sleep(for: .milliseconds(8))
+        }
+    }
+
     private static func sampler(_ name: String, _ seconds: Int, _ dir: URL) -> Process {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/usr/bin/sample")
@@ -364,5 +440,47 @@ enum PerfTest {
         }
         for i in 0..<110 { notebook(self.id(i), 1 + next(9), i) }
         for i in 0..<3 { notebook("perf-long-\(i)", 150, 200 + i) }
+        guard CommandLine.arguments.contains("--first-scroll") else { return }
+        // misread the way a model does: one letter off
+        func misread(_ w: String) -> String {
+            let from = Array("eanuirstlo"), to = Array("couvtnfhia")
+            var c = Array(w)
+            for k in 1..<max(2, c.count) where k < c.count { if let j = from.firstIndex(of: c[k]) { c[k] = to[j]; break } }
+            return String(c)
+        }
+        for n in 0..<5 {
+            var nb = NotebookRecord(id: "perf-fresh-\(n)", title: "Korrigiert \(n)", folderPath: ["Arbeit"], modificationTime: "1", status: .done,
+                                    syncedAt: Date().addingTimeInterval(-Double(n) * 60), noteID: "x-coredata://perf/f\(n)")
+            for p in 0..<14 {
+                let rel = "perf-fresh-\(n)/page-\(p).png"
+                let url = store.url(for: rel)
+                try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try? png.write(to: url)
+                var lines = text(p).components(separatedBy: "\n")
+                var figures: [Figure] = []
+                if p % 3 == 1 {
+                    figures = [Figure(id: 1, box: NormRect(x0: 0.2, y0: 0.4, x1: 0.8, y1: 0.7), imageFile: rel)]
+                    lines.insert("[[Grafik 1]]", at: lines.count / 2)
+                }
+                let right = lines.joined(separator: "\n")
+                var read = right, edits: [CorrectionEdit] = []
+                for k in 0..<6 {
+                    let w = words[next(words.count)], m = misread(w)
+                    guard m != w, read.contains(" \(w) ") else { continue }
+                    read = read.replacingOccurrences(of: " \(w) ", with: " \(m) ")
+                    if k < 4 { edits.append(CorrectionEdit(from: m, to: w, line: "\(m) und mehr")) }
+                }
+                // some of it corrected, some left as it was read
+                var mine = read
+                for e in edits { mine = mine.replacingOccurrences(of: " \(e.from) ", with: " \(e.to) ") }
+                var page = PageRecord(index: p, imageHash: "fresh-\(n)-\(p)", imageFile: rel, ocrText: read, userText: mine, figures: figures,
+                                      status: .recognized, model: "Qwen 3.5 · 9B", recognizedAt: Date().addingTimeInterval(-7200))
+                page.edits = edits
+                page.correctedAt = Date().addingTimeInterval(-3600)
+                if p % 2 == 0 { page.autoFixes = [AutoFix(from: "Kubernetis", to: "Kubernetes")] }
+                nb.pages.append(page)
+            }
+            try? store.save(nb)
+        }
     }
 }

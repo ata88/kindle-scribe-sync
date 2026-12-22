@@ -13,7 +13,7 @@ struct ReaderCanvas: NSViewRepresentable {
     /// nil: out of sight, until a notebook is shown again.
     let notebook: NotebookRecord?
     let pageLabels: Bool
-    /// Number of words in the personal vocabulary – pages check their spelling again when it changes.
+    /// Version of the learned words and rules – pages check their spelling again when it changes.
     let vocabulary: Int
     /// Page to scroll to (from tasks, search, the original).
     let target: Int?
@@ -27,34 +27,6 @@ struct ReaderCanvas: NSViewRepresentable {
     }
 
     static func dismantleNSView(_ view: ReaderScrollView, coordinator: ()) { view.close() }
-}
-
-/// What stands at one place of the canvas, as SwiftUI content as wide as its frame that reports its height.
-struct ReaderSlot: View {
-    enum Content: Equatable {
-        case header(NotebookRecord)
-        case page(NotebookRef, PageRecord, isLast: Bool, labels: Bool, vocabulary: Int, highlighted: Bool)
-    }
-    let content: Content
-    let resized: (CGSize) -> Void
-
-    var body: some View {
-        Group {
-            switch content {
-            case .header(let nb):
-                ReaderHeader(notebook: nb)
-            case .page(let ref, let page, let isLast, let labels, let vocabulary, let highlighted):
-                PageSection(notebook: ref, page: page, isLast: isLast, pageLabels: labels, vocabularyVersion: vocabulary,
-                            live: AppModel.shared.live, highlighted: highlighted)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { resized($0) }
-        .frame(maxHeight: .infinity, alignment: .top)
-        .environment(AppModel.shared)
-        .tint(Theme.accent)
-    }
 }
 
 final class ReaderScrollView: NSScrollView {
@@ -76,23 +48,29 @@ final class ReaderScrollView: NSScrollView {
         }
     }
 
+    private enum Content: Equatable {
+        case header(NotebookRecord), page(PageContent)
+    }
+
     private struct Item {
-        private(set) var content: ReaderSlot.Content
+        private(set) var content: Content
         var height: CGFloat = 0
         var y: CGFloat = 0
-        var controller: NSHostingController<ReaderSlot>?
+        var view: ReaderRow?
         /// Fingerprint of the text, and the bytes per line (-1: a drawing) – read once, enough to guess the
         /// height for any width.
         private(set) var key = 0
         private(set) var lines: [Int32] = []
 
-        init(_ content: ReaderSlot.Content) { self.content = content; read() }
-        mutating func set(_ new: ReaderSlot.Content) { content = new; read() }
-        var pageIndex: Int? { if case .page(_, let p, _, _, _, _) = content { return p.index } else { return nil } }
+        init(_ content: Content) { self.content = content; read() }
+        mutating func set(_ new: Content) { content = new; read() }
+        var page: PageContent? { if case .page(let p) = content { return p } else { return nil } }
+        var pageIndex: Int? { page?.page.index }
 
         private mutating func read() {
             lines = []
-            guard case .page(let ref, let p, let isLast, _, _, _) = content else { key = 0; return }
+            guard let c = page else { key = 0; return }
+            let p = c.page
             var hash: UInt64 = 14695981039346656037   // FNV-1a over the bytes: strings hash slowly with umlauts
             var length: Int32 = 0, first = false, figure = false
             for byte in p.text.utf8 {
@@ -108,7 +86,7 @@ final class ReaderScrollView: NSScrollView {
             }
             lines.append(figure ? -1 : length)
             var h = Hasher()
-            h.combine(hash); h.combine(p.status); h.combine(isLast); h.combine(ref.pageCount)
+            h.combine(hash); h.combine(p.status); h.combine(c.isLast); h.combine(p.figures)
             key = h.finalize()
         }
     }
@@ -123,7 +101,13 @@ final class ReaderScrollView: NSScrollView {
     private var fillScheduled = false
     private var widthChanged = Date.distantPast
     private var visiblePage: Int?
-    private var preparing: Task<Void, Never>?
+    /// Works out heights and spelling of all pages in the background.
+    private var preparing: [Task<Void, Never>] = []
+    private var scrolledAt = Date.distantPast
+    /// Another page came to the top since the original was last turned.
+    private var turned = false
+    /// Pages whose spelling is ready, shown as soon as the reader rests.
+    private var looks: Set<Int> = []
     private var flash: Int?
     /// Heights seen before, so a notebook opened again has its exact length at once.
     private static var heights: [String: (key: Int, width: CGFloat, height: CGFloat)] = [:]
@@ -174,7 +158,7 @@ final class ReaderScrollView: NSScrollView {
         self.vocabulary = vocabulary
         visiblePage = nil
         flash = nil
-        items.forEach { $0.controller?.view.removeFromSuperview() }
+        items.forEach { $0.view?.removeFromSuperview() }
         items = contents(nb).map { var i = Item($0); i.height = height(of: i); return i }
         place()
         contentView.scroll(to: NSPoint(x: 0, y: -contentInsets.top))
@@ -186,9 +170,93 @@ final class ReaderScrollView: NSScrollView {
             model.readerVisiblePage = nil
             if model.inspectorPage != page { model.inspectorPage = page }
         }
-        preparing?.cancel()
-        let texts = nb.pages.map(\.text)
-        preparing = Task.detached(priority: .utility) { await PageTextStyle.prepare(texts) }
+        prepare()
+    }
+
+    /// Whether the reader moved a moment ago: whatever can wait, waits.
+    private var isMoving: Bool { Date().timeIntervalSince(scrolledAt) < 0.15 }
+
+    /// Before a page comes into sight: its exact height, its finished text, its spelling.
+    private func prepare() {
+        preparing.forEach { $0.cancel() }
+        preparing = []
+        looks = []
+        guard contentWidth > 0 else { return }
+        let width = contentWidth
+        let pages = items.compactMap { i in i.page.map { (content: $0, key: i.key, known: i.view != nil || seen(i) != nil) } }
+        let unknown = pages.filter { !$0.known }
+        preparing.append(Task.detached(priority: .userInitiated) { [weak self] in
+            for start in stride(from: 0, to: unknown.count, by: 12) {
+                var found: [(page: Int, key: Int, height: CGFloat)] = []
+                for p in unknown[start..<min(start + 12, unknown.count)] {
+                    if Task.isCancelled { return }
+                    _ = BibleRefsCache.passages(in: p.content.page.text)
+                    guard let h = PageLayout.height(of: p.content.page, isLast: p.content.isLast, width: width) else { continue }
+                    found.append((p.content.page.index, p.key, h))
+                }
+                await self?.take(found, width: width)
+            }
+        })
+        let profile = AppModel.shared.learning
+        preparing.append(Task.detached(priority: .utility) { [weak self] in
+            // notebooks clicked through in passing are not worth a check
+            do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+            for p in pages where p.content.page.status == .recognized {
+                let text = p.content.page.text, vocabulary = p.content.vocabulary
+                if Task.isCancelled { return }
+                if PageLooks.known(text, vocabulary: vocabulary) == nil {
+                    // the spell checker is asked on the main thread: not while someone scrolls or types
+                    while UserActivity.shared.isActive {
+                        do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+                    }
+                    await PageLooks.prepare(text, vocabulary: vocabulary, profile: profile)
+                    if Task.isCancelled { return }
+                }
+                await self?.lookReady(p.content.page.index)
+            }
+        })
+    }
+
+    /// Exact heights from the background, for pages not built yet.
+    private func take(_ found: [(page: Int, key: Int, height: CGFloat)], width: CGFloat) {
+        guard width == contentWidth, let nb = notebookID, !found.isEmpty else { return }
+        let anchor = firstVisible(), before = anchor.map { items[$0].y } ?? 0
+        var changed = false
+        for f in found {
+            guard let i = items.firstIndex(where: { $0.pageIndex == f.page }), items[i].view == nil, items[i].key == f.key else { continue }
+            Self.heights["\(nb)#\(f.page)"] = (f.key, width, f.height)
+            if items[i].height != f.height { items[i].height = f.height; changed = true }
+        }
+        guard changed else { return }
+        place()
+        if let anchor, items[anchor].y != before { scroll(toY: visibleTop + items[anchor].y - before) }
+        fill()
+    }
+
+    private func lookReady(_ page: Int) {
+        looks.insert(page)
+        if !isMoving { NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(rest), object: nil); perform(#selector(rest), with: nil, afterDelay: 0.03, inModes: [.common]) }
+    }
+
+    /// The reader stands still: time for what had to wait.
+    @objc private func rest() {
+        guard !isMoving else { return waitForRest() }
+        followInOriginal()
+        // the pages in sight first, a few at a time
+        let sight = contentView.bounds
+        let ready = items.filter { $0.view != nil && $0.pageIndex.map(looks.contains) == true }
+            .sorted { abs($0.y + $0.height / 2 - sight.midY) < abs($1.y + $1.height / 2 - sight.midY) }
+        for i in ready.prefix(2) {
+            PerfTest.timed("look") { (i.view as? PageView)?.applyLook() }
+            looks.remove(i.pageIndex ?? -1)
+        }
+        if ready.count > 2 { perform(#selector(rest), with: nil, afterDelay: 0.01, inModes: [.common]) }
+        scheduleFill()
+    }
+
+    private func waitForRest() {
+        NSObject.cancelPreviousPerformRequests(withTarget: self, selector: #selector(rest), object: nil)
+        perform(#selector(rest), with: nil, afterDelay: 0.16, inModes: [.common])
     }
 
     /// A correction being typed when another notebook is opened is kept, not lost.
@@ -204,41 +272,61 @@ final class ReaderScrollView: NSScrollView {
 
     func close() {
         keepEdit()
-        preparing?.cancel()
+        preparing.forEach { $0.cancel() }
+        preparing = []
         NSObject.cancelPreviousPerformRequests(withTarget: self)
         fillScheduled = false
         NotificationCenter.default.removeObserver(self)
-        items.forEach { $0.controller?.view.removeFromSuperview() }
+        items.forEach { $0.view?.removeFromSuperview() }
         items = []
         notebookID = nil
     }
 
-    private func contents(_ nb: NotebookRecord) -> [ReaderSlot.Content] {
+    private func contents(_ nb: NotebookRecord) -> [Content] {
         let ref = NotebookRef(id: nb.id, title: nb.title, pageCount: nb.pages.count)
         let last = nb.pages.last?.index
         return [.header(nb)] + nb.pages.map {
-            .page(ref, $0, isLast: $0.index == last, labels: labels, vocabulary: vocabulary, highlighted: $0.index == flash)
+            .page(PageContent(notebook: ref, page: $0, isLast: $0.index == last, labels: labels, vocabulary: vocabulary, highlighted: $0.index == flash))
         }
     }
 
     /// The same notebook with something changed: only the pages concerned are touched.
-    private func update(_ contents: [ReaderSlot.Content]) {
+    private func update(_ contents: [Content]) {
         if contents.count < items.count {
-            items[contents.count...].forEach { $0.controller?.view.removeFromSuperview() }
+            items[contents.count...].forEach { $0.view?.removeFromSuperview() }
             items.removeSubrange(contents.count...)
         }
+        var stale = contents.count != items.count
         for (i, c) in contents.enumerated() {
             if i >= items.count { var new = Item(c); new.height = height(of: new); items.append(new); continue }
             guard items[i].content != c else { continue }
+            let before = items[i]
             items[i].set(c)
-            if let host = items[i].controller {
-                host.rootView = slot(i)   // reports its new height itself
+            if before.key != items[i].key || before.page?.vocabulary != items[i].page?.vocabulary { stale = true }
+            let sight = contentView.bounds
+            if let view = items[i].view, before.key != items[i].key, !isEdited(i),
+               items[i].y > sight.maxY || items[i].y + items[i].height < sight.minY {
+                // out of sight: built again when there is time
+                view.removeFromSuperview()
+                items[i].view = nil
+            }
+            if let view = items[i].view {
+                show(items[i], in: view)
+                setHeight(i, view.height(for: contentWidth))
             } else {
                 items[i].height = height(of: items[i])
             }
         }
         place()
         fill()
+        if stale { prepare() }
+    }
+
+    private func show(_ item: Item, in view: ReaderRow) {
+        switch item.content {
+        case .header(let nb): (view as? HostedRow)?.show(ReaderHeader(notebook: nb))
+        case .page(let p): (view as? PageView)?.show(p)
+        }
     }
 
     // MARK: layout
@@ -265,15 +353,15 @@ final class ReaderScrollView: NSScrollView {
             perform(#selector(resizeEnded), with: nil, afterDelay: 0.35, inModes: [.common])
             let sight = contentView.bounds
             for i in items.indices {
-                if let host = items[i].controller {
+                if let view = items[i].view {
                     // out of sight: built again when needed, instead of on every step of the resize
                     if !isEdited(i), items[i].y > sight.maxY || items[i].y + items[i].height < sight.minY {
-                        host.view.removeFromSuperview()
-                        items[i].controller = nil
+                        view.removeFromSuperview()
+                        items[i].view = nil
                         items[i].height = height(of: items[i])
                         continue
                     }
-                    items[i].height = measure(host)
+                    items[i].height = view.height(for: width)
                 } else {
                     items[i].height = height(of: items[i])
                 }
@@ -287,7 +375,7 @@ final class ReaderScrollView: NSScrollView {
         fill()
     }
 
-    @objc private func resizeEnded() { fill() }
+    @objc private func resizeEnded() { fill(); prepare() }
 
     private var visibleTop: CGFloat { contentView.bounds.minY + contentInsets.top }
 
@@ -301,7 +389,7 @@ final class ReaderScrollView: NSScrollView {
         let x = max(side, ((contentSize.width - contentWidth) / 2).rounded())
         for i in items.indices {
             items[i].y = y
-            if let v = items[i].controller?.view {
+            if let v = items[i].view {
                 let f = NSRect(x: x, y: y, width: contentWidth, height: items[i].height)
                 if v.frame != f { v.frame = f }
             }
@@ -311,11 +399,15 @@ final class ReaderScrollView: NSScrollView {
         if canvas.frame.size != size { canvas.setFrameSize(size) }
     }
 
+    /// For the automatic tests: how often something in sight or above it had to move.
+    var corrections = 0
+
     /// Changes the height of one item; what is being read stays where it is.
     private func setHeight(_ i: Int, _ h: CGFloat) {
         let delta = h - items[i].height
         guard abs(delta) > 0.5 else { return }
         let above = items[i].y + items[i].height <= visibleTop + 1
+        if items[i].y < contentView.bounds.maxY { corrections += 1 }
         items[i].height = h
         if let p = items[i].pageIndex, let nb = notebookID { Self.heights["\(nb)#\(p)"] = (items[i].key, contentWidth, h) }
         place()
@@ -332,7 +424,9 @@ final class ReaderScrollView: NSScrollView {
 
     @objc private func scrolled() {
         guard !items.isEmpty else { return }
+        scrolledAt = Date()
         fill()
+        waitForRest()
         // the page at the top of the reader – the original follows it while it is shown
         let y = visibleTop + min(120, contentView.bounds.height / 4)
         let page = items.last { $0.y <= y }?.pageIndex ?? items.dropFirst().first?.pageIndex
@@ -340,8 +434,17 @@ final class ReaderScrollView: NSScrollView {
         visiblePage = page
         let model = AppModel.shared
         model.readerVisiblePage = page
+        turned = true
+    }
+
+    /// The original beside the text turns to the page being read – once the reader rests: every page run past
+    /// would be decoded and drawn at full size.
+    private func followInOriginal() {
+        guard turned else { return }
+        turned = false
+        let model = AppModel.shared
         // not right after a page was picked in the inspector (a short notebook cannot scroll page 2 to the top)
-        guard model.showInspector, let page, Date().timeIntervalSince(model.inspectorPickedAt) > 1.5, model.inspectorPage != page else { return }
+        guard model.showInspector, let page = visiblePage, Date().timeIntervalSince(model.inspectorPickedAt) > 1.5, model.inspectorPage != page else { return }
         model.inspectorPage = page
     }
 
@@ -355,14 +458,14 @@ final class ReaderScrollView: NSScrollView {
         while i < items.count, built < atOnce {   // heights may change on the way: look at each item where it is now
             let top = items[i].y, end = top + items[i].height
             if top > contentView.bounds.maxY { break }
-            if end >= contentView.bounds.minY, items[i].controller == nil { build(i); built += 1 }
+            if end >= contentView.bounds.minY, items[i].view == nil { build(i); built += 1 }
             i += 1
         }
-        let far = sight.insetBy(dx: 0, dy: -4 * sight.height)
-        for i in items.indices where items[i].controller != nil {
+        let far = sight.insetBy(dx: 0, dy: -12 * sight.height)
+        for i in items.indices where items[i].view != nil {
             guard items[i].y > far.maxY || items[i].y + items[i].height < far.minY, !isEdited(i) else { continue }
-            items[i].controller?.view.removeFromSuperview()
-            items[i].controller = nil
+            items[i].view?.removeFromSuperview()
+            items[i].view = nil
         }
         scheduleFill()
     }
@@ -376,11 +479,13 @@ final class ReaderScrollView: NSScrollView {
     private func nextAhead() -> Int? {
         let sight = contentView.bounds
         func missing(_ from: CGFloat, _ to: CGFloat) -> Int? {
-            items.indices.first { items[$0].controller == nil && items[$0].y < to && items[$0].y + items[$0].height > from }
+            items.indices.first { items[$0].view == nil && items[$0].y < to && items[$0].y + items[$0].height > from }
         }
         if let i = missing(sight.minY, sight.maxY) { return i }
         guard Date().timeIntervalSince(widthChanged) > 0.3 else { return nil }   // while resizing only what is in sight
-        return missing(sight.maxY, sight.maxY + 1.5 * sight.height) ?? missing(sight.minY - sight.height, sight.minY)
+        // while moving just enough to stay ahead, the rest when there is time
+        let ahead: CGFloat = isMoving ? 2 : 8
+        return missing(sight.maxY, sight.maxY + ahead * sight.height) ?? missing(sight.minY - ahead / 2 * sight.height, sight.minY)
     }
 
     private func scheduleFill() {
@@ -393,27 +498,32 @@ final class ReaderScrollView: NSScrollView {
     @objc private func fillAhead() {
         fillScheduled = false
         guard window != nil, !isHidden, let i = nextAhead() else { return }
-        build(i)
+        PerfTest.timed("build") { build(i) }
         scheduleFill()
     }
 
     private func build(_ i: Int) {
-        let host = NSHostingController(rootView: slot(i))
-        host.sizingOptions = []       // frames are set here; the content never sizes the window
-        host.safeAreaRegions = []     // the toolbar above is the scroll view's business
-        items[i].controller = host
-        setHeight(i, measure(host))
-        host.view.frame = NSRect(x: max(side, ((contentSize.width - contentWidth) / 2).rounded()), y: items[i].y,
-                                 width: contentWidth, height: items[i].height)
-        canvas.addSubview(host.view)
+        let id = notebookID, page = items[i].pageIndex
+        // a page grew by itself (the editor, text just being read)
+        let resized: () -> Void = { [weak self] in
+            guard let self, self.notebookID == id, let i = self.items.firstIndex(where: { $0.pageIndex == page }), let view = self.items[i].view else { return }
+            self.setHeight(i, view.height(for: self.contentWidth))
+            self.fill()
+        }
+        let view: ReaderRow
+        switch items[i].content {
+        case .header(let nb): view = HostedRow(ReaderHeader(notebook: nb), resized: resized)
+        case .page(let p): view = PageView(p, resized: resized) { [weak self] in self?.isMoving ?? false }
+        }
+        items[i].view = view
+        setHeight(i, view.height(for: contentWidth))
+        view.frame = NSRect(x: max(side, ((contentSize.width - contentWidth) / 2).rounded()), y: items[i].y,
+                            width: contentWidth, height: items[i].height)
+        canvas.addSubview(view)
     }
 
-    private func measure(_ host: NSHostingController<ReaderSlot>) -> CGFloat {
-        // Height 0 on purpose: the slot fills whatever height it is offered (`maxHeight: .infinity`), so a
-        // generous offer would come back as the answer and push the next page out of sight. Offered
-        // nothing, it answers with the height of its content.
-        ceil(host.sizeThatFits(in: CGSize(width: contentWidth, height: 0)).height)
-    }
+    /// For the automatic tests.
+    func pageView(_ page: Int) -> PageView? { items.first { $0.pageIndex == page }?.view as? PageView }
 
     /// For the automatic tests: what is wrong with the layout right now, if anything.
     var problem: String? {
@@ -421,15 +531,16 @@ final class ReaderScrollView: NSScrollView {
         var end: CGFloat = 0
         for (i, item) in items.enumerated() {
             let inSight = item.y < contentView.bounds.maxY && item.y + item.height > contentView.bounds.minY
-            guard let host = item.controller else {
+            guard let view = item.view else {
                 if inSight { return "item \(i) in sight but not built" }
                 continue
             }
-            let real = measure(host)
+            if let wrong = (view as? PageView)?.wrongParts(), !wrong.isEmpty { return "item \(i): \(wrong.joined(separator: ", "))" }
+            let real = view.height(for: contentWidth)
             if abs(real - item.height) > 2 { return "item \(i) is \(Int(item.height)) high, its content \(Int(real))" }
             if real < 10 { return "item \(i) is empty" }
-            if abs(host.view.frame.minY - item.y) > 1 || abs(host.view.frame.height - item.height) > 1 {
-                return "item \(i) at \(host.view.frame), expected y \(item.y), height \(item.height)"
+            if abs(view.frame.minY - item.y) > 1 || abs(view.frame.height - item.height) > 1 {
+                return "item \(i) at \(view.frame), expected y \(item.y), height \(item.height)"
             }
             if item.y + 1 < end { return "item \(i) overlaps the one above" }
             end = item.y + item.height
@@ -437,27 +548,19 @@ final class ReaderScrollView: NSScrollView {
         return nil
     }
 
-    private func slot(_ i: Int) -> ReaderSlot {
-        let id = notebookID, page = items[i].pageIndex
-        return ReaderSlot(content: items[i].content) { [weak self] size in
-            // reported during SwiftUI's layout: act on it afterwards
-            DispatchQueue.main.async {
-                // a report from before the last change of width says nothing any more
-                guard let self, self.notebookID == id, abs(size.width - self.contentWidth) < 1,
-                      let i = self.items.firstIndex(where: { $0.pageIndex == page }), self.items[i].controller != nil else { return }
-                self.setHeight(i, ceil(size.height))
-                self.fill()
-            }
-        }
-    }
-
     // MARK: heights of pages not built yet
+
+    private func seen(_ item: Item) -> CGFloat? {
+        guard let c = item.page, let known = Self.heights["\(c.notebook.id)#\(c.page.index)"],
+              known.key == item.key, known.width == contentWidth else { return nil }
+        return known.height
+    }
 
     /// The height seen before, or an estimate good enough for the scroll bar.
     private func height(of item: Item) -> CGFloat {
-        guard case .page(let ref, let p, let isLast, _, _, _) = item.content else { return 70 }
-        if let known = Self.heights["\(ref.id)#\(p.index)"], known.key == item.key, known.width == contentWidth { return known.height }
-        let h: CGFloat = 24 + 12 + 12 + (isLast ? 0 : 45)
+        guard let c = item.page else { return 70 }
+        if let known = seen(item) { return known }
+        let p = c.page, h = PageLayout.total(body: 0, isLast: c.isLast)
         guard p.status == .recognized || p.ocrText != nil else { return h + 150 }
         let perLine = max(20, contentWidth / 7.4)
         return item.lines.reduce(h) { $0 + ($1 < 0 ? 260 : max(1, (CGFloat($1) / perLine).rounded(.up)) * 22) }
@@ -475,7 +578,7 @@ final class ReaderScrollView: NSScrollView {
         // far away: skip the way, then glide the last bit – like Preview and Pages do
         let distance = items[i].y - visibleTop, near = contentSize.height * 0.8
         if abs(distance) > near { scroll(toY: items[i].y - (distance > 0 ? near : -near)); fill() }
-        if items[i].controller == nil { build(i) }
+        if items[i].view == nil { build(i) }
         let first = items.firstIndex { $0.pageIndex != nil } == i
         animate(toY: first ? 0 : items[i].y - 8) { [weak self] in
             // pages built on the way may have moved it

@@ -50,6 +50,20 @@ enum Screenshots {
             model.selectedNotebookID = "demo-kickoff"
             await pause(1.5)
             capture(main, dir, "1-reader-\(suffix)")
+            if suffix == "light", let reader = findReader(in: main.contentView), let page = reader.pageView(0) {
+                // the buttons of the page under the pointer, then the page being edited
+                page.pointerCame()
+                await pause(0.8)
+                capture(main, dir, "1b-reader-buttons")
+                page.startEditing()
+                await pause(1)
+                capture(main, dir, "1c-reader-editing")
+                print("editing: layout \(reader.problem ?? "fine"), kept \(model.activeEdit?.page == 0)")
+                page.cancelEditing()
+                await pause(0.5)
+                print("after editing: layout \(reader.problem ?? "fine"), nothing kept \(model.activeEdit == nil)")
+                if reader.problem != nil || model.activeEdit != nil { exit(1) }
+            }
             model.showInspector = true
             await pause(1.5)
             capture(main, dir, "2-reader-inspector-\(suffix)")
@@ -509,6 +523,13 @@ enum Screenshots {
         }
         guard let view = window.contentView?.superview ?? window.contentView else { return }
         save(view, dir, name)
+    }
+
+    private static func findReader(in view: NSView?) -> ReaderScrollView? {
+        guard let view else { return nil }
+        if let r = view as? ReaderScrollView { return r }
+        for v in view.subviews { if let r = findReader(in: v) { return r } }
+        return nil
     }
 
     private static func render<V: View>(_ view: V, size: NSSize, _ dir: URL, _ name: String) {
