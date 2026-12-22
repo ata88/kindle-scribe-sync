@@ -1,0 +1,21 @@
+perf library: 118 notebooks, 1120 pages
+perf speed at the start: 38 ms
+perf reader: (569.0, 0.0, 439.0, 661.0) in (1008.0, 661.0), insets 52.0, layout (0.0, 0.0, 1008.0, 609.0)
+perf learned: 38 rules, 3 words
+perf 0, first way down: worst 53 ms, >16 ms 5x, >50 ms 1x, >100 ms 0x, hitches 4 ms per second, 0 heights corrected in sight
+perf 0, up again: worst 36 ms, >16 ms 2x, >50 ms 0x, >100 ms 0x, hitches 2 ms per second, 0 heights corrected in sight
+perf 0, down again: worst 154 ms, >16 ms 5x, >50 ms 2x, >100 ms 1x, hitches 17 ms per second, 0 heights corrected in sight
+perf 1 under the pointer, first way down: worst 55 ms, >16 ms 11x, >50 ms 1x, >100 ms 0x, hitches 7 ms per second, 0 heights corrected in sight
+perf 1 under the pointer, up again: worst 477 ms, >16 ms 5x, >50 ms 2x, >100 ms 1x, hitches 47 ms per second, 0 heights corrected in sight
+perf 1 under the pointer, down again: worst 19 ms, >16 ms 2x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 1: LAYOUT item 6 is 888 high, its content 910
+perf 2 with original, first way down: worst 27 ms, >16 ms 8x, >50 ms 0x, >100 ms 0x, hitches 2 ms per second, 0 heights corrected in sight
+perf 2 with original, up again: worst 44 ms, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 2 ms per second, 0 heights corrected in sight
+perf 2 with original, down again: worst 18 ms, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 2: LAYOUT item 4 is 654 high, its content 720
+perf 3 with original under the pointer, first way down: worst 28 ms, >16 ms 6x, >50 ms 0x, >100 ms 0x, hitches 1 ms per second, 0 heights corrected in sight
+perf 3 with original under the pointer, up again: worst 18 ms, >16 ms 4x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 3 with original under the pointer, down again: worst 23 ms, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 3: LAYOUT item 3 is 661 high, its content 859
+perf 4 under the pointer (sampled), first way down: worst 21 ms, >16 ms 8x, >50 ms 0x, >100 ms 0x, hitches 1 ms per second, 0 heights corrected in sight
+perf 4 under the pointer (sampled), up again: worst 21 ms, >16 ms 3x, >50 ms 0x, >100 ms 0x, hitches 1 ms per second, 0 heights corrected in sight
