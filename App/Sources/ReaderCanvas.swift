@@ -136,8 +136,9 @@ final class ReaderScrollView: NSScrollView {
         super.init(frame: NSRect(x: 0, y: 0, width: 600, height: 600))
         hasVerticalScroller = true
         autohidesScrollers = true
-        drawsBackground = true
-        backgroundColor = Theme.paperColor
+        // The paper lies behind this view (ReaderView). With a background of its own, macOS would put a white
+        // strip behind the toolbar; without one the strip takes the colour of the paper.
+        drawsBackground = false
         documentView = canvas
         contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: contentView)

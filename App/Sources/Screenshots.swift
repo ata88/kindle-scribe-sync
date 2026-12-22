@@ -41,7 +41,6 @@ enum Screenshots {
         main.setFrame(screen.insetBy(dx: 8, dy: 8), display: true)
         main.makeKeyAndOrderFront(nil)
         await pause(2)
-        if CommandLine.arguments.contains("--probe-toolbar") { await probeToolbar(main, dir); exit(0) }
         watchWindowGrowth(main, model)
 
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
@@ -510,44 +509,6 @@ enum Screenshots {
         }
         guard let view = window.contentView?.superview ?? window.contentView else { return }
         save(view, dir, name)
-    }
-
-    private static func probeToolbar(_ w: NSWindow, _ dir: URL) async {
-        NSApp.appearance = NSAppearance(named: .aqua)
-        NSApp.activate(ignoringOtherApps: true)
-        await pause(1.5)
-        func dump(_ v: NSView, _ depth: Int) {
-            let f = v.convert(v.bounds, to: nil)
-            guard f.maxY > w.frame.height - 50, depth < 24 else { return }
-            let bg = v.layer?.backgroundColor.map { "\($0.components ?? [])" } ?? "-"
-            print(String(repeating: " ", count: depth) + "\(type(of: v)) \(Int(f.minX)),\(Int(f.minY)) \(Int(f.width))x\(Int(f.height)) hidden=\(v.isHidden) a=\(v.alphaValue) bg=\(bg)")
-            v.subviews.forEach { dump($0, depth + 1) }
-        }
-        if let root = w.contentView?.superview { dump(root, 0) }
-        guard let r = PerfTest.readerScrollView(w) else { print("no reader"); return }
-        func shot(_ name: String) async {
-            await pause(0.7)
-            capture(w, dir, name)
-            r.contentView.setBoundsOrigin(NSPoint(x: 0, y: 60)); r.reflectScrolledClipView(r.contentView)
-            await pause(0.7)
-            capture(w, dir, name + "-scrolled")
-            r.contentView.setBoundsOrigin(NSPoint(x: 0, y: -r.contentInsets.top)); r.reflectScrolledClipView(r.contentView)
-        }
-        await shot("a-now")
-        r.drawsBackground = false
-        await shot("b-clear-scrollview")
-        r.drawsBackground = true
-        w.titlebarAppearsTransparent = true
-        await shot("c-transparent-titlebar")
-        r.drawsBackground = false
-        await shot("d-both")
-        w.titlebarAppearsTransparent = false
-        r.drawsBackground = true
-        UserDefaults.standard.set(true, forKey: "probeToolbar")
-        await shot("e-swiftui-hidden")
-        r.drawsBackground = false
-        await shot("f-swiftui-hidden-clear")
-        UserDefaults.standard.set(false, forKey: "probeToolbar")
     }
 
     private static func render<V: View>(_ view: V, size: NSSize, _ dir: URL, _ name: String) {
