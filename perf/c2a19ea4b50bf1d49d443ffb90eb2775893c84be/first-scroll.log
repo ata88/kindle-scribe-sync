@@ -1,0 +1,56 @@
+perf library: 118 notebooks, 1120 pages
+perf speed at the start: 34 ms
+perf reader: (569.0, 0.0, 439.0, 661.0) in (1008.0, 661.0), insets 52.0, layout (0.0, 0.0, 1008.0, 609.0)
+perf learned: 38 rules, 3 words
+     build: 64 ms
+     build: 27 ms
+     build: 38 ms
+     build: 82 ms
+     build: 16 ms
+     build: 16 ms
+perf 0, first way down: worst 17 ms (computing 17 ms) at 5.6 s, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+     build: 18 ms
+     build: 19 ms
+perf 0, up again: worst 36 ms (computing 34 ms) at 11.7 s, >16 ms 2x, >50 ms 0x, >100 ms 0x, hitches 2 ms per second, 0 heights corrected in sight
+perf 0, down again: worst 16 ms (computing 17 ms) at 7.6 s, >16 ms 0x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 0: LAYOUT item 4: part 0 TextView 282 → 304
+     build: 20 ms
+     build: 16 ms
+     build: 24 ms
+perf 1 under the pointer, first way down: worst 29 ms (computing 29 ms) at 9.3 s, >16 ms 3x, >50 ms 0x, >100 ms 0x, hitches 2 ms per second, 0 heights corrected in sight
+     build: 19 ms
+     build: 17 ms
+perf 1 under the pointer, up again: worst 27 ms (computing 26 ms) at 11.6 s, >16 ms 2x, >50 ms 0x, >100 ms 0x, hitches 1 ms per second, 0 heights corrected in sight
+perf 1 under the pointer, down again: worst 17 ms (computing 17 ms) at 7.4 s, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 1: LAYOUT item 6: part 2 TextView 553 → 575
+     build: 18 ms
+     build: 25 ms
+     build: 17 ms
+     build: 17 ms
+     build: 16 ms
+     build: 19 ms
+     build: 21 ms
+perf 2 with original, first way down: worst 33 ms (computing 30 ms) at 4.6 s, >16 ms 5x, >50 ms 0x, >100 ms 0x, hitches 3 ms per second, 0 heights corrected in sight
+     build: 21 ms
+perf 2 with original, up again: worst 20 ms (computing 20 ms) at 10.9 s, >16 ms 2x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 2 with original, down again: worst 17 ms (computing 16 ms) at 8.9 s, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 2: LAYOUT item 4: part 0 TextView 268 → 356, part 1 QuoteRow 40 → 62, part 2 TextView 245 → 311
+     build: 17 ms
+     build: 17 ms
+perf 3 with original under the pointer, first way down: worst 24 ms (computing 24 ms) at 7.9 s, >16 ms 3x, >50 ms 0x, >100 ms 0x, hitches 1 ms per second, 0 heights corrected in sight
+     build: 30 ms
+perf 3 with original under the pointer, up again: worst 50 ms (computing 49 ms) at 10.9 s, >16 ms 1x, >50 ms 1x, >100 ms 0x, hitches 2 ms per second, 0 heights corrected in sight
+     build: 28 ms
+     build: 21 ms
+perf 3 with original under the pointer, down again: worst 21 ms (computing 23 ms) at 8.3 s, >16 ms 3x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 3: LAYOUT item 3: part 0 TextView 121 → 143, part 2 TextView 399 → 597
+     build: 25 ms
+     build: 17 ms
+     build: 19 ms
+perf 4 under the pointer (sampled), first way down: worst 23 ms (computing 22 ms) at 6.2 s, >16 ms 2x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+     build: 19 ms
+     build: 23 ms
+perf 4 under the pointer (sampled), up again: worst 33 ms (computing 33 ms) at 10.3 s, >16 ms 4x, >50 ms 0x, >100 ms 0x, hitches 3 ms per second, 0 heights corrected in sight
+     build: 18 ms
+perf 4 under the pointer (sampled), down again: worst 25 ms (computing 25 ms) at 8.8 s, >16 ms 4x, >50 ms 0x, >100 ms 0x, hitches 1 ms per second, 0 heights corrected in sight
+perf 4: LAYOUT item 8: part 0 TextView 290 → 312

@@ -1,0 +1,134 @@
+perf library: 113 notebooks, 1050 pages
+perf speed at the start: 35 ms
+perf reader: (569.0, 0.0, 439.0, 661.0) in (1008.0, 661.0), insets 52.0, layout (0.0, 0.0, 1008.0, 609.0)
+     build: 19 ms
+     build: 16 ms
+     build: 16 ms
+     build: 34 ms
+     build: 16 ms
+     build: 27 ms
+     build: 26 ms
+perf idle: worst 0 ms (computing 0 ms) at 1.7 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf open-short 1: LAYOUT item 1: part 2 TextView 377 → 399
+perf open-short 2: LAYOUT item 3: part 2 TextView 172 → 194
+perf open-short 3: LAYOUT item 3: part 0 TextView 407 → 429
+perf open-short 4: LAYOUT item 3: part 2 TextView 84 → 106, part 6 QuoteRow 62 → 84
+perf open-short 5: LAYOUT item 5: part 0 TextView 546 → 568
+perf open-short 7: LAYOUT item 7: part 1 QuoteRow 62 → 84
+perf open-short 8: LAYOUT item 2: part 0 TextView 290 → 312, part 3 QuoteRow 18 → 40
+perf open-short 9: LAYOUT item 1: part 0 TextView 202 → 224
+perf open-short 10: LAYOUT item 1: part 0 TextView 444 → 466
+perf open-short 11: LAYOUT item 2: part 0 TextView 824 → 846
+perf open-short 15: LAYOUT item 6: part 1 QuoteRow 18 → 40
+perf open-short 16: LAYOUT item 7: part 1 QuoteRow 18 → 40
+perf open-short 17: LAYOUT item 4: part 5 TextView 216 → 238
+perf open-short 19: LAYOUT item 2: part 0 TextView 319 → 341
+perf open-short: worst 100 ms (computing 93 ms) at 0.0 s, >50 ms 4x, >100 ms 1x, >250 ms 0x, blocked 307 ms
+perf open-long: LAYOUT item 2: part 2 TextView 172 → 194
+perf open-long: LAYOUT item 3: part 0 TextView 407 → 429
+perf open-long: LAYOUT item 1: part 0 TextView 202 → 224
+perf open-long: LAYOUT item 3: part 2 TextView 84 → 106, part 6 QuoteRow 62 → 84
+perf open-long: LAYOUT item 4: part 0 TextView 554 → 576
+perf open-long: worst 77 ms (computing 73 ms) at 3.4 s, >50 ms 2x, >100 ms 0x, >250 ms 0x, blocked 129 ms
+perf open-long-again: worst 53 ms (computing 56 ms) at 2.5 s, >50 ms 1x, >100 ms 0x, >250 ms 0x, blocked 53 ms
+     build: 16 ms
+perf switch-fast: worst 77 ms (computing 76 ms) at 0.0 s, >50 ms 23x, >100 ms 0x, >250 ms 0x, blocked 1411 ms
+perf switch-fast: LAYOUT item 4: part 2 TextView 663 → 707
+     tasks: 229 ms
+     review: 152 ms
+     learning: 326 ms
+     all: 202 ms
+     kindleLibrary: 274 ms
+     readingList: 217 ms
+     folder("Arbeit"): 148 ms
+perf sidebar: worst 326 ms (computing 271 ms) at 1.2 s, >50 ms 7x, >100 ms 7x, >250 ms 2x, blocked 1551 ms  OVER LIMIT 250 ms
+     tasks: 135 ms
+     review: 78 ms
+     learning: 132 ms
+     all: 178 ms
+     kindleLibrary: 159 ms
+     readingList: 179 ms
+     folder("Arbeit"): 203 ms
+perf sidebar-again: worst 203 ms (computing 202 ms) at 3.4 s, >50 ms 7x, >100 ms 6x, >250 ms 0x, blocked 1067 ms
+     build: 23 ms
+     build: 16 ms
+     build: 16 ms
+     build: 18 ms
+     build: 18 ms
+     build: 24 ms
+     build: 20 ms
+     build: 16 ms
+     build: 21 ms
+     build: 18 ms
+     build: 17 ms
+     build: 16 ms
+     build: 16 ms
+     build: 20 ms
+perf scroll-long: worst 31 ms (computing 31 ms) at 8.5 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf scroll-long: LAYOUT item 26: part 3 QuoteRow 62 → 84
+     build: 24 ms
+     build: 16 ms
+     build: 16 ms
+perf scroll-fast: worst 39 ms (computing 38 ms) at 4.6 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     build: 75 ms
+     build: 21 ms
+     build: 21 ms
+     build: 22 ms
+perf reading-in-sight: worst 35 ms (computing 26 ms) at 0.0 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     build: 20 ms
+perf scroll-during-sync: worst 27 ms (computing 26 ms) at 10.4 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf scroll-during-sync: LAYOUT item 44: part 6 TextView 84 → 106
+     build: 16 ms
+perf reading-in-sight-again: worst 23 ms (computing 21 ms) at 3.6 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     build: 17 ms
+     build: 16 ms
+     build: 19 ms
+     build: 18 ms
+     build: 17 ms
+perf scroll-during-sync-again: worst 28 ms (computing 26 ms) at 4.3 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf scroll-during-sync-again: LAYOUT item 44: part 6 TextView 84 → 106
+perf scroll-fast: LAYOUT item 44 is 807 high, its content 829
+perf jump 120: LAYOUT item 117: part 4 TextView 157 → 179
+perf jump 3: LAYOUT item 2: part 2 TextView 172 → 194
+perf jump 77: LAYOUT item 75: part 6 TextView 292 → 336
+perf jump 149: LAYOUT item 148: part 0 TextView 180 → 202
+perf jump 0: LAYOUT item 2: part 2 TextView 172 → 194
+perf jump: worst 34 ms (computing 35 ms) at 3.0 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     show: 148 ms
+perf inspector: LAYOUT item 1: part 4 TextView 223 → 245
+     hide: 68 ms
+perf inspector: LAYOUT item 1: part 2 TextView 128 → 106
+     show: 61 ms
+     hide: 70 ms
+perf inspector: LAYOUT item 1: part 2 TextView 128 → 106
+     show: 123 ms
+perf inspector: LAYOUT item 1: part 4 TextView 223 → 245
+     hide: 82 ms
+perf inspector: LAYOUT item 1: part 2 TextView 128 → 106
+perf inspector: worst 148 ms (computing 125 ms) at 0.0 s, >50 ms 12x, >100 ms 2x, >250 ms 0x, blocked 968 ms
+perf resize: worst 65 ms (computing 65 ms) at 0.0 s, >50 ms 1x, >100 ms 0x, >250 ms 0x, blocked 65 ms
+perf resize: LAYOUT item 2: part 0 TextView 554 → 598, part 2 TextView 172 → 194
+perf speed in the middle: 36 ms
+perf search: worst 48 ms (computing 48 ms) at 0.0 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf reload+learning: worst 24 ms (computing 25 ms) at 0.0 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     build: 19 ms
+     build: 16 ms
+     build: 19 ms
+     build: 18 ms
+     build: 26 ms
+     build: 24 ms
+     build: 22 ms
+     build: 20 ms
+     build: 25 ms
+     build: 17 ms
+     build: 21 ms
+     build: 17 ms
+     build: 19 ms
+     build: 16 ms
+     build: 19 ms
+     build: 18 ms
+     build: 17 ms
+     build: 17 ms
+perf speed at the end: 27 ms
+perf done, limits broken
+exit=4
