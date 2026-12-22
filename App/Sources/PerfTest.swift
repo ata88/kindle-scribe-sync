@@ -85,8 +85,8 @@ enum PerfTest {
         }
         speed("at the start")
         // the first clicks after the start, under the sampler
-        let first = sampler("first", 3, dir)
-        await pause(0.4)
+        let first = sampler("first", 6, dir)
+        await pause(2.5)   // it takes a while to attach
         for i in 100..<106 { model.selectedNotebookID = id(i); await pause(0.35) }
         while first.isRunning { await pause(0.2) }
 
@@ -166,9 +166,12 @@ enum PerfTest {
         await measure("jump", limit: 200) {
             for p in [120, 3, 77, 149, 0] { model.scrollTarget = p; await pause(0.7); check("jump \(p)") }
         }
+        let opening = sampler("first-inspector", 6, dir)
+        await pause(2.5)
         await measure("inspector", limit: 250) {
             for i in 0..<6 { await step(i % 2 == 0 ? "show" : "hide") { model.showInspector.toggle(); await pause(0.5) }; check("inspector") }
         }
+        while opening.isRunning { await pause(0.2) }
         await measure("resize", limit: 250) {
             for i in 0..<24 {
                 let w = screen.width - CGFloat(i % 12) * 22

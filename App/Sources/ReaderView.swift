@@ -159,6 +159,10 @@ struct PageSection: View, Equatable {
         .task(id: "\(page.text)|\(vocabularyVersion)") {
             guard page.status == .recognized else { misspelled = []; suggestions = []; return }
             let text = page.text, profile = model.learning
+            // pages rushed past while scrolling or clicking through notebooks are not worth a check
+            if !SpellService.knows(text) {
+                do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+            }
             let unknown = await SpellService.misspelled(in: text)
             // comparing with the vocabulary takes a while with many words: in the background
             let found = await Task.detached(priority: .utility) {
@@ -648,6 +652,8 @@ struct PageEditor: NSViewRepresentable {
 
 enum SpellService {
     private static let cache = NSCache<NSString, NSSet>()
+
+    static func knows(_ text: String) -> Bool { cache.object(forKey: text as NSString) != nil }
 
     /// Lower-cased words macOS' spell checker does not know (language detected automatically).
     nonisolated static func misspelled(in text: String) async -> Set<String> {
