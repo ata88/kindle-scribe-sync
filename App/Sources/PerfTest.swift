@@ -299,8 +299,9 @@ enum PerfTest {
             print("perf \(name): worst \(Int(r.worst)) ms, >16 ms \(r.over16)x, >50 ms \(r.over50)x, >100 ms \(r.over100)x, "
                   + "hitches \(Int(r.hitch / max(0.1, seconds))) ms per second, \(corrections) heights corrected in sight")
         }
-        for n in 0..<8 {
-            let inspector = n % 4 > 1, sampled = n > 3
+        for n in 0..<5 {
+            // the last round under the sampler: where the time goes
+            let inspector = n == 2 || n == 3, sampled = n == 4, pointer = n % 2 == 1 || sampled
             if model.showInspector != inspector { model.showInspector = inspector; await pause(1.5) }
             model.selectedNotebookID = "perf-000"
             await pause(1)
@@ -309,16 +310,16 @@ enum PerfTest {
             model.selectedNotebookID = "perf-fresh-\(n)"
             await pause(0.5)
             guard let view = readerScrollView(main) as? ReaderScrollView else { print("no reader"); exit(1) }
-            // the pointer rests on the text while scrolling: odd rounds with it, even ones without
+            // the pointer rests on the text while scrolling: some rounds with it, some without
             let frame = main.convertToScreen(view.convert(view.bounds, to: nil))
             let top = NSScreen.screens[0].frame.maxY
-            CGWarpMouseCursorPosition(n % 2 == 1 ? CGPoint(x: frame.midX, y: top - frame.midY) : CGPoint(x: 2, y: top - 2))
+            CGWarpMouseCursorPosition(pointer ? CGPoint(x: frame.midX, y: top - frame.midY) : CGPoint(x: 2, y: top - 2))
             await pause(0.1)
             for (name, down) in [("first way down", true), ("up again", false), ("down again", true)] {
                 _ = watch.take(); view.corrections = 0
                 let t0 = Date()
                 await glide(view, down: down)
-                report("\(n)\(inspector ? " with original" : "")\(n % 2 == 1 ? " under the pointer" : ""), \(name)", Date().timeIntervalSince(t0), view.corrections)
+                report("\(n)\(inspector ? " with original" : "")\(pointer ? " under the pointer" : "")\(sampled ? " (sampled)" : ""), \(name)", Date().timeIntervalSince(t0), view.corrections)
                 await pause(0.3)
             }
             if let bad = view.problem { print("perf \(n): LAYOUT \(bad)") }
@@ -435,7 +436,7 @@ enum PerfTest {
             for k in 1..<max(2, c.count) where k < c.count { if let j = from.firstIndex(of: c[k]) { c[k] = to[j]; break } }
             return String(c)
         }
-        for n in 0..<8 {
+        for n in 0..<5 {
             var nb = NotebookRecord(id: "perf-fresh-\(n)", title: "Korrigiert \(n)", folderPath: ["Arbeit"], modificationTime: "1", status: .done,
                                     syncedAt: Date().addingTimeInterval(-Double(n) * 60), noteID: "x-coredata://perf/f\(n)")
             for p in 0..<14 {
