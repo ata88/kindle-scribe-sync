@@ -376,7 +376,7 @@ enum SelfTest {
     private static func givingWayTest(_ rec: MLXRecognizer, page: Data, expected: String) async -> Int {
         let ctx = RecognitionContext(notebookTitle: "Selbsttest", pageNumber: 1, pageCount: 1)
         let pieces = OSAllocatedUnfairLock(initialState: [Double]())
-        func now() -> Double { ProcessInfo.processInfo.systemUptime }
+        @Sendable func now() -> Double { ProcessInfo.processInfo.systemUptime }
         let probe = GPUProbe()
         let idle = await probe?.latency(for: 1.5)
         let reading = Task { try await rec.recognize(png: page, context: ctx) { _ in pieces.withLock { $0.append(now()) } } }

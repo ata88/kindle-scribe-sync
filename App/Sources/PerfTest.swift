@@ -190,7 +190,7 @@ enum PerfTest {
         await measure("scroll-fast", limit: 150) { await scroll(main, steps: 160, by: 700) }
         // while a sync runs: progress, log lines and the text being read keep arriving
         // – the text of a page of the very notebook on the screen
-        if let i = model.notebooks.firstIndex(where: { $0.id == "perf-long-0" }) { model.notebooks[i].pages[1].status = .pending }
+        if var nb = model.notebook("perf-long-0") { nb.pages[1].status = .pending; model.receive(nb) }
         readerScrollView(main)?.contentView.scroll(to: .zero)
         await measure("reading-in-sight", limit: 100) {
             for n in 1...30 {
@@ -212,7 +212,7 @@ enum PerfTest {
             await scroll(main, steps: 200, by: 90)
             noise.cancel()
         }
-        if let i = model.notebooks.firstIndex(where: { $0.id == "perf-long-0" }) { model.notebooks[i].pages[1].status = .recognized }
+        if var nb = model.notebook("perf-long-0") { nb.pages[1].status = .recognized; model.receive(nb) }
         model.live.value = nil
         await pause(0.5)
         check("scroll-fast")
