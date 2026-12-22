@@ -88,8 +88,8 @@ enum PerfTest {
             print("perf reader: \(r.convert(r.bounds, to: nil)) in \(main.frame.size), insets \(r.contentInsets.top), layout \(main.contentLayoutRect)")
         }
         // the first clicks after the start, under the sampler
-        let first = sampler("first", 6, dir)
-        await pause(2.5)   // it takes a while to attach
+        let first = sampler("first", 9, dir)
+        await pause(5)   // it takes a while to attach
         for i in 100..<106 { model.selectedNotebookID = id(i); await pause(0.35) }
         while first.isRunning { await pause(0.2) }
 
@@ -98,8 +98,7 @@ enum PerfTest {
         // The virtual machines in CI are slow and vary by a factor of three: what is over a limit is printed,
         // but only what users would certainly feel again fails the build – 1.5.2 was at 1000 to 9500 ms.
         var failed = false
-        let unbearable = 700.0
-        func measure(_ name: String, limit: Double, _ body: () async -> Void) async {
+        func measure(_ name: String, limit: Double, unbearable: Double = 700, _ body: () async -> Void) async {
             await pause(0.6)
             _ = watch.take()
             await body()
@@ -140,7 +139,8 @@ enum PerfTest {
         check("switch-fast")
         // the first visit builds each view, after that it has to be quick
         for name in ["sidebar", "sidebar-again"] {
-          await measure(name, limit: 250) {
+          // the Kindle library starts the web engine once: up to 800 ms here, and only macOS could change that
+          await measure(name, limit: 250, unbearable: name == "sidebar" ? 1500 : 700) {
             for s in [SidebarItem.recent, .tasks, .review, .learning, .all, .kindleLibrary, .readingList, .folder("Arbeit"), .all] {
                 await step("\(s)") { model.sidebar = s; await pause(0.4) }
             }

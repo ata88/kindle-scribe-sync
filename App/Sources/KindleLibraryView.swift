@@ -57,7 +57,12 @@ struct KindleLibraryListView: View {
             }
         }
         .overlay { overlay }
-        .task(id: lib.store) { if lib.phase == .idle { await lib.reload() } }
+        .task(id: lib.store) {
+            guard lib.phase == .idle else { return }
+            // the first time this starts the web engine, which holds up the main thread: show the section first
+            do { try await Task.sleep(for: .milliseconds(200)) } catch { return }
+            await lib.reload()
+        }
         .sheet(isPresented: $lib.showSignIn) { KindleLibrarySignInView().environment(model) }
     }
 
