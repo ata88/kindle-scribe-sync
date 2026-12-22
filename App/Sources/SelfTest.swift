@@ -18,12 +18,16 @@ enum SelfTest {
     static var requested: Bool {
         CommandLine.arguments.contains("--self-test") || CommandLine.arguments.contains("--self-test-recognition")
             || CommandLine.arguments.contains("--self-test-notes") || CommandLine.arguments.contains("--self-test-stk")
+            || CommandLine.arguments.contains("--self-test-secrets")
     }
 
     static func run() async -> Int32 {
         if CommandLine.arguments.contains("--self-test-notes") { return await notesTest() }
         if let i = CommandLine.arguments.firstIndex(of: "--self-test-stk"), i + 1 < CommandLine.arguments.count {
             return stkSignatureTest(vector: URL(fileURLWithPath: CommandLine.arguments[i + 1]))
+        }
+        if let i = CommandLine.arguments.firstIndex(of: "--self-test-secrets"), i + 1 < CommandLine.arguments.count {
+            return secretsTest(afterUpdate: CommandLine.arguments[i + 1] == "after")
         }
         var failures = 0
         func check(_ name: String, _ ok: Bool, _ detail: String = "") {
@@ -99,6 +103,48 @@ enum SelfTest {
         }
 
         print(failures == 0 ? "SELFTEST OK" : "SELFTEST FAILED (\(failures))")
+        return failures == 0 ? 0 : 1
+    }
+
+    /// The sign-ins must survive an update without macOS asking for a password. `scripts/test-update-secrets.sh`
+    /// runs this twice: "before" with one build of the app, "after" with another one signed the same way.
+    private static func secretsTest(afterUpdate: Bool) -> Int32 {
+        var failures = 0
+        func check(_ name: String, _ ok: Bool, _ detail: String = "") {
+            print("\(ok ? "PASS" : "FAIL") \(name)\(detail.isEmpty ? "" : " – \(detail)")")
+            if !ok { failures += 1 }
+        }
+        let secret = Data(String(repeating: "geheim ", count: 900).utf8)
+        if !afterUpdate {
+            for a in ["selftest-old", "selftest-same"] {
+                let status = LegacyKeychain.add(secret, account: a)
+                check("secrets-old-entry-\(a)", status == errSecSuccess, "status \(status)")
+            }
+            // the build that wrote an entry may read it: moves without a question
+            check("secrets-moved-silently", SecretStore.load(account: "selftest-same") == secret)
+            check("secrets-old-entry-gone", LegacyKeychain.read(account: "selftest-same", mayAsk: false).1 == errSecItemNotFound)
+            check("secrets-saved", SecretStore.save(secret, account: "selftest-new"))
+            let file = SecretStore.file("selftest-new")
+            let raw = (try? Data(contentsOf: file)) ?? Data()
+            check("secrets-file-encrypted", raw.count > secret.count && raw.range(of: Data("geheim".utf8)) == nil,
+                  raw.first == 1 ? "key in the Secure Enclave" : "no Secure Enclave on this machine")
+            let mode = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.posixPermissions] as? Int
+            check("secrets-file-private", mode == 0o600, mode.map { String($0, radix: 8) } ?? "nil")
+        } else {
+            // the cause of the password windows up to 1.6.0 (–25308: macOS wants to ask, but may not)
+            let old = LegacyKeychain.read(account: "selftest-old", mayAsk: false)
+            check("secrets-old-entry-needs-password", old.0 == nil && old.1 != errSecItemNotFound, "status \(old.1)")
+            check("secrets-old-entry-waits", SecretStore.isWaiting("selftest-old"))
+            for a in ["selftest-new", "selftest-same"] {
+                check("secrets-after-update-\(a)", SecretStore.load(account: a) == secret)
+            }
+            SecretStore.delete(account: "selftest-new")
+            check("secrets-deleted", SecretStore.load(account: "selftest-new") == nil)
+            // "sign in again instead": gone without a question, and never asked for again
+            SecretStore.delete(account: "selftest-old")
+            print("INFO old entry after deleting: status \(LegacyKeychain.read(account: "selftest-old", mayAsk: false).1)")
+            check("secrets-old-entry-settled", !SecretStore.isWaiting("selftest-old"))
+        }
         return failures == 0 ? 0 : 1
     }
 

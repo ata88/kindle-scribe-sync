@@ -9,21 +9,49 @@ import sys
 from email.utils import formatdate
 
 
+def inline(text: str) -> str:
+    """Bold, code and links of one line; everything else is escaped.
+
+    >>> inline("**Neu:** `a < b` und [mehr](https://example.com/?a=1&b=2)")
+    '<b>Neu:</b> <code>a &lt; b</code> und <a href="https://example.com/?a=1&amp;b=2">mehr</a>'
+    >>> inline("2 * 3 * 4 und **offen")
+    '2 * 3 * 4 und **offen'
+    """
+    out = []
+    for part in re.split(r"(`[^`]+`)", text):   # nothing inside code is formatted
+        if len(part) > 2 and part[0] == part[-1] == "`":
+            out.append(f"<code>{html.escape(part[1:-1])}</code>")
+            continue
+        t = html.escape(part)
+        t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)", r'<a href="\2">\1</a>', t)
+        out.append(re.sub(r"\*\*(\S(?:.*?\S)?)\*\*", r"<b>\1</b>", t))
+    return "".join(out)
+
+
 def md_to_html(md: str) -> str:
+    """
+    >>> print(md_to_html("# Titel\\n\\n**Kurz.**\\n\\n- **A:** b\\n- c"))
+    <h3>Titel</h3>
+    <p><b>Kurz.</b></p>
+    <ul>
+    <li><b>A:</b> b</li>
+    <li>c</li>
+    </ul>
+    """
     out, in_list = [], False
     for line in md.splitlines():
         t = line.strip()
         if re.match(r"^[-*] ", t):
             if not in_list:
                 out.append("<ul>"); in_list = True
-            out.append(f"<li>{html.escape(t[2:])}</li>")
+            out.append(f"<li>{inline(t[2:])}</li>")
             continue
         if in_list:
             out.append("</ul>"); in_list = False
         if t.startswith("#"):
-            out.append(f"<h3>{html.escape(t.lstrip('#').strip())}</h3>")
+            out.append(f"<h3>{inline(t.lstrip('#').strip())}</h3>")
         elif t:
-            out.append(f"<p>{html.escape(t)}</p>")
+            out.append(f"<p>{inline(t)}</p>")
     if in_list:
         out.append("</ul>")
     return "\n".join(out)

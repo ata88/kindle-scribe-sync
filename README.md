@@ -135,7 +135,7 @@ Der Scribe synchronisiert seine Notizbücher selbst in die Amazon-Cloud. Für al
 
 Das ist eine **inoffizielle Schnittstelle**. Wenn Amazon sie ändert, zeigt die Diagnose den Fehler, und die App muss angepasst werden.
 
-Daten verlassen deinen Mac nur zu Amazon (Notizbücher abrufen, Dateien an den Kindle senden) und zu Hugging Face (einmaliger Modell-Download). Dazu kommen die Webseiten, die du selbst auf die Leseliste setzt. Bibelstellen öffnen ref.ly nur, wenn du ohne Logos darauf klickst. Die Amazon-Anmeldung liegt im macOS-Schlüsselbund.
+Daten verlassen deinen Mac nur zu Amazon (Notizbücher abrufen, Dateien an den Kindle senden) und zu Hugging Face (einmaliger Modell-Download). Dazu kommen die Webseiten, die du selbst auf die Leseliste setzt. Bibelstellen öffnen ref.ly nur, wenn du ohne Logos darauf klickst. Die Amazon-Anmeldung liegt verschlüsselt im Datenordner der App. Den Schlüssel dazu verwahrt die Secure Enclave deines Macs, auf einem anderen Computer ist die Datei wertlos.
 
 ## Entwicklung
 

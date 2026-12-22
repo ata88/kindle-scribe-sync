@@ -141,4 +141,4 @@ Bis 1.1.0 hat die App bei jeder Änderung die Notiz neu angelegt. Die alten Fass
    - `~/Library/Application Support/Scribe Sync`
    - `~/Library/WebKit/io.github.ata88.scribesync`
    - `~/Library/Caches/io.github.ata88.scribesync`
-   - In der Schlüsselbundverwaltung den Eintrag „io.github.ata88.scribesync" löschen.
+   - Nur wenn du eine Version bis 1.6.0 hattest: In der Schlüsselbundverwaltung den Eintrag „io.github.ata88.scribesync" löschen, falls er noch da ist.

@@ -92,6 +92,14 @@ jobs:
           GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-files.sh "$RUNNER_TEMP/perf" perf || true
           rm -rf "$SCRIBE_SYNC_HOME"
           exit $RC
+      - name: Sign-ins survive an update without a password window
+        run: |
+          set -o pipefail
+          python3 -m doctest scripts/make_appcast.py
+          RC=0
+          scripts/test-update-secrets.sh "build/Build/Products/Release/Scribe Sync.app" 2>&1 | tee secrets.log || RC=1
+          GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-log.sh secrets.log secrets-${{ matrix.os }} || true
+          exit $RC
       - name: Self-test (app starts, Notes script compiles, image pipeline)
         run: |
           set -o pipefail

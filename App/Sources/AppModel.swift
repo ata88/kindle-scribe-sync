@@ -231,15 +231,49 @@ final class AppModel {
                 self.syncNow(reason: L("nach dem Aufwachen"))
             }
         })
+        let moving = Task { await self.moveSignIns() }
         Task {
             await loading.value
             await self.recropFiguresAfterUpdate()
             await self.repairDroppedAdditionsOnce()
             await self.cleanUpLearningOnce()
             await self.applyPaperLinesOnce()
+            await moving.value
             try? await Task.sleep(for: .seconds(1.5))
             self.syncNow(reason: L("Programmstart"))
         }
+    }
+
+    @ObservationIgnored private var movingSignIns = false
+
+    /// Up to 1.6.0 the sign-ins were in the keychain, which gives them to an updated app only for the Mac's
+    /// password. Get them out once, with as few password windows as possible – after that there are none.
+    private func moveSignIns() async {
+        let session = AmazonSession.account, stk = SendToKindleService.account
+        guard SecretStore.isWaiting(session) || SecretStore.isWaiting(stk) else { return }
+        movingSignIns = true
+        defer { movingSignIns = false }
+        // the notebook sign-in can usually be renewed from the web view's own cookies, without any question
+        if SecretStore.isWaiting(session) { _ = await auth.silentRefresh(moving: true) }
+        let left = [session, stk].filter(SecretStore.isWaiting)
+        if !left.isEmpty {
+            let alert = NSAlert()
+            alert.messageText = L("Ein letztes Mal: macOS fragt nach deinem Passwort")
+            alert.informativeText = L("Scribe Sync bewahrt deine Amazon-Anmeldung ab jetzt so auf, dass Updates keine Passwortfenster mehr auslösen. Die alte Anmeldung gibt macOS nur noch einmal gegen das Passwort deines Macs heraus. Ein Klick auf „Erlauben“ genügt. Anzahl der Fenster: %ld.", left.count)
+            alert.addButton(withTitle: L("Weiter"))
+            alert.addButton(withTitle: L("Lieber neu anmelden"))
+            alert.addButton(withTitle: L("Später"))
+            switch alert.runModal() {
+            case .alertFirstButtonReturn:
+                // waits for the answer to macOS' window: not on the main thread
+                for account in left { _ = await Task.detached { SecretStore.moveAsking(account) }.value }
+            case .alertSecondButtonReturn:
+                left.forEach(SecretStore.delete)
+            default: break
+            }
+        }
+        if AmazonSession.load() == nil { auth.state = .needsLogin(L("Noch nicht angemeldet")) }
+        sendToKindle.reloadRegistration()
     }
 
     /// Crop logic of this version; stored figures from older versions are cropped again once.
@@ -561,6 +595,7 @@ final class AppModel {
             log.log(.power, L("Akkubetrieb – automatischer Abgleich pausiert"))
             return
         }
+        guard !movingSignIns else { return }   // the sync at launch follows
         guard AmazonSession.load() != nil else {
             auth.state = .needsLogin(L("Noch nicht angemeldet"))
             return

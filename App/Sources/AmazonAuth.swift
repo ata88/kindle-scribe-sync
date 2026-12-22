@@ -16,7 +16,8 @@ final class AmazonAuth: NSObject {
         case needsLogin(String)
     }
 
-    var state: State = AmazonSession.load() == nil ? .needsLogin(L("Noch nicht angemeldet")) : .unknown
+    var state: State = AmazonSession.load() != nil || SecretStore.isWaiting(AmazonSession.account)
+        ? .unknown : .needsLogin(L("Noch nicht angemeldet"))
     var showLogin = false
     private let log: EventLog
     @ObservationIgnored private var refreshView: WKWebView?
@@ -58,8 +59,9 @@ final class AmazonAuth: NSObject {
 
     /// Renew the session in an invisible web view using WebKit's persistent
     /// "keep me signed in" cookies. Returns false if a manual login is needed.
-    func silentRefresh() async -> Bool {
-        log.log(.amazon, L("Sitzung abgelaufen – stille Erneuerung"))
+    /// `moving`: only tries, because there is another way to the sign-in.
+    func silentRefresh(moving: Bool = false) async -> Bool {
+        if !moving { log.log(.amazon, L("Sitzung abgelaufen – stille Erneuerung")) }
         let view = WKWebView(frame: .init(x: 0, y: 0, width: 800, height: 600))
         view.navigationDelegate = self
         refreshView = view
@@ -74,7 +76,7 @@ final class AmazonAuth: NSObject {
         refreshView = nil
         if ok {
             log.log(.amazon, L("Sitzung erneuert"))
-        } else {
+        } else if !moving {
             state = .needsLogin(L("Anmeldung abgelaufen"))
             log.log(.amazon, L("Erneuerung nicht möglich – bitte neu anmelden"), level: .warning)
         }
