@@ -12,6 +12,7 @@ struct ReaderView<Other: View>: View {
 
     var body: some View {
         ZStack {
+            if notebook != nil { Theme.paper.ignoresSafeArea() }   // one sheet of paper up to the window's edge
             // the toolbar and the inspector stay when another notebook is picked – only the pages change
             ReaderCanvas(notebook: notebook, pageLabels: model.settings.pageLabels,
                          vocabulary: model.learning.vocabulary.count, target: notebook == nil ? nil : model.scrollTarget)
@@ -77,27 +78,39 @@ struct ReaderHeader: View {
             Text(notebook.title)
                 .font(.system(size: 30, weight: .bold))
                 .textSelection(.enabled)
-            HStack(spacing: 10) {
-                if !notebook.folderPath.isEmpty {
-                    Label(notebook.folderPath.joined(separator: " › "), systemImage: "folder")
-                }
-                Label(notebook.pages.count == 1 ? L("1 Seite") : L("%ld Seiten", notebook.pages.count),
-                      systemImage: "doc.on.doc")
-                if let d = notebook.syncedAt {
-                    Label { Text(d, format: .relative(presentation: .named).locale(Loc.locale)) }
-                        icon: { Image(systemName: "clock") }
-                }
-                if notebook.noteID != nil {
-                    Button { model.openInNotes(notebook) } label: {
-                        Label(L("In Notizen"), systemImage: "note.text")
-                    }
-                    .buttonStyle(.link)
-                    .help(L("Diese Notiz in der App Notizen öffnen"))
+            ViewThatFits(in: .horizontal) {   // on two lines in a narrow column
+                HStack(spacing: 10) { place; dates }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 10) { place }
+                    HStack(spacing: 10) { dates }
                 }
             }
+            .lineLimit(1)
             .font(.callout)
             .foregroundStyle(.secondary)
             .labelStyle(.titleAndIcon)
+        }
+    }
+
+    @ViewBuilder private var place: some View {
+        if !notebook.folderPath.isEmpty {
+            Label(notebook.folderPath.joined(separator: " › "), systemImage: "folder")
+        }
+        Label(notebook.pages.count == 1 ? L("1 Seite") : L("%ld Seiten", notebook.pages.count),
+              systemImage: "doc.on.doc")
+    }
+
+    @ViewBuilder private var dates: some View {
+        if let d = notebook.syncedAt {
+            Label { Text(d, format: .relative(presentation: .named).locale(Loc.locale)) }
+                icon: { Image(systemName: "clock") }
+        }
+        if notebook.noteID != nil {
+            Button { model.openInNotes(notebook) } label: {
+                Label(L("In Notizen"), systemImage: "note.text")
+            }
+            .buttonStyle(.link)
+            .help(L("Diese Notiz in der App Notizen öffnen"))
         }
     }
 }

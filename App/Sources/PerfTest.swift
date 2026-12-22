@@ -84,6 +84,9 @@ enum PerfTest {
             print("perf speed \(when): \(Int(Double(DispatchTime.now().uptimeNanoseconds - t0.uptimeNanoseconds) / 1e6)) ms\(x == 0 ? " " : "")")
         }
         speed("at the start")
+        if let r = readerScrollView(main) {
+            print("perf reader: \(r.convert(r.bounds, to: nil)) in \(main.frame.size), insets \(r.contentInsets.top), layout \(main.contentLayoutRect)")
+        }
         // the first clicks after the start, under the sampler
         let first = sampler("first", 6, dir)
         await pause(2.5)   // it takes a while to attach
