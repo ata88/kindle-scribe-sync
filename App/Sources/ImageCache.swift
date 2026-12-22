@@ -22,9 +22,20 @@ actor ImageCache {
             kCGImageSourceThumbnailMaxPixelSize: maxPixel,
             kCGImageSourceShouldCacheImmediately: true,
         ]
-        guard let img = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return nil }
+        guard let decoded = CGImageSourceCreateThumbnailAtIndex(src, 0, opts as CFDictionary) else { return nil }
+        let img = Self.forScreen(decoded)
         cache.setObject(img, forKey: key, cost: img.bytesPerRow * img.height)
         return img
+    }
+
+    /// The pixels in the form the screen takes them. Grey or paletted scans would otherwise be converted
+    /// on the main thread, in the moment they are shown for the first time.
+    private static func forScreen(_ image: CGImage) -> CGImage {
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
+              let ctx = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: 0, space: space,
+                                  bitmapInfo: CGImageAlphaInfo.premultipliedFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue) else { return image }
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return ctx.makeImage() ?? image
     }
 
     func purge() { cache.removeAllObjects() }

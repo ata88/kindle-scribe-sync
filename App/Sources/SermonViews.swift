@@ -6,8 +6,8 @@ import SwiftUI
 // MARK: - middle column
 
 struct SermonListView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var service: SermonService
+    @Environment(AppModel.self) var model
+    @Bindable var service: SermonService
 
     private var filtered: [Sermon] {
         let q = model.search.trimmingCharacters(in: .whitespaces).lowercased()
@@ -19,6 +19,7 @@ struct SermonListView: View {
     }
 
     var body: some View {
+        @Bindable var model = model
         let onScribe = Set(service.selection.map(\.id))
         let list = filtered
         List(selection: $model.selectedSermonID) {
@@ -46,7 +47,7 @@ struct SermonListView: View {
                     .help(L("Einstellungen für Predigten auf dem Scribe"))
             }
         }
-        .sheet(isPresented: $model.showSermonSettings) { SermonSettingsView(service: service).environmentObject(model) }
+        .sheet(isPresented: $model.showSermonSettings) { SermonSettingsView(service: service).environment(model) }
         .onAppear { service.refresh() }
     }
 
@@ -110,8 +111,8 @@ struct SermonListView: View {
 
 /// First send to confirm, missing setup, cleanup waiting for the Kindle library.
 struct SermonBanner: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var service: SermonService
+    @Environment(AppModel.self) var model
+    @Bindable var service: SermonService
 
     var body: some View {
         VStack(spacing: 8) {
@@ -156,8 +157,8 @@ struct SermonBanner: View {
 // MARK: - detail
 
 struct SermonDetailView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var service: SermonService
+    @Environment(AppModel.self) var model
+    @Bindable var service: SermonService
     @AppStorage("sermonDetailTab") private var tab = "overview"
 
     var body: some View {
@@ -185,8 +186,8 @@ struct SermonDetailView: View {
 }
 
 struct SermonOverview: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var service: SermonService
+    @Environment(AppModel.self) var model
+    @Bindable var service: SermonService
     let sermon: Sermon
     @State private var removing: SentVersion?
 
@@ -385,7 +386,7 @@ struct SermonOverview: View {
 
 /// The PDF exactly as it goes to the Scribe.
 struct SermonPreview: View {
-    @ObservedObject var service: SermonService
+    @Bindable var service: SermonService
     let sermon: Sermon
     @State private var url: URL?
     @State private var failed = false
@@ -436,8 +437,8 @@ struct PDFKitView: NSViewRepresentable {
 // MARK: - settings
 
 struct SermonSettingsView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var service: SermonService
+    @Environment(AppModel.self) var model
+    @Bindable var service: SermonService
     @Environment(\.dismiss) private var dismiss
 
     private func binding<T>(_ key: WritableKeyPath<SermonSyncSettings, T>) -> Binding<T> {
@@ -550,7 +551,7 @@ extension String {
 
 /// Handwritten notes found on drafts shared back from the Scribe, each at its place in the sermon.
 struct DraftNotesCard: View {
-    @ObservedObject var service: SermonService
+    @Bindable var service: SermonService
     let sermon: Sermon
 
     var body: some View {
@@ -597,7 +598,7 @@ struct DraftNotesCard: View {
 }
 
 struct DraftNoteRow: View {
-    @ObservedObject var service: SermonService
+    @Bindable var service: SermonService
     let sermon: Sermon
     let note: DraftNote
 
@@ -643,7 +644,7 @@ struct DraftNoteRow: View {
 
 /// Everything you ever wrote on the Scribe about the passages of this sermon – across all notebooks.
 struct PassageNotesCard: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let sermon: Sermon
 
     struct Hit: Identifiable {

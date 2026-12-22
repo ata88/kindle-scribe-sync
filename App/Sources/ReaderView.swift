@@ -2,69 +2,45 @@ import AppKit
 import KSSCore
 import SwiftUI
 
-struct ReaderView: View {
-    @EnvironmentObject var model: AppModel
-    let notebook: NotebookRecord
-    @State private var visiblePage: Int?
-    /// The first pages appear at once, the rest a moment later: opening a long notebook feels instant.
-    @State private var revealed = 3
-    /// A page that was jumped to glows softly for a moment.
-    @State private var flashPage: Int?
+/// The reader with the original beside it. It stays when another section is picked and is only hidden:
+/// taking the inspector down and setting it up again lays out the whole window each time.
+struct ReaderView<Other: View>: View {
+    @Environment(AppModel.self) var model
+    /// nil: another section is shown.
+    let notebook: NotebookRecord?
+    @ViewBuilder var other: Other
 
     var body: some View {
-        ScrollViewReader { proxy in
-            ScrollView {
-                // Not lazy on purpose: a LazyVStack re-estimates the height of pages as they
-                // render (images, live preview) and can loop until AppKit gives up
-                // ("more Update Constraints in Window passes than there are views") – a crash.
-                VStack(alignment: .leading, spacing: 0) {
-                    ReaderHeader(notebook: notebook)
-                        .padding(.bottom, 18)
-                    // each page only redraws when its own content changes – not on every
-                    // progress tick, log line or scroll position of the app
-                    let ref = NotebookRef(id: notebook.id, title: notebook.title, pageCount: notebook.pages.count)
-                    let labels = model.settings.pageLabels
-                    let vocab = model.learning.vocabulary.count
-                    ForEach(notebook.pages.prefix(model.scrollTarget != nil ? Int.max : revealed)) { page in
-                        PageSection(notebook: ref, page: page, isLast: page.index == notebook.pages.last?.index,
-                                    pageLabels: labels, vocabularyVersion: vocab, live: model.live,
-                                    highlighted: flashPage == page.index)
-                            .equatable()
-                            .id(page.index)
-                    }
-                }
-                .scrollTargetLayout()
-                .frame(maxWidth: Theme.readingWidth)
-                .padding(.horizontal, 44)
-                .padding(.vertical, 30)
-                .frame(maxWidth: .infinity)
+        ZStack {
+            if notebook != nil { Theme.paper.ignoresSafeArea() }   // one sheet of paper up to the window's edge
+            // the toolbar and the inspector stay when another notebook is picked – only the pages change
+            ReaderCanvas(notebook: notebook, pageLabels: model.settings.pageLabels,
+                         vocabulary: model.learning.vocabulary.count, target: notebook == nil ? nil : model.scrollTarget)
+                .ignoresSafeArea(.container, edges: .top)   // pages slide under the toolbar, as in Notes
+            if let notebook {
+                ReaderChrome(notebook: notebook)
+            } else {
+                other.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .scrollPosition(id: $visiblePage, anchor: .top)
-            .defaultScrollAnchor(.top)
-            .background(Theme.paper)
-            .onAppear {
-                model.readerVisiblePage = nil
-                model.inspectorPage = model.scrollTarget ?? 0
-                jump(proxy)
-            }
-            .task {
-                guard revealed < notebook.pages.count else { return }
-                try? await Task.sleep(for: .milliseconds(80))
-                revealed = Int.max
-            }
-            .onChange(of: visiblePage) { _, page in
-                // remembered quietly; the original picks it up when it opens
-                model.readerVisiblePage = page
-                // follow the reader – only while the original is shown (an app-wide change on every
-                // scrolled page would redraw far too much), and not right after a page was picked
-                // in the inspector (a short notebook cannot scroll page 2 to the top)
-                guard model.showInspector, let page, Date().timeIntervalSince(model.inspectorPickedAt) > 1.5,
-                      model.inspectorPage != page else { return }
-                model.inspectorPage = page
-            }
-            .onChange(of: model.scrollTarget) { _, _ in jump(proxy) }
         }
-        .overlay(alignment: .bottom) {
+        .inspector(isPresented: Binding(get: { model.showInspector && notebook != nil },
+                                        set: { if notebook != nil { model.showInspector = $0 } })) {
+            Group {
+                if let notebook { ScanInspector(notebook: notebook, page: model.inspectorPage) } else { Color.clear }
+            }
+            .inspectorColumnWidth(min: 260, ideal: 360, max: 560)
+        }
+    }
+}
+
+/// Title, toolbar and banner of the reader.
+private struct ReaderChrome: View {
+    @Environment(AppModel.self) var model
+    let notebook: NotebookRecord
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0).allowsHitTesting(false)
             if let p = model.propagation {
                 PropagationBanner(propagation: p)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
@@ -90,29 +66,11 @@ struct ReaderView: View {
                 .keyboardShortcut("i", modifiers: [.command, .option])
             }
         }
-        .inspector(isPresented: $model.showInspector) {
-            ScanInspector(notebook: notebook, page: model.inspectorPage)
-                .inspectorColumnWidth(min: 260, ideal: 360, max: 560)
-        }
-    }
-
-    private func jump(_ proxy: ScrollViewProxy) {
-        guard let target = model.scrollTarget else { return }
-        withAnimation(.snappy) { proxy.scrollTo(target, anchor: .top) }
-        DispatchQueue.main.async { model.scrollTarget = nil }
-        guard notebook.pages.count > 1 else { return }
-        // the glow animates itself (PageSection): a global animation a moment after the jump would
-        // animate a window resize happening then as well – see AppModel.toast
-        flashPage = target
-        Task { @MainActor in
-            try? await Task.sleep(for: .seconds(1.3))
-            if flashPage == target { flashPage = nil }
-        }
     }
 }
 
 struct ReaderHeader: View {
-    @EnvironmentObject var model: AppModel
+    private var model: AppModel { AppModel.shared }
     let notebook: NotebookRecord
 
     var body: some View {
@@ -120,27 +78,39 @@ struct ReaderHeader: View {
             Text(notebook.title)
                 .font(.system(size: 30, weight: .bold))
                 .textSelection(.enabled)
-            HStack(spacing: 10) {
-                if !notebook.folderPath.isEmpty {
-                    Label(notebook.folderPath.joined(separator: " › "), systemImage: "folder")
-                }
-                Label(notebook.pages.count == 1 ? L("1 Seite") : L("%ld Seiten", notebook.pages.count),
-                      systemImage: "doc.on.doc")
-                if let d = notebook.syncedAt {
-                    Label { Text(d, format: .relative(presentation: .named).locale(Loc.locale)) }
-                        icon: { Image(systemName: "clock") }
-                }
-                if notebook.noteID != nil {
-                    Button { model.openInNotes(notebook) } label: {
-                        Label(L("In Notizen"), systemImage: "note.text")
-                    }
-                    .buttonStyle(.link)
-                    .help(L("Diese Notiz in der App Notizen öffnen"))
+            ViewThatFits(in: .horizontal) {   // on two lines in a narrow column
+                HStack(spacing: 10) { place; dates }
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 10) { place }
+                    HStack(spacing: 10) { dates }
                 }
             }
+            .lineLimit(1)
             .font(.callout)
             .foregroundStyle(.secondary)
             .labelStyle(.titleAndIcon)
+        }
+    }
+
+    @ViewBuilder private var place: some View {
+        if !notebook.folderPath.isEmpty {
+            Label(notebook.folderPath.joined(separator: " › "), systemImage: "folder")
+        }
+        Label(notebook.pages.count == 1 ? L("1 Seite") : L("%ld Seiten", notebook.pages.count),
+              systemImage: "doc.on.doc")
+    }
+
+    @ViewBuilder private var dates: some View {
+        if let d = notebook.syncedAt {
+            Label { Text(d, format: .relative(presentation: .named).locale(Loc.locale)) }
+                icon: { Image(systemName: "clock") }
+        }
+        if notebook.noteID != nil {
+            Button { model.openInNotes(notebook) } label: {
+                Label(L("In Notizen"), systemImage: "note.text")
+            }
+            .buttonStyle(.link)
+            .help(L("Diese Notiz in der App Notizen öffnen"))
         }
     }
 }
@@ -178,7 +148,9 @@ struct PageSection: View, Equatable {
     @State private var suggestions: [WordSuggestion] = []
     @State private var showLearned = false
     @State private var hovering = false
-
+    /// The buttons are built when the pointer first comes near – not for every page scrolled past.
+    @State private var showActions = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -196,13 +168,24 @@ struct PageSection: View, Equatable {
                 .animation(.easeOut(duration: highlighted ? 0.2 : 0.7), value: highlighted)
         }
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
+        .onHover { hovering = $0; if $0 { showActions = true } }
         .task(id: "\(page.text)|\(vocabularyVersion)") {
             guard page.status == .recognized else { misspelled = []; suggestions = []; return }
-            // words from the personal vocabulary are not spelling mistakes
-            let personal = Set(model.learning.vocabulary.map { $0.word.lowercased() })
-            misspelled = await SpellService.misspelled(in: page.text).subtracting(personal)
-            suggestions = Self.suggestions(in: page.text, misspelled: misspelled, profile: model.learning)
+            let text = page.text, profile = model.learning
+            // pages rushed past while scrolling or clicking through notebooks are not worth a check
+            if !SpellService.knows(text) {
+                do { try await Task.sleep(for: .milliseconds(250)) } catch { return }
+            }
+            let unknown = await SpellService.misspelled(in: text)
+            // comparing with the vocabulary takes a while with many words: in the background
+            let found = await Task.detached(priority: .utility) {
+                // words from the personal vocabulary are not spelling mistakes
+                let words = unknown.subtracting(profile.vocabulary.map { $0.word.lowercased() })
+                return (words, Self.suggestions(in: text, misspelled: words, profile: profile))
+            }.value
+            guard !Task.isCancelled else { return }
+            if misspelled != found.0 { misspelled = found.0 }
+            if suggestions != found.1 { suggestions = found.1 }
         }
     }
 
@@ -226,7 +209,7 @@ struct PageSection: View, Equatable {
                 .popover(isPresented: $showLearned, arrowEdge: .bottom) {
                     if let nb = model.notebook(notebook.id) {
                         LearnedFixesPopover(notebook: nb, page: page, suggestions: suggestions, isPresented: $showLearned)
-                            .environmentObject(model)
+                            .environment(model)
                     }
                 }
             }
@@ -247,7 +230,7 @@ struct PageSection: View, Equatable {
                     .background {   // ⌘↩ saves as well
                         Button("") { save() }.keyboardShortcut(.return, modifiers: .command).hidden()
                     }
-            } else if page.status == .recognized {
+            } else if page.status == .recognized, showActions || voiceOver {
                 HStack(spacing: 2) {
                     iconButton("pencil", L("Bearbeiten (Doppelklick)")) { startEditing() }
                     iconButton("doc.on.doc", L("Text kopieren")) { copy() }
@@ -266,7 +249,7 @@ struct PageSection: View, Equatable {
                     } label: { Image(systemName: "ellipsis") }
                         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 }
-                .opacity(hovering ? 1 : 0)
+                .opacity(hovering || voiceOver ? 1 : 0)
                 .animation(.easeOut(duration: 0.15), value: hovering)
             }
         }
@@ -276,7 +259,7 @@ struct PageSection: View, Equatable {
     private var learnedCount: Int { (page.autoFixes ?? []).reduce(0) { $0 + $1.count } }
 
     /// Unknown words that are probably a misreading of a word from the personal vocabulary.
-    static func suggestions(in text: String, misspelled: Set<String>, profile: LearningProfile) -> [WordSuggestion] {
+    nonisolated static func suggestions(in text: String, misspelled: Set<String>, profile: LearningProfile) -> [WordSuggestion] {
         var seen = Set<String>()
         // learned corrections that are only suggested (valid words in a matching context, misreadings seen once)
         var out: [WordSuggestion] = profile.ruleSuggestions(in: text).compactMap { s in
@@ -311,8 +294,7 @@ struct PageSection: View, Equatable {
         } else {
             switch page.status {
             case .recognized:
-                BlockStack(notebook: notebook, page: page, misspelled: misspelled)
-                    .onTapGesture(count: 2) { startEditing() }
+                BlockStack(notebook: notebook, page: page, misspelled: misspelled, edit: startEditing)
                     .transition(.opacity)
             case .pending:
                 PendingPageView(notebook: notebook, page: page, waitingText: waitingText, live: live)
@@ -345,6 +327,7 @@ struct PageSection: View, Equatable {
     private func startEditing() {
         guard page.status != .pending else { return }
         draft = page.text
+        model.activeEdit = (notebook.id, page.index, page.text)   // the reader keeps this page
         withAnimation(.snappy) { editing = true }
     }
 
@@ -374,7 +357,7 @@ struct PendingPageView: View {
     let notebook: NotebookRef
     let page: PageRecord
     let waitingText: String
-    @ObservedObject var live: LivePreview
+    let live: LivePreview
 
     private var text: String? {
         guard let p = live.value, p.notebookID == notebook.id, p.page == page.index, !p.text.isEmpty else { return nil }
@@ -406,69 +389,36 @@ struct PendingPageView: View {
 
 // MARK: - Rendered markdown
 
+/// A page's text: one native text view per stretch of text, so a selection runs across paragraphs and
+/// list items, with sketches and tables in between.
 struct BlockStack: View {
     let notebook: NotebookRef
     let page: PageRecord
     let misspelled: Set<String>
+    var edit: (() -> Void)?
 
     var body: some View {
-        let blocks = MarkdownParser.blocks(page.text)
-        // lines follow each other closely; a blank line on the paper is one full empty line here
         VStack(alignment: .leading, spacing: 4) {
-            ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                view(for: block)
+            ForEach(Array(PageTextStyle.parts(page.text).enumerated()), id: \.offset) { _, part in
+                view(for: part)
             }
         }
-        .textSelection(.enabled)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private func view(for block: MDBlock) -> some View {
-        switch block {
-        case .heading(let level, let text):
-            Text(InlineStyler.attributed(text, misspelled: misspelled))
-                .font(level == 1 ? .system(size: 22, weight: .bold) : level == 2 ? .system(size: 18, weight: .semibold)
-                      : .system(size: 16, weight: .semibold))
-                .padding(.top, level == 1 ? 6 : 4)
-        case .paragraph(let text):
-            Text(InlineStyler.attributed(text, misspelled: misspelled))
-                .font(Theme.bodyFont).lineSpacing(Theme.bodyLineSpacing)
-                .fixedSize(horizontal: false, vertical: true)
-        case .item(let indent, let marker, let text, let line):
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                switch marker {
-                case .bullet:
-                    Text("•").font(Theme.bodyFont).foregroundStyle(.secondary)
-                case .number(let n):
-                    Text("\(n).").font(Theme.bodyFont.monospacedDigit()).foregroundStyle(.secondary)
-                case .check(let done):
-                    Button {
-                        AppModel.shared.setTask(TaskItem(notebookID: notebook.id, notebookTitle: notebook.title,
-                                                         pageIndex: page.index, line: line, text: text, done: done), done: !done)
-                    } label: {
-                        Image(systemName: done ? "checkmark.square.fill" : "square")
-                            .foregroundStyle(done ? Theme.accent : .secondary)
-                            .contentTransition(.symbolEffect(.replace))
-                            .symbolEffect(.bounce, value: done)
-                    }
-                    .buttonStyle(.plain)
-                    .help(done ? L("Als offen markieren") : L("Als erledigt markieren"))
+    @ViewBuilder private func view(for part: PageTextStyle.Part) -> some View {
+        switch part {
+        case .text(let blocks):
+            PageText(text: PageTextStyle.attributed(blocks, misspelled: misspelled), edit: edit) { line in
+                guard let item = Tasks.items(in: page, notebookID: notebook.id, notebookTitle: notebook.title).first(where: { $0.line == line }) else { return }
+                AppModel.shared.setTask(item, done: !item.done)
+            }
+        case .quote(let blocks):
+            PageText(text: PageTextStyle.attributed(blocks, misspelled: misspelled), edit: edit)
+                .padding(.leading, 13)
+                .overlay(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 1.5).fill(Theme.accent.opacity(0.6)).frame(width: 3)
                 }
-                Text(InlineStyler.attributed(text, misspelled: misspelled))
-                    .font(Theme.bodyFont).lineSpacing(Theme.bodyLineSpacing)
-                    .strikethrough({ if case .check(true) = marker { return true } else { return false } }(),
-                                   color: .secondary)
-                    .foregroundStyle({ if case .check(true) = marker { return Color.secondary } else { return Color.primary } }())
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(.leading, CGFloat(indent) * 20)
-        case .quote(let text):
-            HStack(spacing: 10) {
-                RoundedRectangle(cornerRadius: 1.5).fill(Theme.accent.opacity(0.6)).frame(width: 3)
-                Text(InlineStyler.attributed(text, misspelled: misspelled))
-                    .font(Theme.bodyFont).foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
         case .table(let rows):
             // plain Grid on purpose: a sideways ScrollView with fixed-size cells inside the reader's
             // ScrollView sent SwiftUI into a layout loop (CI stress test)
@@ -483,11 +433,13 @@ struct BlockStack: View {
                     if i == 0 { Divider().gridCellUnsizedAxes(.horizontal) }
                 }
             }
+            .textSelection(.enabled)
             .padding(12)
             .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary.opacity(0.4)))
+            .onTapGesture(count: 2) { edit?() }
         case .figure(let id):
             FigureView(page: page, figureID: id)
-        case .spacer:
+        case .gap:
             Color.clear.frame(height: 14)
         }
     }
@@ -527,7 +479,7 @@ struct FigureView: View {
 // MARK: - Inspector with the original scan
 
 struct ScanInspector: View {
-    @EnvironmentObject var model: AppModel
+    private var model: AppModel { AppModel.shared }
     let notebook: NotebookRecord
     let page: Int
 
@@ -560,7 +512,7 @@ struct ScanInspector: View {
             }
             Divider()
             ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
+                LazyHStack(spacing: 8) {   // all the same size: only the ones in sight are built
                     ForEach(notebook.pages) { p in
                         CachedImage(url: model.store.url(for: p.imageFile), maxPixel: 80, contentMode: .fill, revision: p.imageHash)
                             .frame(width: 44, height: 62)
@@ -714,8 +666,10 @@ struct PageEditor: NSViewRepresentable {
 enum SpellService {
     private static let cache = NSCache<NSString, NSSet>()
 
+    static func knows(_ text: String) -> Bool { cache.object(forKey: text as NSString) != nil }
+
     /// Lower-cased words macOS' spell checker does not know (language detected automatically).
-    @MainActor static func misspelled(in text: String) async -> Set<String> {
+    nonisolated static func misspelled(in text: String) async -> Set<String> {
         let key = text as NSString
         if let hit = cache.object(forKey: key) as? Set<String> { return hit }
         // drop markdown syntax and placeholders before checking
@@ -723,22 +677,27 @@ enum SpellService {
             .replacingOccurrences(of: #"\[\[Grafik \d+\]\]"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"\[(\?|x|X| |unleserlich)\]"#, with: " ", options: .regularExpression)
             .replacingOccurrences(of: #"[#*`>|]"#, with: " ", options: .regularExpression)
-        let checker = NSSpellChecker.shared
-        let tag = NSSpellChecker.uniqueSpellDocumentTag()
-        defer { checker.closeSpellDocument(withTag: tag) }
-        let results: [NSTextCheckingResult] = await withCheckedContinuation { cont in
-            _ = checker.requestChecking(of: clean, range: NSRange(location: 0, length: (clean as NSString).length),
-                                    types: NSTextCheckingResult.CheckingType.spelling.rawValue,
-                                    options: nil, inSpellDocumentWithTag: tag) { @Sendable _, results, _, _ in
-                // called on a background queue: must not be isolated to the main actor
-                cont.resume(returning: results)
-            }
-        }
+        let results = await check(clean)
         let ns = clean as NSString
         let words = Set(results.map { ns.substring(with: $0.range).lowercased() }
             .filter { $0.count > 1 && !$0.contains(where: \.isNumber) })
         cache.setObject(words as NSSet, forKey: key)
         return words
+    }
+
+    /// Asks on the main thread (the checker belongs to it); the checking itself happens elsewhere.
+    @MainActor private static func check(_ text: String) async -> [NSTextCheckingResult] {
+        let checker = NSSpellChecker.shared
+        let tag = NSSpellChecker.uniqueSpellDocumentTag()
+        defer { checker.closeSpellDocument(withTag: tag) }
+        return await withCheckedContinuation { cont in
+            _ = checker.requestChecking(of: text, range: NSRange(location: 0, length: (text as NSString).length),
+                                        types: NSTextCheckingResult.CheckingType.spelling.rawValue,
+                                        options: nil, inSpellDocumentWithTag: tag) { @Sendable _, results, _, _ in
+                // called on a background queue: must not be isolated to the main actor
+                cont.resume(returning: results)
+            }
+        }
     }
 }
 

@@ -27,6 +27,14 @@ public enum MarkdownBlocks {
         return compact.count >= 3 && compact.allSatisfy { "-*_—–=".contains($0) }
     }
 
+    // compiled once: a literal inside the loop would be compiled again for every line
+    nonisolated(unsafe) private static let figureLine = /^\[\[Grafik (\d+)\]\]$/
+    nonisolated(unsafe) private static let figure = /\[\[Grafik (\d+)\]\]/
+    nonisolated(unsafe) private static let heading = /^(#{1,6})\s+(.*)$/
+    nonisolated(unsafe) private static let check = /^[-*•]\s+\[( |x|X)\]\s+(.*)$/
+    nonisolated(unsafe) private static let bullet = /^[-*•]\s+(.*)$/
+    nonisolated(unsafe) private static let number = /^(\d+)[.)]\s+(.*)$/
+
     public static func parse(_ md: String) -> [Block] {
         var out: [Block] = []
         var table: [[String]] = []
@@ -51,27 +59,27 @@ public enum MarkdownBlocks {
             }
             flushTable()
             if t.isEmpty || isSeparator(t) { gap(); continue }
-            if let m = t.firstMatch(of: /^\[\[Grafik (\d+)\]\]$/), let id = Int(m.1) { out.append(.figure(id)); continue }
-            if let m = t.firstMatch(of: /^(#{1,6})\s+(.*)$/) {   // #### and deeper: smallest heading
+            if let m = t.firstMatch(of: figureLine), let id = Int(m.1) { out.append(.figure(id)); continue }
+            if let m = t.firstMatch(of: heading) {   // #### and deeper: smallest heading
                 out.append(.heading(level: min(3, m.1.count), text: String(m.2))); continue
             }
             if t.hasPrefix(">") {
                 out.append(.quote(String(t.dropFirst()).trimmingCharacters(in: .whitespaces))); continue
             }
             let indent = line.prefix { $0 == " " }.count / 2
-            if let m = t.firstMatch(of: /^[-*•]\s+\[( |x|X)\]\s+(.*)$/) {
+            if let m = t.firstMatch(of: check) {
                 out.append(.item(indent: indent, marker: .check(m.1 != " "), text: String(m.2), line: lineNo)); continue
             }
-            if let m = t.firstMatch(of: /^[-*•]\s+(.*)$/) {
+            if let m = t.firstMatch(of: bullet) {
                 out.append(.item(indent: indent, marker: .bullet, text: String(m.1), line: lineNo)); continue
             }
-            if let m = t.firstMatch(of: /^(\d+)[.)]\s+(.*)$/) {
+            if let m = t.firstMatch(of: number) {
                 out.append(.item(indent: indent, marker: .number(Int(m.1) ?? 1), text: String(m.2), line: lineNo)); continue
             }
             // a sketch inside a text line: split it out
             if t.contains("[[Grafik ") {
                 var rest = Substring(t)
-                while let m = rest.firstMatch(of: /\[\[Grafik (\d+)\]\]/) {
+                while let m = rest.firstMatch(of: figure) {
                     let before = rest[..<m.range.lowerBound].trimmingCharacters(in: .whitespaces)
                     if !before.isEmpty { out.append(.paragraph(before)) }
                     out.append(.figure(Int(m.1) ?? 0))

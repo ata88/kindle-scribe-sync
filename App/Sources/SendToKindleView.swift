@@ -4,8 +4,8 @@ import UniformTypeIdentifiers
 
 /// Right column: drop zone and setup.
 struct SendToKindleView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var stk: SendToKindleService
+    @Environment(AppModel.self) var model
+    @Bindable var stk: SendToKindleService
     @State private var targeted = false
     @State private var showPicker = false
 
@@ -41,7 +41,7 @@ struct SendToKindleView: View {
         .fileImporter(isPresented: $showPicker, allowedContentTypes: Self.types, allowsMultipleSelection: true) { result in
             if case .success(let urls) = result { model.sendToKindle(urls) }
         }
-        .sheet(isPresented: $stk.showSignIn) { STKSignInView().environmentObject(model) }
+        .sheet(isPresented: $stk.showSignIn) { STKSignInView().environment(model) }
     }
 
     static let types: [UTType] = STK.formats.sorted().compactMap { UTType(filenameExtension: $0) }
@@ -165,8 +165,8 @@ struct SendToKindleView: View {
 
 /// Middle column: what was sent, with progress and status.
 struct SendHistoryView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var stk: SendToKindleService
+    @Environment(AppModel.self) var model
+    @Bindable var stk: SendToKindleService
 
     var body: some View {
         List {
@@ -201,7 +201,7 @@ struct SendHistoryView: View {
 
 struct SendJobRow: View {
     let job: SendJob
-    @ObservedObject var stk: SendToKindleService
+    @Bindable var stk: SendToKindleService
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {

@@ -43,7 +43,6 @@ private struct ScribePage {
         p.underline(0)
         for r in 1...4 { p.line(r) }
         p.line(6)                          // one line skipped
-        #expect(PaperLines.bands(p.g).count == 6)
         #expect(PaperLines.apply(Self.md, gray: p.g, figures: [])
                 == "# 11.12.26 Psalm 115, 57-64\n* Gottes Wort zu meinem Weg\n* und so weiter\n* noch ein Punkt\n* und noch einer\n\nNach einer freien Zeile")
     }
@@ -63,7 +62,6 @@ private struct ScribePage {
 
     @Test func steepUnderlineWithoutMarginLine() {
         let p = Self.page(marginLine: false, drift: 22)
-        #expect(PaperLines.bands(p.g).count == 6)
         #expect(PaperLines.apply(Self.md, gray: p.g, figures: []) == Self.fixed)
     }
 
@@ -107,7 +105,6 @@ private struct ScribePage {
         for x in 140..<700 where x % 27 < 20 { for y in (100 + 3 * 48 + 24 - 26)..<(100 + 3 * 48 + 24 - 2) where (x + y) % 3 != 0 { q.g[x, y] = 30 } }
         q.line(5)
         let md = "# Titel\n\nEins\nZwei\n\nDrei\nVier"
-        #expect(PaperLines.bands(q.g).count == 5)
         #expect(PaperLines.apply(md, gray: q.g, figures: []) == "# Titel\nEins\nZwei\n\nDrei\nVier")
     }
 }

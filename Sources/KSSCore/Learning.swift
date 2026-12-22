@@ -817,14 +817,14 @@ public enum Learning {
     static func parse(_ line: String) -> ParsedLine {
         let indent = String(line.prefix { $0 == " " || $0 == "\t" })
         let t = line.trimmingCharacters(in: .whitespaces)
-        if let m = t.firstMatch(of: /^(#{1,6})\s+(.*)$/) {
+        if let m = t.firstMatch(of: LinePattern.heading) {
             let kinds: [LineKind] = [.h1, .h2, .h3]
             return ParsedLine(indent: "", kind: kinds[min(2, m.1.count - 1)], content: String(m.2))
         }
-        if let m = t.firstMatch(of: /^[-*•]\s+\[[ xX]\]\s*(.*)$/) { return ParsedLine(indent: indent, kind: .check, content: String(m.1)) }
-        if let m = t.firstMatch(of: /^[-*•]\s+(.*)$/) { return ParsedLine(indent: indent, kind: .bullet, content: String(m.1)) }
-        if let m = t.firstMatch(of: /^\d+[.)]\s+(.*)$/) { return ParsedLine(indent: indent, kind: .number, content: String(m.1)) }
-        if let m = t.firstMatch(of: /^>\s?(.*)$/) { return ParsedLine(indent: indent, kind: .quote, content: String(m.1)) }
+        if let m = t.firstMatch(of: LinePattern.check) { return ParsedLine(indent: indent, kind: .check, content: String(m.1)) }
+        if let m = t.firstMatch(of: LinePattern.bullet) { return ParsedLine(indent: indent, kind: .bullet, content: String(m.1)) }
+        if let m = t.firstMatch(of: LinePattern.number) { return ParsedLine(indent: indent, kind: .number, content: String(m.1)) }
+        if let m = t.firstMatch(of: LinePattern.quote) { return ParsedLine(indent: indent, kind: .quote, content: String(m.1)) }
         return ParsedLine(indent: indent, kind: .plain, content: t)
     }
 
@@ -1013,4 +1013,13 @@ public final class LearningStore: @unchecked Sendable {
         LearningProfile.build(samples: Learning.samples(from: library.all(includeDeleted: true)), overrides: load(), now: now,
                               knownWord: knownWord)
     }
+}
+
+/// Compiled once (a regex literal inside a loop is compiled for every line).
+private enum LinePattern {
+    nonisolated(unsafe) static let heading = /^(#{1,6})\s+(.*)$/
+    nonisolated(unsafe) static let check = /^[-*•]\s+\[[ xX]\]\s*(.*)$/
+    nonisolated(unsafe) static let bullet = /^[-*•]\s+(.*)$/
+    nonisolated(unsafe) static let number = /^\d+[.)]\s+(.*)$/
+    nonisolated(unsafe) static let quote = /^>\s?(.*)$/
 }

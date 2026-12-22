@@ -3,7 +3,7 @@ import ServiceManagement
 import SwiftUI
 
 struct SettingsView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         TabView {
@@ -14,14 +14,14 @@ struct SettingsView: View {
             AccountSettings().tabItem { Label("Amazon", systemImage: "person.crop.circle") }
             UpdateSettings().tabItem { Label(L("Updates"), systemImage: "arrow.down.circle") }
         }
-        .environmentObject(model)
+        .environment(model)
         .frame(width: 600)
         .frame(minHeight: 420)
     }
 }
 
 struct GeneralSettings: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var languageChanged = false
 
@@ -79,7 +79,7 @@ struct GeneralSettings: View {
 }
 
 struct SyncSettingsView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         Form {
@@ -117,7 +117,7 @@ struct SyncSettingsView: View {
 }
 
 struct RecognitionSettings: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         Form {
@@ -160,7 +160,7 @@ struct RecognitionSettings: View {
                 ProgressView(value: model.models.progress).frame(width: 120)
                 Button(L("Abbrechen")) { model.models.cancel() }.controlSize(.small)
             }
-        } else if ModelManager.isInstalled(info.id) {
+        } else if model.models.hasModel(info.id) {
             Button(L("Löschen"), role: .destructive) { model.models.delete(info.id) }.controlSize(.small)
         } else {
             Button(L("Laden")) {
@@ -174,7 +174,7 @@ struct RecognitionSettings: View {
 }
 
 struct NotesSettings: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var accounts: [String] = []
 
     var body: some View {
@@ -186,7 +186,7 @@ struct NotesSettings: View {
                                                         set: { model.settings.notesAccount = $0 })) {
                     ForEach(Array(Set(accounts + [model.settings.notesAccount])).sorted(), id: \.self) { Text($0).tag($0) }
                 }
-                .task { accounts = NotesScripting.accountNames() }
+                .task { accounts = await NotesScripting.accountNames() }
                 NotesFolderField()
                 Toggle(L("Komplettes Seitenbild zusätzlich anhängen"), isOn: Binding(get: { model.settings.attachPageImages },
                                                                                      set: { model.settings.attachPageImages = $0 }))
@@ -206,7 +206,7 @@ struct NotesSettings: View {
 }
 
 struct AccountSettings: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         Form {
@@ -229,13 +229,13 @@ struct AccountSettings: View {
         }
         .formStyle(.grouped)
         .sheet(isPresented: Binding(get: { model.auth.showLogin }, set: { model.auth.showLogin = $0 })) {
-            AmazonLoginView().environmentObject(model)
+            AmazonLoginView().environment(model)
         }
     }
 }
 
 struct UpdateSettings: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         Form {
@@ -264,7 +264,7 @@ struct UpdateSettings: View {
 /// The Notes folder name takes effect when editing ends (Return or leaving the field),
 /// not on every keystroke – otherwise a sync in between would file notes under "Kind…".
 private struct NotesFolderField: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var draft = ""
     @FocusState private var focused: Bool
 

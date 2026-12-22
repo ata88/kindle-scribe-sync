@@ -5,21 +5,23 @@ import SwiftUI
 @main
 struct ScribeSyncApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var model = AppModel.shared
+    @State private var model = AppModel.shared
 
     var body: some Scene {
         Window("Scribe Sync", id: "main") {
             MainView()
-                .environmentObject(model)
+                .environment(model)
+                .id(model.settings.language)   // another language: build everything anew
                 .frame(minWidth: WindowSizing.mainMinimum.width, minHeight: WindowSizing.mainMinimum.height)
                 .tint(Theme.accent)
         }
         .defaultSize(WindowSizing.main)
-        .commands { AppCommands(model: model) }
+        .commands { AppCommands(model: model, language: model.settings.language) }
 
         Window(L("Diagnose"), id: "diagnostics") {
             DiagnosticsView()
-                .environmentObject(model)
+                .environment(model)
+                .id(model.settings.language)
                 .frame(minWidth: WindowSizing.diagnosticsMinimum.width, minHeight: WindowSizing.diagnosticsMinimum.height)
                 .tint(Theme.accent)
         }
@@ -27,12 +29,13 @@ struct ScribeSyncApp: App {
 
         Settings {
             SettingsView()
-                .environmentObject(model)
+                .environment(model)
+                .id(model.settings.language)
                 .tint(Theme.accent)
         }
 
         MenuBarExtra {
-            MenuBarPanel().environmentObject(model).tint(Theme.accent)
+            MenuBarPanel().environment(model).id(model.settings.language).tint(Theme.accent)
         } label: {
             Image(systemName: model.menuBarSymbol)
         }
@@ -41,7 +44,9 @@ struct ScribeSyncApp: App {
 }
 
 struct AppCommands: Commands {
-    @ObservedObject var model: AppModel
+    let model: AppModel
+    /// The menu titles change with it.
+    let language: AppLanguage
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
@@ -89,6 +94,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
+        if let dir = PerfTest.requestedDirectory {
+            Task { @MainActor in await PerfTest.run(into: dir) }
+            return
+        }
         if let dir = Screenshots.requestedDirectory {
             // an AppKit exception kills the run: say which and where, before the process is gone
             NSSetUncaughtExceptionHandler { e in
@@ -109,7 +118,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Files dropped on the Dock icon or opened with Scribe Sync go to the Kindle;
     /// scribesync://read?url=… (the bookmarklet) puts a web page on the reading list.
     func application(_ application: NSApplication, open urls: [URL]) {
-        guard !SelfTest.requested, !FigureLab.requested, Screenshots.requestedDirectory == nil else { return }
+        guard !SelfTest.requested, !FigureLab.requested, Screenshots.requestedDirectory == nil, PerfTest.requestedDirectory == nil else { return }
         let pages = urls.compactMap(ReadingPlan.urlFromScheme)
         let files = urls.filter { $0.isFileURL }
         Task { @MainActor in

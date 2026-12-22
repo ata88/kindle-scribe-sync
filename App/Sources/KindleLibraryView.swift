@@ -4,8 +4,8 @@ import UniformTypeIdentifiers
 
 /// Middle column: what is in the Kindle library.
 struct KindleLibraryListView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var lib: KindleLibraryService
+    @Environment(AppModel.self) var model
+    @Bindable var lib: KindleLibraryService
     @AppStorage("kindleLibraryTab") private var tab = "documents"
 
     private var items: [KindleLibraryItem] {
@@ -15,6 +15,7 @@ struct KindleLibraryListView: View {
     }
 
     var body: some View {
+        @Bindable var model = model
         List(selection: $model.selectedLibraryItem) {
             ForEach(items) { item in
                 KindleLibraryRow(item: item, busy: lib.busy.contains(item.asin)).tag(item.asin)
@@ -56,13 +57,19 @@ struct KindleLibraryListView: View {
             }
         }
         .overlay { overlay }
-        .task(id: lib.store) { if lib.phase == .idle { await lib.reload() } }
-        .sheet(isPresented: $lib.showSignIn) { KindleLibrarySignInView().environmentObject(model) }
+        .task(id: lib.store) {
+            guard lib.phase == .idle else { return }
+            // The first time this starts the web engine, and its processes compete with whatever is shown next.
+            // Only for those who stay: passing through on the way to another section cancels this task.
+            do { try await Task.sleep(for: .milliseconds(700)) } catch { return }
+            await lib.reload()
+        }
+        .sheet(isPresented: $lib.showSignIn) { KindleLibrarySignInView().environment(model) }
     }
 
     @ViewBuilder private var overlay: some View {
         switch lib.phase {
-        case .loading where items.isEmpty:
+        case .idle, .loading where items.isEmpty:
             ProgressView(L("Bibliothek wird geladen …"))
         // the narrow middle column only says what is going on; sign-in lives in the wide detail column
         case .needsSignIn:
@@ -109,8 +116,8 @@ struct KindleLibraryRow: View {
 
 /// Right column: one item, with rename and delete.
 struct KindleLibraryDetailView: View {
-    @EnvironmentObject var model: AppModel
-    @ObservedObject var lib: KindleLibraryService
+    @Environment(AppModel.self) var model
+    @Bindable var lib: KindleLibraryService
 
     private var item: KindleLibraryItem? {
         (lib.documents + lib.books).first { $0.asin == model.selectedLibraryItem }
@@ -172,7 +179,7 @@ struct KindleLibraryDetailView: View {
 
 /// Sign-in / error card in the wide detail column.
 private struct ConnectCard: View {
-    @ObservedObject var lib: KindleLibraryService
+    @Bindable var lib: KindleLibraryService
 
     private var failure: String? { if case .failed(let m) = lib.phase { return m } else { return nil } }
 
@@ -213,7 +220,7 @@ private struct ConnectCard: View {
 
 /// Rename and delete dialogs, attached once to the main window.
 struct LibraryActionsModifier: ViewModifier {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     func body(content: Content) -> some View {
         content
@@ -234,7 +241,7 @@ struct LibraryActionsModifier: ViewModifier {
             }
             .sheet(isPresented: Binding(get: { model.libraryAction?.isRename == true },
                                         set: { if !$0 { model.libraryAction = nil } })) {
-                if case .rename(let item)? = model.libraryAction { RenameSheet(item: item).environmentObject(model) }
+                if case .rename(let item)? = model.libraryAction { RenameSheet(item: item).environment(model) }
             }
             .alert(L("Aktion fehlgeschlagen"), isPresented: Binding(get: { model.libraryError != nil },
                                                                     set: { if !$0 { model.libraryError = nil } })) {
@@ -249,7 +256,7 @@ struct LibraryActionsModifier: ViewModifier {
 }
 
 private struct RenameSheet: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let item: KindleLibraryItem
     @State private var title = ""
     @State private var author = ""

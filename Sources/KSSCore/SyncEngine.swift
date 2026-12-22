@@ -640,8 +640,8 @@ public actor SyncEngine {
         try await applyLearning()
     }
 
-    /// Set the blank lines of pages already read to those of the paper (pages the user did not
-    /// correct). Returns the number of pages changed.
+    /// Set the blank lines of pages already read to those of the paper. On corrected pages only the
+    /// blank lines the user left as the model had set them. Returns the number of pages changed.
     @discardableResult
     public func applyPaperLines() async throws -> Int {
         var changed = 0
@@ -649,11 +649,15 @@ public actor SyncEngine {
             var touched = false
             for i in nb.pages.indices {
                 let p = nb.pages[i]
-                guard p.status == .recognized, p.userText == nil, let ocr = p.ocrText,
-                      let png = store.readImage(p.imageFile), let gray = images.grayscale(png, width: 900),
-                      let fixed = PaperLines.apply(ocr, gray: gray, figures: p.figures.map(\.box)) else { continue }
-                nb.pages[i].ocrText = fixed
-                if let raw = p.rawText { nb.pages[i].rawText = PaperLines.apply(raw, gray: gray, figures: p.figures.map(\.box)) ?? raw }
+                guard p.status == .recognized, let ocr = p.ocrText,
+                      let png = store.readImage(p.imageFile), let gray = images.grayscale(png, width: 900) else { continue }
+                let boxes = p.figures.map(\.box)
+                let fixed = PaperLines.apply(ocr, gray: gray, figures: boxes)
+                let user = p.userText.flatMap { PaperLines.apply(corrected: $0, reading: ocr, gray: gray, figures: boxes) }
+                guard fixed != nil || user != nil else { continue }
+                if let fixed { nb.pages[i].ocrText = fixed }
+                if let user { nb.pages[i].userText = user }
+                if let raw = p.rawText { nb.pages[i].rawText = PaperLines.apply(raw, gray: gray, figures: boxes) ?? raw }
                 touched = true
                 changed += 1
             }

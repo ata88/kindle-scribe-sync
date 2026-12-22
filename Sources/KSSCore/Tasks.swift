@@ -17,19 +17,21 @@ public struct TaskItem: Identifiable, Hashable, Sendable {
 }
 
 public enum Tasks {
-    static var pattern: Regex<(Substring, Substring, Substring, Substring, Substring)> {
-        /^(\s*[-*•]\s+\[)( |x|X)(\]\s+)(.*)$/
-    }
+    // regexes are constants everywhere text is read line by line: a literal in the loop is compiled anew each time
+    nonisolated(unsafe) static let pattern = /^(\s*[-*•]\s+\[)( |x|X)(\]\s+)(.*)$/
 
     public static func items(in notebooks: [NotebookRecord]) -> [TaskItem] {
         notebooks.flatMap { nb in
-            nb.pages.flatMap { page in
-                page.text.components(separatedBy: "\n").enumerated().compactMap { (i, line) -> TaskItem? in
-                    guard let m = line.firstMatch(of: pattern) else { return nil }
-                    return TaskItem(notebookID: nb.id, notebookTitle: nb.title, pageIndex: page.index, line: i,
-                                    text: String(m.4), done: m.2 != " ")
-                }
-            }
+            nb.pages.flatMap { items(in: $0, notebookID: nb.id, notebookTitle: nb.title) }
+        }
+    }
+
+    public static func items(in page: PageRecord, notebookID: String, notebookTitle: String) -> [TaskItem] {
+        guard page.text.contains("[") else { return [] }   // most pages have none
+        return page.text.components(separatedBy: "\n").enumerated().compactMap { (i, line) -> TaskItem? in
+            guard line.contains("["), let m = line.firstMatch(of: pattern) else { return nil }
+            return TaskItem(notebookID: notebookID, notebookTitle: notebookTitle, pageIndex: page.index, line: i,
+                            text: String(m.4), done: m.2 != " ")
         }
     }
 

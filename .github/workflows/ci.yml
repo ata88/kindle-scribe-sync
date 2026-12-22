@@ -43,9 +43,25 @@ jobs:
       - run: brew install xcodegen
       - name: Core tests on macOS
         run: swift test 2>&1 | tail -5
+      # the packages (MLX above all) take ten minutes to compile and hardly ever change;
+      # releases never use this cache, they build from scratch
+      - name: Restore compiled packages
+        id: compiled
+        uses: actions/cache/restore@v4
+        with:
+          path: build
+          key: compiled-${{ matrix.os }}-${{ hashFiles('App/project.yml', 'Package.swift', 'scripts/build-app.sh') }}-${{ github.run_id }}
+          restore-keys: compiled-${{ matrix.os }}-${{ hashFiles('App/project.yml', 'Package.swift', 'scripts/build-app.sh') }}-
       - name: Build app
         timeout-minutes: 45
         run: scripts/build-app.sh 0.0.0 ${{ github.run_number }}
+      - name: Keep compiled packages
+        if: always() && steps.compiled.outputs.cache-matched-key == ''   # also when the app itself did not compile
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: build
+          key: ${{ steps.compiled.outputs.cache-primary-key }}
       - name: Publish build log
         if: always()
         env:
@@ -61,6 +77,21 @@ jobs:
             echo "== Resources (bundles/metallib)"; find "$B/Contents/Resources" -maxdepth 2 \( -name "*.bundle" -o -name "*.metallib" -o -name "*.lproj" \) | head -30
             echo "== metallib anywhere"; find "$B" -name "*.metallib" -exec ls -la {} \;
           } 2>&1 | tee selftest.log
+      - name: Responsiveness (large library, longest main-thread stall per action)
+        run: |
+          APP="build/Build/Products/Release/Scribe Sync.app/Contents/MacOS/Scribe Sync"
+          mkdir -p "$RUNNER_TEMP/perf"
+          export SCRIBE_SYNC_HOME="$RUNNER_TEMP/perf-home"
+          set +e
+          perl -e 'alarm 420; exec @ARGV' "$APP" --perf "$RUNNER_TEMP/perf" --enforce > "$RUNNER_TEMP/perf/perf.log" 2>&1
+          RC=$?
+          echo "exit=$RC" >> "$RUNNER_TEMP/perf/perf.log"
+          rm -rf "$SCRIBE_SYNC_HOME"
+          perl -e 'alarm 120; exec @ARGV' "$APP" --perf "$RUNNER_TEMP/perf" --first-visits > "$RUNNER_TEMP/perf/first-visits.log" 2>&1
+          grep -hE "^(perf|exit)" "$RUNNER_TEMP/perf/perf.log" "$RUNNER_TEMP/perf/first-visits.log"
+          GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }} scripts/publish-ci-files.sh "$RUNNER_TEMP/perf" perf || true
+          rm -rf "$SCRIBE_SYNC_HOME"
+          exit $RC
       - name: Self-test (app starts, Notes script compiles, image pipeline)
         run: |
           set -o pipefail

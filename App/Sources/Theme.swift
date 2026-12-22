@@ -5,10 +5,11 @@ import SwiftUI
 enum Theme {
     static let accent = Color(red: 0.16, green: 0.50, blue: 0.44)       // teal of the app icon
     static let warm = Color(red: 0.91, green: 0.59, blue: 0.22)         // orange sync badge
-    static let paper = Color(nsColor: NSColor(name: nil) { appearance in
+    static let paper = Color(nsColor: paperColor)
+    static let paperColor = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(white: 0.13, alpha: 1) : NSColor(red: 0.995, green: 0.99, blue: 0.975, alpha: 1)
-    })
+    }
     static let scanBackground = Color.white
     static let hairline = Color(nsColor: .separatorColor)
 

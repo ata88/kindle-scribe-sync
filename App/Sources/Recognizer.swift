@@ -1,3 +1,4 @@
+import Observation
 import CoreImage
 import Foundation
 import KSSCore
@@ -54,15 +55,16 @@ enum ModelCatalog {
 // MARK: - Download (our own, with progress and resume-by-file)
 
 @MainActor
-final class ModelManager: ObservableObject {
-    @Published private(set) var downloading: String?
-    @Published private(set) var progress: Double = 0
-    @Published private(set) var progressText = ""
-    @Published var lastError: String?
-    private var task: Task<Void, Never>?
+@Observable
+final class ModelManager {
+    private(set) var downloading: String?
+    private(set) var progress: Double = 0
+    private(set) var progressText = ""
+    var lastError: String?
+    @ObservationIgnored private var task: Task<Void, Never>?
     private let log: EventLog
     /// Called after a model finished downloading – the app starts recognizing right away.
-    var onInstalled: ((ModelInfo) -> Void)?
+    @ObservationIgnored var onInstalled: ((ModelInfo) -> Void)?
 
     init(log: EventLog) { self.log = log }
 
@@ -74,6 +76,18 @@ final class ModelManager: ObservableObject {
         FileManager.default.fileExists(atPath: directory(for: id).appendingPathComponent(".complete").path)
     }
 
+    /// The same for views: remembered, so no redraw asks the disk.
+    func hasModel(_ id: String) -> Bool {
+        _ = installations
+        if let known = installed[id] { return known }
+        let v = Self.isInstalled(id)
+        installed[id] = v
+        return v
+    }
+    private var installations = 0
+    @ObservationIgnored private var installed: [String: Bool] = [:]
+    private func installationChanged() { installed = [:]; installations += 1 }
+
     nonisolated static func installedSize(_ id: String) -> UInt64 {
         let dir = directory(for: id)
         guard let e = FileManager.default.enumerator(at: dir, includingPropertiesForKeys: [.fileSizeKey]) else { return 0 }
@@ -84,7 +98,7 @@ final class ModelManager: ObservableObject {
 
     func delete(_ id: String) {
         try? FileManager.default.removeItem(at: Self.directory(for: id))
-        objectWillChange.send()
+        installationChanged()
         log.log(.model, L("Modell %@ gelöscht", id))
     }
 
@@ -102,6 +116,7 @@ final class ModelManager: ObservableObject {
                 try await performDownload(model)
                 log.log(.model, L("%@ ist installiert", model.title))
                 downloading = nil
+                installationChanged()
                 onInstalled?(model)
             } catch is CancellationError {
                 log.log(.model, L("Download abgebrochen"))
@@ -110,7 +125,7 @@ final class ModelManager: ObservableObject {
                 log.log(.model, L("Download fehlgeschlagen: %@", error.localizedDescription), level: .error)
             }
             downloading = nil
-            objectWillChange.send()
+            installationChanged()
         }
     }
 

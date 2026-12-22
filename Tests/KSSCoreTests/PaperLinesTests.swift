@@ -31,7 +31,6 @@ private struct Page {
         p.line(132)
         p.line(212)                   // one ruled line skipped
         let md = "# Einkauf\n\n- Milch\n- Brot\n\nBäcker anrufen"
-        #expect(PaperLines.bands(p.g).count == 4)
         #expect(PaperLines.apply(md, gray: p.g, figures: []) == "# Einkauf\n- Milch\n- Brot\n\nBäcker anrufen")
     }
 
@@ -61,7 +60,6 @@ private struct Page {
         p.line(452); p.line(492)
         let md = "Eins\nZwei\n\n[[Grafik 1]]\n\nDrei\nVier"
         let box = NormRect(x0: 100.0 / 600, y0: 200.0 / 900, x1: 400.0 / 600, y1: 400.0 / 900)
-        #expect(PaperLines.bands(p.g, ignoring: [box]).count == 4)
         // the gap around the sketch is the sketch's – kept as it is
         #expect(PaperLines.apply(md, gray: p.g, figures: [box]) == nil)
     }

@@ -83,22 +83,23 @@ final class MYCDPage: NSObject, WKNavigationDelegate {
 
 /// The documents and books in the Kindle library: list, delete, rename.
 @MainActor
-final class KindleLibraryService: ObservableObject {
+@Observable
+final class KindleLibraryService {
     enum Phase: Equatable { case idle, loading, needsSignIn, failed(String), loaded }
 
-    @Published var store: String {
+    var store: String {
         didSet { UserDefaults.standard.set(store, forKey: "kindleStore"); documents = []; books = []; phase = .idle }
     }
-    @Published private(set) var documents: [KindleLibraryItem] = []
-    @Published private(set) var books: [KindleLibraryItem] = []
-    @Published private(set) var phase: Phase = .idle
-    @Published private(set) var loadedAt: Date?
-    @Published private(set) var busy: Set<String> = []   // ASINs with an action running
-    @Published var showSignIn = false
+    private(set) var documents: [KindleLibraryItem] = []
+    private(set) var books: [KindleLibraryItem] = []
+    private(set) var phase: Phase = .idle
+    private(set) var loadedAt: Date?
+    private(set) var busy: Set<String> = []   // ASINs with an action running
+    var showSignIn = false
 
     private let page = MYCDPage()
     private let log: EventLog
-    private weak var sender: SendToKindleService?
+    @ObservationIgnored private weak var sender: SendToKindleService?
 
     init(log: EventLog, sender: SendToKindleService) {
         self.log = log
@@ -222,7 +223,7 @@ final class KindleLibraryService: ObservableObject {
 // MARK: - Sign-in sheet for the content page
 
 struct KindleLibrarySignInView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         VStack(spacing: 0) {

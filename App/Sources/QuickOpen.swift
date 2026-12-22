@@ -3,14 +3,19 @@ import SwiftUI
 
 /// ⌘K: find any notebook, page, task or sermon as you type and jump right to it.
 struct QuickOpenView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var query = ""
     @State private var selection = 0
     @FocusState private var focused: Bool
 
-    init(initialQuery: String = "") { _query = State(initialValue: initialQuery) }
+    @State private var hits: [Hit] = []
 
-    struct Hit: Identifiable, Equatable {
+    init(initialQuery: String = "") {
+        _query = State(initialValue: initialQuery)
+        _hits = State(initialValue: Self.search(initialQuery, model: AppModel.shared))
+    }
+
+    struct Hit: Identifiable, Equatable, Sendable {
         enum Kind { case notebook, page, task, sermon }
         let id: String
         let kind: Kind
@@ -23,7 +28,6 @@ struct QuickOpenView: View {
     }
 
     var body: some View {
-        let hits = Self.search(query, model: model)
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").font(.title2).foregroundStyle(.secondary)
@@ -76,6 +80,14 @@ struct QuickOpenView: View {
         .shadow(color: .black.opacity(0.25), radius: 30, y: 12)
         .onAppear { focused = true; selection = 0 }
         .onChange(of: query) { _, _ in selection = 0 }
+        // all text of the library, away from the main thread: typing never waits for it
+        .task(id: query) {
+            let q = query, notebooks = model.notebooks, sermons = model.sermons.sermons
+            let found = await Task.detached(priority: .userInitiated) { Self.search(q, notebooks: notebooks, sermons: sermons) }.value
+            guard !Task.isCancelled else { return }
+            hits = found
+            selection = min(selection, max(0, found.count - 1))
+        }
     }
 
     private func hint(_ key: String, _ text: String) -> some View {
@@ -136,10 +148,14 @@ struct QuickOpenView: View {
     // MARK: search
 
     static func search(_ raw: String, model: AppModel) -> [Hit] {
+        search(raw, notebooks: model.notebooks, sermons: model.sermons.sermons)
+    }
+
+    nonisolated static func search(_ raw: String, notebooks: [NotebookRecord], sermons: [Sermon]) -> [Hit] {
         let q = raw.trimmingCharacters(in: .whitespaces)
         let opts: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
         if q.isEmpty {   // recently changed notebooks
-            return model.notebooks.sorted { ($0.syncedAt ?? .distantPast) > ($1.syncedAt ?? .distantPast) }.prefix(8).map { nb in
+            return notebooks.sorted { ($0.syncedAt ?? .distantPast) > ($1.syncedAt ?? .distantPast) }.prefix(8).map { nb in
                 Hit(id: "nb:" + nb.id, kind: .notebook, title: nb.title,
                     detail: AttributedString(nb.folderPath.joined(separator: " › ")), notebookID: nb.id, page: nil, sermonID: nil, score: 0)
             }
@@ -149,7 +165,7 @@ struct QuickOpenView: View {
         if let ref = BibleRefs.find(in: q).first, ref.text.count >= q.count - 2 {
             let wanted = ref.ref
             let english = Loc.current == "en"
-            for nb in model.notebooks {
+            for nb in notebooks {
                 for p in nb.pages where p.status == .recognized {
                     guard let m = BibleRefs.find(in: p.text).first(where: { $0.ref.overlaps(wanted) }) else { continue }
                     hits.append(Hit(id: "p:\(nb.id)#\(p.index)", kind: .page,
@@ -157,13 +173,13 @@ struct QuickOpenView: View {
                                     detail: snippet(p.text, m.range), notebookID: nb.id, page: p.index, sermonID: nil, score: 400))
                 }
             }
-            for s in model.sermons.sermons {
+            for s in sermons {
                 guard let hit = s.passages.first(where: { $0.overlaps(wanted) }) else { continue }
                 hits.append(Hit(id: "s:" + s.id, kind: .sermon, title: s.title, detail: AttributedString(hit.display(english: english)),
                                 notebookID: nil, page: nil, sermonID: s.id, score: 450))
             }
         }
-        for nb in model.notebooks {
+        for nb in notebooks {
             if let r = nb.title.range(of: q, options: opts) {
                 let score = r.lowerBound == nb.title.startIndex ? 300 : 200
                 hits.append(Hit(id: "nb:" + nb.id, kind: .notebook, title: nb.title,
@@ -179,7 +195,7 @@ struct QuickOpenView: View {
                                 detail: snippet(text, r), notebookID: nb.id, page: p.index, sermonID: nil, score: 100))
             }
         }
-        for s in model.sermons.sermons {
+        for s in sermons {
             if s.title.range(of: q, options: opts) != nil {
                 hits.append(Hit(id: "s:" + s.id, kind: .sermon, title: s.title, detail: AttributedString(s.series ?? L("Predigt")),
                                 notebookID: nil, page: nil, sermonID: s.id, score: 250))
@@ -194,7 +210,7 @@ struct QuickOpenView: View {
     }
 
     /// The line around a match, the match in bold.
-    static func snippet(_ text: String, _ r: Range<String.Index>) -> AttributedString {
+    nonisolated static func snippet(_ text: String, _ r: Range<String.Index>) -> AttributedString {
         let line = text.lineRange(for: r)
         let before = String(text[line.lowerBound..<r.lowerBound]).replacingOccurrences(of: "^[\\s#>*•-]*(\\[[ xX]\\])?\\s*", with: "", options: .regularExpression)
         let tail = String(text[r.upperBound..<line.upperBound]).trimmingCharacters(in: .whitespacesAndNewlines)
@@ -209,7 +225,7 @@ struct QuickOpenView: View {
 
 /// The dimmed backdrop and the palette, above everything.
 struct QuickOpenOverlay: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     var body: some View {
         ZStack(alignment: .top) {
             if model.showQuickOpen {
@@ -228,7 +244,7 @@ struct QuickOpenOverlay: View {
 
 /// "Text kopiert" – a small capsule that slides in and out.
 struct ToastOverlay: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     var body: some View {
         VStack {
             Spacer()

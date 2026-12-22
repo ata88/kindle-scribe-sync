@@ -9,7 +9,8 @@ import SwiftUI
 /// notebook, older versions this app sent are removed from the Kindle library once the newer one
 /// is there. Nothing is ever deleted that could carry the user's handwriting.
 @MainActor
-final class SermonService: ObservableObject {
+@Observable
+final class SermonService {
     enum Source: Equatable {
         case searching
         case notFound
@@ -17,28 +18,28 @@ final class SermonService: ObservableObject {
         case failed(String)
     }
 
-    @Published private(set) var sermons: [Sermon] = []
-    @Published private(set) var state: SermonSyncState
-    @Published private(set) var source: Source = .searching
-    @Published private(set) var decisions: [String: SermonPlan.Action] = [:]
-    @Published private(set) var rendering: Set<String> = []
-    @Published private(set) var lastError: String?
+    private(set) var sermons: [Sermon] = []
+    private(set) var state: SermonSyncState
+    private(set) var source: Source = .searching
+    private(set) var decisions: [String: SermonPlan.Action] = [:]
+    private(set) var rendering: Set<String> = []
+    private(set) var lastError: String?
 
     let store: SermonStore
     private let log: EventLog
-    private weak var sender: SendToKindleService?
-    private weak var library: KindleLibraryService?
-    private var lastRead: (url: URL, date: Date)?
-    private var timer: Timer?
-    private var hashes: [String: String] = [:]
-    private var working = false
-    private var cleanupAt = Date.distantPast
+    @ObservationIgnored private weak var sender: SendToKindleService?
+    @ObservationIgnored private weak var library: KindleLibraryService?
+    @ObservationIgnored private var lastRead: (url: URL, date: Date)?
+    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var hashes: [String: String] = [:]
+    @ObservationIgnored private var working = false
+    @ObservationIgnored private var cleanupAt = Date.distantPast
     /// Notebooks with notes (id, title, folder) – set by the app model.
-    var notebooks: () -> [NotebookRecord] = { [] }
+    @ObservationIgnored var notebooks: () -> [NotebookRecord] = { [] }
     /// Reads handwriting images with the local model (set by the app model; nil = not now).
-    var recognizeImages: (([Data], String) async throws -> [String])?
-    @Published private(set) var importing: Set<String> = []
-    private var importCheckedAt = Date.distantPast
+    @ObservationIgnored var recognizeImages: (([Data], String) async throws -> [String])?
+    private(set) var importing: Set<String> = []
+    @ObservationIgnored private var importCheckedAt = Date.distantPast
 
     init(root: URL, log: EventLog, sender: SendToKindleService, library: KindleLibraryService) {
         store = SermonStore(root: root)
@@ -158,9 +159,12 @@ final class SermonService: ObservableObject {
     var selection: [Sermon] { SermonPlan.selection(sermons, records: state.records, settings: state.settings) }
 
     /// Notebook ↔ sermon matches by title, worked out once per change (not on every redraw).
-    private var matchCache: [String: String]?
+    @ObservationIgnored private var matchCache: [String: String]?
 
-    func notebooksChanged() { matchCache = nil; objectWillChange.send() }
+    /// Counts library changes, so views that show matched notebooks notice them.
+    private var libraryChanges = 0
+
+    func notebooksChanged() { matchCache = nil; libraryChanges += 1 }
 
     private func replan() {
         matchCache = nil
@@ -495,6 +499,7 @@ final class SermonService: ObservableObject {
 
     /// The notebook holding the notes on a sermon: chosen by hand, or found by its title.
     func notebook(for s: Sermon) -> NotebookRecord? {
+        _ = libraryChanges
         let r = state.records[s.id]
         if r?.noNotebook == true { return nil }
         let all = notebooks()

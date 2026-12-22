@@ -16,7 +16,7 @@ enum NotesError: LocalizedError {
     }
 }
 
-/// Writes notes through AppleScript, in-process (no osascript helper).
+/// Writes notes through AppleScript, in-process (no osascript helper), on a thread of its own.
 ///
 /// Update rules – the fix for duplicated notes:
 /// * a known note is always updated in place (`set body`);
@@ -110,6 +110,10 @@ final class NotesScripting: NotesPublisher, @unchecked Sendable {
         tell application "Notes" to return body of note id noteId
     end noteBody
 
+    on notePlainText(noteId)
+        tell application "Notes" to return plaintext of note id noteId
+    end notePlainText
+
     on deleteNote(noteId)
         tell application "Notes" to delete note id noteId
     end deleteNote
@@ -180,9 +184,10 @@ final class NotesScripting: NotesPublisher, @unchecked Sendable {
     end accountNames
     """#
 
-    @MainActor private static var compiled: NSAppleScript?
+    /// Only touched on the script thread.
+    nonisolated(unsafe) private static var compiled: NSAppleScript?
 
-    @MainActor private static func script() throws -> NSAppleScript {
+    private static func script() throws -> NSAppleScript {
         if let s = compiled { return s }
         guard let s = NSAppleScript(source: source) else { throw NotesError.script(L("Skript ungültig"), 0) }
         var err: NSDictionary?
@@ -193,7 +198,7 @@ final class NotesScripting: NotesPublisher, @unchecked Sendable {
         return s
     }
 
-    @MainActor private static func call(_ handler: String, _ args: [String]) throws -> NSAppleEventDescriptor {
+    private static func call(_ handler: String, _ args: [String]) throws -> NSAppleEventDescriptor {
         let event = NSAppleEventDescriptor(eventClass: AEEventClass(kASAppleScriptSuite),
                                            eventID: AEEventID(kASSubroutineEvent),
                                            targetDescriptor: nil,
@@ -214,32 +219,36 @@ final class NotesScripting: NotesPublisher, @unchecked Sendable {
 
     func publish(html: String, images: [URL], existingNoteID: String?, folderPath: [String]) async throws -> String {
         let path = folderPath.map { $0.replacingOccurrences(of: "/", with: "∕") }.joined(separator: "/")
-        let account = accountName()
-        return try await MainActor.run {
-            try Self.call("upsertNote", [existingNoteID ?? "", account, path, html,
-                                         images.map(\.path).joined(separator: "\n")]).stringValue ?? ""
-        }
+        let args = [existingNoteID ?? "", accountName(), path, html, images.map(\.path).joined(separator: "\n")]
+        return try await Self.text("upsertNote", args)
     }
 
-    @MainActor static func compileCheck() throws { _ = try script() }
-
-    /// For the self-test: the note's body as Notes stores it (images as data URIs).
-    @MainActor static func body(noteID: String) throws -> String {
-        try call("noteBody", [noteID]).stringValue ?? ""
+    private static func text(_ handler: String, _ args: [String]) async throws -> String {
+        try await ScriptThread.shared.run { try call(handler, args).stringValue ?? "" }
     }
 
-    @MainActor static func delete(noteID: String) throws { _ = try call("deleteNote", [noteID]) }
-
-    @MainActor static func debug(noteID: String, folderPath: [String]) -> String {
-        (try? call("debugNote", [noteID, "", folderPath.joined(separator: "/")]).stringValue) ?? "debug failed"
+    static func compileCheck() async throws {
+        try await ScriptThread.shared.run { _ = try script() }
     }
 
-    @MainActor static func show(noteID: String) async {
-        _ = try? call("showNote", [noteID])
+    /// For the self-test: the note's body as Notes stores it (images as data URIs), and its plain text.
+    static func body(noteID: String) async throws -> String { try await text("noteBody", [noteID]) }
+    static func plainText(noteID: String) async throws -> String { try await text("notePlainText", [noteID]) }
+
+    static func delete(noteID: String) async throws { _ = try await text("deleteNote", [noteID]) }
+
+    static func debug(noteID: String, folderPath: [String]) async -> String {
+        (try? await text("debugNote", [noteID, "", folderPath.joined(separator: "/")])) ?? "debug failed"
     }
 
-    @MainActor static func accountNames() -> [String] {
-        guard let list = try? call("accountNames", []) else { return [] }
-        return (0..<list.numberOfItems).compactMap { list.atIndex($0 + 1)?.stringValue }
+    static func show(noteID: String) async {
+        _ = try? await text("showNote", [noteID])
+    }
+
+    static func accountNames() async -> [String] {
+        (try? await ScriptThread.shared.run {
+            let list = try call("accountNames", [])
+            return (0..<list.numberOfItems).compactMap { list.atIndex($0 + 1)?.stringValue }
+        }) ?? []
     }
 }

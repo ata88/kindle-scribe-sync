@@ -4,10 +4,17 @@ import KSSCore
 import SwiftUI
 
 struct MainView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openWindow) private var openWindow
+    @State private var columns = NavigationSplitViewVisibility.all
+    /// Too narrow for sidebar, list, text and original side by side.
+    @State private var narrow = false
+    /// The sidebar made room for the original and comes back with it gone.
+    @State private var madeRoom = false
+
     var body: some View {
-        NavigationSplitView {
+        @Bindable var model = model
+        NavigationSplitView(columnVisibility: $columns) {
             SidebarView()
                 .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 320)
         } content: {
@@ -26,6 +33,9 @@ struct MainView: View {
         } detail: {
             DetailRoot()
         }
+        .onGeometryChange(for: Bool.self) { $0.size.width < 1160 } action: { narrow = $0; makeRoom() }
+        .onChange(of: model.showInspector) { makeRoom() }
+        .onChange(of: model.sidebar) { makeRoom() }
         .searchable(text: $model.search, placement: .sidebar, prompt: Text(L("Suchen")))
         .overlay { ToastOverlay() }
         .overlay { QuickOpenOverlay() }
@@ -34,7 +44,7 @@ struct MainView: View {
             ToolbarItem(placement: .primaryAction) { SyncButton() }
         }
         .sheet(isPresented: Binding(get: { model.auth.showLogin }, set: { model.auth.showLogin = $0 })) {
-            AmazonLoginView().environmentObject(model)
+            AmazonLoginView().environment(model)
         }
         .onReceive(NotificationCenter.default.publisher(for: .openDiagnosticsWindow)) { _ in
             openWindow(id: "diagnostics")
@@ -45,10 +55,23 @@ struct MainView: View {
             }
         }
     }
+
+    /// In a narrow window the original would squeeze the text to nothing: the sidebar steps aside,
+    /// and returns when there is room again.
+    private func makeRoom() {
+        let needed = narrow && model.showInspector && model.showsReader
+        if needed, columns == .all, !madeRoom {
+            madeRoom = true
+            columns = .doubleColumn
+        } else if !needed, madeRoom {
+            madeRoom = false
+            if columns == .doubleColumn { columns = .all }
+        }
+    }
 }
 
 struct SyncButton: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
         Button {
@@ -76,9 +99,10 @@ struct SyncButton: View {
 // MARK: - Sidebar
 
 struct SidebarView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
+        @Bindable var model = model
         List(selection: $model.sidebar) {
             Section(L("Bibliothek")) {
                 row(.all, count: model.notebooks.count)
@@ -110,7 +134,7 @@ struct SidebarView: View {
                 Section(L("Ordner")) {
                     ForEach(model.folders, id: \.self) { path in
                         let depth = path.components(separatedBy: "/").count - 1
-                        row(.folder(path), count: model.notebooks.filter { $0.folderPath.joined(separator: "/") == path }.count)
+                        row(.folder(path), count: model.folderCounts[path])
                             .padding(.leading, CGFloat(depth) * 12)
                     }
                 }
@@ -129,7 +153,7 @@ struct SidebarView: View {
 
 /// Bottom of the sidebar: what the app is doing, and anything that needs the user.
 struct SidebarStatus: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @State private var showPanel = false
 
     var body: some View {
@@ -164,7 +188,7 @@ struct SidebarStatus: View {
             }
             .buttonStyle(.plain)
             .background(RoundedRectangle(cornerRadius: 8).fill(.quaternary.opacity(0.6)))
-            .popover(isPresented: $showPanel, arrowEdge: .top) { ActivityPanel().environmentObject(model) }
+            .popover(isPresented: $showPanel, arrowEdge: .top) { ActivityPanel().environment(model) }
         }
         .padding(10)
         // the list scrolls underneath: never let its rows show through the cards
@@ -176,7 +200,7 @@ struct SidebarStatus: View {
 }
 
 struct AttentionCard: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openWindow) private var openWindow
     let item: Attention
 
@@ -242,7 +266,7 @@ struct AttentionCard: View {
 
 /// Popover with everything that is going on right now.
 struct ActivityPanel: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
@@ -291,7 +315,7 @@ struct ActivityPanel: View {
 }
 
 private struct LiveSnippet: View {
-    @ObservedObject var live: LivePreview
+    let live: LivePreview
     var body: some View {
         if let v = live.value, !v.text.isEmpty {
             Text(v.text.suffix(220))
@@ -305,21 +329,17 @@ private struct LiveSnippet: View {
 // MARK: - Notebook list
 
 struct NotebookListView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     var body: some View {
+        @Bindable var model = model
         let list = model.listedNotebooks
-        List(selection: $model.selectedNotebookID) {
-            ForEach(list) { nb in
-                NotebookRow(notebook: nb).equatable().tag(nb.id)
-                    .contextMenu { NotebookActions(notebook: nb) }
-            }
-        }
-        .listStyle(.inset)
+        NotebookTable(notebooks: list, selection: $model.selectedNotebookID)
+        .ignoresSafeArea(.container, edges: .top)   // rows slide under the toolbar
         .navigationTitle((model.sidebar ?? .all).title)
         .navigationSubtitle(L("%ld Notizbücher", list.count))
         .overlay {
-            if list.isEmpty {
+            if list.isEmpty && model.libraryLoaded {
                 ContentUnavailableView(model.search.isEmpty ? L("Keine Notizbücher") : L("Keine Treffer"),
                                        systemImage: model.search.isEmpty ? "book.closed" : "magnifyingglass",
                                        description: Text(model.search.isEmpty
@@ -330,64 +350,31 @@ struct NotebookListView: View {
     }
 }
 
-/// Equatable: a row only redraws when its notebook changed, not on every app-wide update.
-struct NotebookRow: View, Equatable {
-    let notebook: NotebookRecord
+/// The first lines of a notebook for the list, remembered per text.
+enum Snippets {
+    private static let cache: NSCache<NSString, NSString> = { let c = NSCache<NSString, NSString>(); c.countLimit = 2000; return c }()
 
-    private var snippet: String {
-        let text = notebook.pages.first(where: { !$0.text.isEmpty })?.text ?? ""
-        let lines = text.components(separatedBy: "\n").map {
-            $0.replacingOccurrences(of: #"^\s*(#+|[-*•]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+|>)\s*"#, with: "", options: .regularExpression)
+    static func of(_ nb: NotebookRecord) -> String {
+        guard let text = nb.pages.first(where: { !$0.text.isEmpty })?.text else { return "" }
+        let key = (nb.title + "\u{1F}" + text) as NSString
+        if let hit = cache.object(forKey: key) { return hit as String }
+        var found: [String] = []
+        for raw in text.split(separator: "\n") {
+            let l = raw.replacingOccurrences(of: #"^\s*(#+|[-*•]\s+(\[[ xX]\]\s+)?|\d+[.)]\s+|>)\s*"#, with: "", options: .regularExpression)
                 .replacingOccurrences(of: "**", with: "")
+            if l.isEmpty || l.hasPrefix("[[") || l == nb.title { continue }
+            found.append(l)
+            if found.count == 2 { break }
         }
-        return lines.filter { !$0.isEmpty && !$0.hasPrefix("[[") && $0 != notebook.title }.prefix(2).joined(separator: " · ")
-    }
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            CachedImage(url: notebook.pages.first.map { AppModel.shared.store.url(for: $0.imageFile) },
-                        maxPixel: 96, contentMode: .fill, revision: notebook.pages.first?.imageHash ?? "")
-                .frame(width: 42, height: 58)
-                .background(Theme.scanBackground)
-                .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Theme.hairline, lineWidth: 0.5))
-            VStack(alignment: .leading, spacing: 3) {
-                Text(notebook.title).font(.headline).lineLimit(1)
-                Text(snippet.isEmpty ? L("Noch kein Text") : snippet)
-                    .font(.callout).foregroundStyle(.secondary).lineLimit(2)
-                HStack(spacing: 6) {
-                    if let d = notebook.syncedAt {
-                        Text(d, format: .relative(presentation: .named).locale(Loc.locale))
-                    }
-                    Text("·")
-                    Text(notebook.pages.count == 1 ? L("1 Seite") : L("%ld Seiten", notebook.pages.count))
-                    Spacer(minLength: 0)
-                    statusIcon
-                }
-                .font(.caption).foregroundStyle(.tertiary)
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
-    @ViewBuilder private var statusIcon: some View {
-        switch notebook.status {
-        case .downloading, .recognizing:
-            Image(systemName: "hourglass").foregroundStyle(Theme.warm).help(L("Wird verarbeitet"))
-        case .partial, .error:
-            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.yellow)
-                .help(notebook.error ?? L("Nicht alle Seiten erkannt"))
-        default:
-            if notebook.hasCorrections {
-                Image(systemName: "pencil.line").foregroundStyle(.secondary).help(L("Enthält Korrekturen"))
-            }
-        }
+        let snippet = found.joined(separator: " · ")
+        cache.setObject(snippet as NSString, forKey: key)
+        return snippet
     }
 }
 
 /// Shared actions for context menus and the share toolbar menu.
 struct NotebookActions: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     let notebook: NotebookRecord
 
     var body: some View {
@@ -405,20 +392,17 @@ struct NotebookActions: View {
 // MARK: - Tasks
 
 struct TaskListView: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
     @AppStorage("showDoneTasks") private var showDone = false
 
     var body: some View {
         let items = model.taskItems.filter { showDone || !$0.done }
         let groups = Dictionary(grouping: items, by: \.notebookID)
-        List {
-            ForEach(model.notebooks.filter { groups[$0.id] != nil }) { nb in
-                Section(nb.title) {
-                    ForEach(groups[nb.id] ?? []) { item in TaskRow(item: item) }
-                }
-            }
-        }
-        .listStyle(.inset)
+        TaskTable(rows: model.notebooks.flatMap { nb -> [TaskTable.Row] in
+            guard let tasks = groups[nb.id] else { return [] }
+            return [.notebook(id: nb.id, title: nb.title)] + tasks.map { .task($0) }
+        })
+        .ignoresSafeArea(.container, edges: .top)
         .navigationTitle(L("Aufgaben"))
         .navigationSubtitle(L("%ld offen", model.openTaskCount))
         .toolbar {
@@ -436,63 +420,44 @@ struct TaskListView: View {
     }
 }
 
-struct TaskRow: View {
-    @EnvironmentObject var model: AppModel
-    let item: TaskItem
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Button { model.setTask(item, done: !item.done) } label: {
-                Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(item.done ? Theme.accent : .secondary)
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(.plain)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(item.text).strikethrough(item.done).foregroundStyle(item.done ? .secondary : .primary)
-                Text(L("Seite %ld", item.pageIndex + 1)).font(.caption).foregroundStyle(.tertiary)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 2)
-        .contentShape(Rectangle())
-        .onTapGesture { model.open(notebookID: item.notebookID, page: item.pageIndex) }
-        .help(L("Klicken, um die Aufgabe im Notizbuch zu zeigen"))
-        .contextMenu {
-            Button(L("Im Notizbuch zeigen")) { model.open(notebookID: item.notebookID, page: item.pageIndex) }
-        }
-    }
-}
-
 // MARK: - Detail
 
 struct DetailRoot: View {
-    @EnvironmentObject var model: AppModel
+    @Environment(AppModel.self) var model
 
     private var needsSetup: Bool {
         if case .needsLogin = model.auth.state, model.notebooks.isEmpty { return true }
-        return model.notebooks.isEmpty && !ModelManager.isInstalled(model.settings.modelID)
+        return model.notebooks.isEmpty && !model.models.hasModel(model.settings.modelID)
+    }
+
+    /// The notebook to read, if that is what the section shows.
+    private var reading: NotebookRecord? {
+        guard model.libraryLoaded, model.showsReader, !needsSetup, !model.notebooks.isEmpty else { return nil }
+        return model.notebook(model.selectedNotebookID)
     }
 
     var body: some View {
-        if model.sidebar == .sendToKindle {
-            SendToKindleView(stk: model.sendToKindle)
-        } else if model.sidebar == .kindleLibrary {
-            KindleLibraryDetailView(lib: model.kindleLibrary)
-        } else if model.sidebar == .learning {
-            LearningDetailView()
-        } else if model.sidebar == .sermons {
-            SermonDetailView(service: model.sermons)
-        } else if model.sidebar == .readingList {
-            ReadingDetailView(service: model.readingList)
-        } else if needsSetup || model.notebooks.isEmpty {
-            OnboardingView()
-        } else if let nb = model.notebook(model.selectedNotebookID) {
-            ReaderView(notebook: nb).id(nb.id)
+        ReaderView(notebook: reading) { other }
+    }
+
+    @ViewBuilder private var other: some View {
+        if !model.libraryLoaded {
+            Color.clear   // for a moment at launch
         } else {
-            ContentUnavailableView(L("Kein Notizbuch ausgewählt"), systemImage: "book.closed",
-                                   description: Text(L("Wähle ein Notizbuch aus der Liste.")))
+            switch model.sidebar {
+            case .sendToKindle: SendToKindleView(stk: model.sendToKindle)
+            case .kindleLibrary: KindleLibraryDetailView(lib: model.kindleLibrary)
+            case .learning: LearningDetailView()
+            case .sermons: SermonDetailView(service: model.sermons)
+            case .readingList: ReadingDetailView(service: model.readingList)
+            default:
+                if needsSetup || model.notebooks.isEmpty {
+                    OnboardingView()
+                } else {
+                    ContentUnavailableView(L("Kein Notizbuch ausgewählt"), systemImage: "book.closed",
+                                           description: Text(L("Wähle ein Notizbuch aus der Liste.")))
+                }
+            }
         }
     }
 }

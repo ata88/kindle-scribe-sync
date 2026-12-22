@@ -1,3 +1,4 @@
+import Observation
 import AppKit
 import Foundation
 import IOKit.ps
@@ -21,23 +22,25 @@ enum BatteryMode: String, CaseIterable, Identifiable {
 }
 
 /// UserDefaults-backed settings (no secrets in here).
-final class AppSettings: ObservableObject {
+@Observable
+final class AppSettings {
     private let d = UserDefaults.standard
 
-    @Published var language: AppLanguage { didSet { d.set(language.rawValue, forKey: Loc.defaultsKey); applyLanguage() } }
-    @Published var syncIntervalMinutes: Int { didSet { d.set(syncIntervalMinutes, forKey: "syncIntervalMinutes") } }
-    @Published var batteryMode: BatteryMode { didSet { d.set(batteryMode.rawValue, forKey: "batteryMode") } }
-    @Published var minBatteryPercent: Int { didSet { d.set(minBatteryPercent, forKey: "minBatteryPercent") } }
-    @Published var keepAwakeOnAC: Bool { didSet { d.set(keepAwakeOnAC, forKey: "keepAwakeOnAC") } }
-    @Published var notifications: Bool { didSet { d.set(notifications, forKey: "notifications") } }
-    @Published var spotlight: Bool { didSet { d.set(spotlight, forKey: "spotlight") } }
-    @Published var notesEnabled: Bool { didSet { d.set(notesEnabled, forKey: "notesEnabled") } }
-    @Published var notesAccount: String { didSet { d.set(notesAccount, forKey: "notesAccount") } }
-    @Published var notesFolder: String { didSet { d.set(notesFolder, forKey: "notesFolder") } }
-    @Published var attachPageImages: Bool { didSet { d.set(attachPageImages, forKey: "attachPageImages") } }
+    var language: AppLanguage { didSet { d.set(language.rawValue, forKey: Loc.defaultsKey); applyLanguage() } }
+    var syncIntervalMinutes: Int { didSet { d.set(syncIntervalMinutes, forKey: "syncIntervalMinutes") } }
+    var batteryMode: BatteryMode { didSet { d.set(batteryMode.rawValue, forKey: "batteryMode") } }
+    var minBatteryPercent: Int { didSet { d.set(minBatteryPercent, forKey: "minBatteryPercent") } }
+    var keepAwakeOnAC: Bool { didSet { d.set(keepAwakeOnAC, forKey: "keepAwakeOnAC"); onKeepAwakeChange?(keepAwakeOnAC) } }
+    @ObservationIgnored var onKeepAwakeChange: ((Bool) -> Void)?
+    var notifications: Bool { didSet { d.set(notifications, forKey: "notifications") } }
+    var spotlight: Bool { didSet { d.set(spotlight, forKey: "spotlight") } }
+    var notesEnabled: Bool { didSet { d.set(notesEnabled, forKey: "notesEnabled") } }
+    var notesAccount: String { didSet { d.set(notesAccount, forKey: "notesAccount") } }
+    var notesFolder: String { didSet { d.set(notesFolder, forKey: "notesFolder") } }
+    var attachPageImages: Bool { didSet { d.set(attachPageImages, forKey: "attachPageImages") } }
     /// A small grey "Page 2" where a page starts – in the reader, in Notes and when copying.
-    @Published var pageLabels: Bool { didSet { d.set(pageLabels, forKey: "pageLabels") } }
-    @Published var modelID: String { didSet { d.set(modelID, forKey: "modelID") } }
+    var pageLabels: Bool { didSet { d.set(pageLabels, forKey: "pageLabels") } }
+    var modelID: String { didSet { d.set(modelID, forKey: "modelID") } }
 
     init() {
         d.register(defaults: [
