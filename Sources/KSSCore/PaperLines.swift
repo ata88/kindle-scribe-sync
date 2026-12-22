@@ -113,13 +113,14 @@ public enum PaperLines {
         /// The place where the model's blank line is a habit rather than an observation: under a heading,
         /// an underlined line, the first line of the page, or a date on its own at the top.
         func followsTitle(_ i: Int) -> Bool {
-            guard i > 0, lines[i].figuresBefore.isEmpty else { return false }
+            guard i > 0, lines[i].figuresBefore.isEmpty, !startsEntry(i) else { return false }
             return i == 1 || lines[i - 1].isTitle || lines[i - 1].isDate || lines[i - 1].isDated || (i == 2 && lines[0].isDate)
         }
 
         /// A heading or a dated line further down: a new entry, usually set off by a skipped line.
         func startsEntry(_ i: Int) -> Bool {
-            i > 0 && (lines[i].isTitle || lines[i].isDate || lines[i].isDated) && !lines[i - 1].isTitle && !lines[i - 1].isDate
+            i > 0 && (lines[i].isTitle || lines[i].isDate || lines[i].isDated) 
+                && !lines[i - 1].isTitle && !lines[i - 1].isDate && !lines[i - 1].isDated
         }
 
         /// A date in the margin and the title next to it, read as two lines.

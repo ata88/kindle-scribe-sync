@@ -112,6 +112,25 @@ private struct Handwriting {
         }
     }
 
+    /// The page goes on from the one before; its second line is already the next title.
+    @Test(arguments: 1...8) func aPageThatStartsInTheMiddleOfAnEntry(seed: Int) {
+        for skip in [true, false] {
+            var p = Handwriting(seed: UInt64(seed))
+            p.write("und noch ein Rest von gestern", row: 0, x: 160)
+            let row = skip ? 2 : 1
+            p.write("12.12.26", row: row, x: 12); p.write("Psalm 116", row: row, x: 140); p.underline(row: row, to: 500)
+            for (i, b) in Self.bullets.enumerated() { p.write(b, row: row + 1 + i, x: 160) }
+            for title in ["# 12.12.26 Psalm 116", "**12.12.26**\n# Psalm 116"] {
+                let list = "\n" + Self.bullets.map { "- " + $0 }.joined(separator: "\n")
+                let right = "- und noch ein Rest von gestern" + (skip ? "\n\n" : "\n") + title + list
+                #expect(PaperLines.apply("- und noch ein Rest von gestern\n\n" + title + "\n" + list, gray: p.g, figures: []) == right)
+            }
+        }
+        // a page image that says nothing: the blank line above the title is not touched
+        let empty = InkDiff.Gray(width: 900, height: 1200)
+        #expect(PaperLines.apply("- Rest\n\n# Psalm 116\n\n- Gottes Wort", gray: empty, figures: []) == "- Rest\n\n# Psalm 116\n- Gottes Wort")
+    }
+
     /// The model's blank lines under every title go, those above the entries stay.
     @Test(arguments: 1...8, Style.allCases) func onlyTheBlankLinesUnderTheTitlesGo(seed: Int, style: Style) {
         let (page, text) = Self.journal(UInt64(seed), style, paragraph: 4)
