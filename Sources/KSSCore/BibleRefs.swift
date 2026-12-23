@@ -144,9 +144,9 @@ public enum BibleRefs {
     }()
 
     private static let regex: NSRegularExpression = {
-        // longest names first, so "1. Johannes" wins over "Johannes"
-        let alternatives = (Array(names.keys) + capitals.keys).sorted { ($1.count, $0) < ($0.count, $1) }.map(NSRegularExpression.escapedPattern(for:))
-        let book = "(" + alternatives.joined(separator: "|") + ")"
+        // any capitalised word in front of a number; whether it is a book is looked up afterwards – trying some
+        // hundred names at every word took long enough to be felt
+        let book = #"((?:[1-5](?:\. ?| )?)?(?:Song of Songs|Jesus Sirach|\p{Lu}\p{L}{1,17}))"#
         // everything within one line: a number at the start of the next line does not belong to it
         let s = #"[ \t\u00A0]{0,2}"#
         let verse = #"(\d{1,3})(?:[a-d](?![\p{L}\d]))?"#                                         // 11, 11b
@@ -195,18 +195,21 @@ public enum BibleRefs {
             guard let r = Range(range, in: text) else { return }
             out.append(Match(range: r, text: String(text[r]), ref: ref))
         }
-        for m in regex.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+        var from = 0
+        while let m = regex.firstMatch(in: text, options: [.withTransparentBounds, .withoutAnchoringBounds],
+                                       range: NSRange(location: from, length: ns.length - from)) {
+            from = NSMaxRange(m.range(at: 1))       // "Teil 2 Petrus 1,3": the 2 may belong to the next word
             func g(_ i: Int) -> String? { m.range(at: i).location == NSNotFound ? nil : ns.substring(with: m.range(at: i)) }
             guard let written = g(1), let chapter = g(2).flatMap(Int.init), chapter >= 1 else { continue }
-            var name = capitals[written] ?? written
+            var name = names[written] != nil ? written : capitals[written] ?? written
             var range = m.range
             // the number in front may belong to a list or to the word before it
             let digits = name.prefix { $0.isNumber || $0 == "." || $0 == " " }
-            if let n = name.first?.wholeNumberValue, names[String(name.dropFirst(digits.count))] != nil {
-                let short = String(name.dropFirst(digits.count))
+            let rest = String(name.dropFirst(digits.count))
+            if let n = name.first?.wholeNumberValue, let short = names[rest] != nil ? rest : capitals[rest] {
                 let line = ns.lineRange(for: NSRange(location: range.location, length: 0))
                 let before = ns.substring(with: NSRange(location: line.location, length: range.location - line.location))
-                var counts = chapter > (chapters[names[name] ?? 0] ?? 150)       // 1 John has 5 chapters: "1. Joh 10,11" is John
+                var counts = names[name] == nil || chapter > (chapters[names[name] ?? 0] ?? 150)       // 1 John has 5 chapters: "1. Joh 10,11" is John
                 if !counts, counted.firstMatch(in: before, range: NSRange(location: 0, length: (before as NSString).length)) != nil { counts = true }
                 if !counts, digits.contains("."), before.allSatisfy({ $0 == " " || $0 == "\t" }) {
                     let above = line.location > 0 ? ns.substring(with: ns.lineRange(for: NSRange(location: line.location - 1, length: 0))) : nil
@@ -221,7 +224,9 @@ public enum BibleRefs {
             guard let book = names[name], chapter <= (chapters[book] ?? 150) else { continue }
             let verse = g(3).flatMap(Int.init)
             if verse == 0 { continue }
-            if verse == nil && (needsVerse.contains(name) || (name != written && name.count < 4 && capitals[written] != nil)) { continue }   // "Am 5" – probably not Amos
+            if verse == nil && (needsVerse.contains(name) || (name.count < 4 && capitals[name.uppercased()] != nil && written.hasSuffix(name.uppercased()))) {
+                continue    // "Am 5" – probably not Amos, "MT 5" not Matthew
+            }
             // a lower-case start is a word, not a book ("am 5,24")
             guard let first = name.first, first.isUppercase || first.isNumber else { continue }
             var ref = BibleRange(book: book, chapter: chapter, verse: verse)
@@ -239,6 +244,7 @@ public enum BibleRefs {
                 }
             }
             add(range, ref)
+            from = NSMaxRange(range)
             // further passages of the same book: "Joh 3,16; 4,2", "Mt 5,3.5"
             guard verse != nil else { continue }
             var pos = NSMaxRange(range), last = ref
@@ -251,7 +257,7 @@ public enum BibleRefs {
                       n(4) == nil || v > (last.endVerse ?? last.verse ?? 0) else { break }   // verses of a list go up
                 if let e = n(3), e > v { next.endChapter = next.chapter; next.endVerse = e; stop = f.range(at: 3) }
                 add(NSRange(location: start, length: NSMaxRange(stop) - start), next)
-                pos = NSMaxRange(stop); last = next
+                pos = NSMaxRange(stop); last = next; from = pos
             }
         }
         return out

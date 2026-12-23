@@ -70,6 +70,8 @@ import Testing
         #expect(marked("11.12.26 Psalm 115, 57-64") == ["Psalm 115, 57-64"])
         #expect(marked("am 3.1. Joh 10,11") == ["Joh 10,11"], "a date before it")
         #expect(marked("PSALM 23 und JOH 3,16") == ["PSALM 23", "JOH 3,16"])
+        #expect(marked("Raum 3 MT 5 frei, MT 5 auch") == [], "capitals without a verse")
+        #expect(marked("Teil 2 Petrus 1,3 und Kapitel 1 Kor 13") == ["2 Petrus 1,3", "1 Kor 13"], "a number after another word")
         #expect(marked("Joh 3.1.26").isEmpty || marked("Joh 3.1.26") == ["Joh 3"], "a date is no verse")
     }
 
