@@ -1,0 +1,37 @@
+     look: 22 ms
+     build: 16 ms
+perf library: 118 notebooks, 1120 pages
+perf speed at the start: 31 ms
+perf reader: (569.0, 0.0, 439.0, 661.0) in (1008.0, 661.0), insets 52.0, layout (0.0, 0.0, 1008.0, 609.0)
+perf learned: 38 rules, 3 words
+     build: 19 ms
+     build: 21 ms
+     build: 17 ms
+perf 0, first way down: worst 31 ms (computing 9 ms) at 7.9 s, >16 ms 4x, >50 ms 0x, >100 ms 0x, hitches 1 ms per second, 0 heights corrected in sight
+     build: 16 ms
+perf 0, up again: worst 20 ms (computing 20 ms) at 7.9 s, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 0, down again: worst 14 ms (computing 14 ms) at 7.0 s, >16 ms 0x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+     build: 18 ms
+     build: 19 ms
+perf 1 under the pointer, first way down: worst 16 ms (computing 17 ms) at 4.9 s, >16 ms 0x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 1 under the pointer, up again: worst 12 ms (computing 12 ms) at 10.2 s, >16 ms 0x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+     build: 20 ms
+perf 1 under the pointer, down again: worst 19 ms (computing 19 ms) at 9.7 s, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 2 with original, first way down: worst 18 ms (computing 18 ms) at 7.5 s, >16 ms 3x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+     build: 16 ms
+     build: 27 ms
+perf 2 with original, up again: worst 55 ms (computing 55 ms) at 14.5 s, >16 ms 2x, >50 ms 1x, >100 ms 0x, hitches 3 ms per second, 0 heights corrected in sight
+     build: 17 ms
+perf 2 with original, down again: worst 24 ms (computing 24 ms) at 9.6 s, >16 ms 3x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+     build: 21 ms
+     build: 16 ms
+perf 3 with original under the pointer, first way down: worst 29 ms (computing 28 ms) at 5.0 s, >16 ms 3x, >50 ms 0x, >100 ms 0x, hitches 1 ms per second, 0 heights corrected in sight
+     build: 16 ms
+perf 3 with original under the pointer, up again: worst 29 ms (computing 29 ms) at 13.8 s, >16 ms 2x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+     build: 20 ms
+     build: 20 ms
+perf 3 with original under the pointer, down again: worst 27 ms (computing 27 ms) at 9.2 s, >16 ms 5x, >50 ms 0x, >100 ms 0x, hitches 2 ms per second, 0 heights corrected in sight
+     build: 16 ms
+perf 4 under the pointer (sampled), first way down: worst 24 ms (computing 25 ms) at 8.2 s, >16 ms 1x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 4 under the pointer (sampled), up again: worst 20 ms (computing 20 ms) at 11.4 s, >16 ms 2x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
+perf 4 under the pointer (sampled), down again: worst 12 ms (computing 12 ms) at 9.5 s, >16 ms 0x, >50 ms 0x, >100 ms 0x, hitches 0 ms per second, 0 heights corrected in sight
