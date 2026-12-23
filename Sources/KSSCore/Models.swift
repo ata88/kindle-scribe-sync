@@ -57,6 +57,10 @@ public struct PageRecord: Codable, Hashable, Sendable, Identifiable {
     public var rawText: String?
     /// Learned corrections applied to this reading.
     public var autoFixes: [AutoFix]?
+    /// How much is written on the page image (`Completeness.amount`), to notice text that is missing.
+    public var writing: Double?
+    /// The text seems to leave out a part of the page: what is missing is read in the next pass.
+    public var incomplete: Bool?
     /// When the user last saved a correction of this page.
     public var correctedAt: Date?
     /// The user's word corrections on this page, logged when saved – what learning learns from.
@@ -72,6 +76,11 @@ public struct PageRecord: Codable, Hashable, Sendable, Identifiable {
     public static let automaticAttempts = 3
     public var waitsForRecognition: Bool {
         status == .pending || (status == .failed && (attempts ?? 0) < Self.automaticAttempts)
+    }
+
+    /// In the queue of the next pass: not read yet, or a part of it is missing.
+    public var needsReading: Bool {
+        waitsForRecognition || (status == .recognized && incomplete == true && (attempts ?? 0) < Self.automaticAttempts)
     }
 
     public init(index: Int, imageHash: String, imageFile: String, ocrText: String? = nil,

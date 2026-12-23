@@ -9,10 +9,13 @@ public protocol ImageTools: Sendable {
     func cropFigure(_ png: Data, box: NormRect) -> (png: Data, box: NormRect)?
     /// The page as an 8-bit gray image of the given width (for measuring its lines); nil if not available.
     func grayscale(_ png: Data, width: Int) -> InkDiff.Gray?
+    /// A horizontal part of the page (0…1 from the top) in full resolution; nil if not available.
+    func strip(_ png: Data, top: Double, bottom: Double) -> Data?
 }
 
 extension ImageTools {
     public func grayscale(_ png: Data, width: Int) -> InkDiff.Gray? { nil }
+    public func strip(_ png: Data, top: Double, bottom: Double) -> Data? { nil }
 }
 
 /// Writes a notebook into Apple Notes and returns the note's id.
@@ -202,8 +205,10 @@ public actor SyncEngine {
                                 uniquingKeysWith: { a, _ in a })
         var pages: [PageRecord] = []
         var newOrChanged = 0
+        let hashes = pngs.map { images.pixelHash($0) ?? String($0.hashValue) }
+        let present = Set(hashes)
         for (i, png) in pngs.enumerated() {
-            let hash = images.pixelHash(png) ?? String(png.hashValue)
+            let hash = hashes[i]
             let name = String(format: "page-%04d.png", i + 1)
             if !force, i < old.count, old[i].imageHash == hash, old[i].status == .recognized {
                 pages.append(old[i]); continue
@@ -218,7 +223,9 @@ public actor SyncEngine {
                 continue
             }
             newOrChanged += 1
-            if i < old.count, old[i].ocrText != nil {
+            // a page that is still there elsewhere was moved (a new one was put in front of it): its text
+            // and corrections do not belong to this page
+            if i < old.count, old[i].ocrText != nil, force || !present.contains(old[i].imageHash) {
                 // the page was extended/changed: keep old text and corrections for the merge
                 var p = old[i]
                 p.imageHash = hash; p.imageFile = file; p.status = .pending; p.error = nil; p.attempts = nil
@@ -256,7 +263,7 @@ public actor SyncEngine {
     // MARK: recognition
 
     private func recognizePending(_ report: inout SyncReport) async throws -> (Int, Int, Set<String>) {
-        let queue = store.all().flatMap { nb in nb.pages.filter(\.waitsForRecognition).map { (nb.id, $0.index) } }
+        let queue = store.all().flatMap { nb in nb.pages.filter(\.needsReading).map { (nb.id, $0.index) } }
         guard !queue.isEmpty else { return (0, 0, []) }
         let (allowed, reason) = recognitionAllowed()
         guard allowed else {
@@ -312,6 +319,8 @@ public actor SyncEngine {
             page.status = .failed; page.error = L("Seitenbild fehlt"); nb.pages[pi] = page
             return false
         }
+        // read, but a part is missing: only that part is read, the text there is stays
+        let onlyMissing = page.status == .recognized && page.incomplete == true
         let previousTail = pi > 0 ? String(nb.pages[pi - 1].text.suffix(300)) : ""
         // the model sees what it read last time (not the user's corrections): then its new reading
         // differs from the old one only by what was written since, and the corrections merge cleanly
@@ -321,11 +330,17 @@ public actor SyncEngine {
                                      personalHints: profile?.promptHints() ?? "")
         do {
             let nbID = nb.id, pageIdx = page.index, partial = onPartialText
-            var result = try await recognizer.recognize(png: png, context: ctx) { text in partial(nbID, pageIdx, text) }
+            var result = onlyMissing
+                ? RecognitionResult(markdown: page.rawText ?? page.ocrText ?? "", figures: page.figures)
+                : try await recognizer.recognize(png: png, context: ctx) { text in partial(nbID, pageIdx, text) }
             result.markdown = Merge.separateGluedContinuation(result.markdown, earlier: [page.ocrText, page.userText])
             // blank lines as on the paper (the model likes to add one under a title)
             if let gray = images.grayscale(png, width: 900) {
+                if onlyMissing || Completeness.isDoubtful(result.markdown, gray: gray, figures: result.figures.map(\.box), usual: usualDensity()) {
+                    result = try await completed(result, png: png, gray: gray, context: ctx, title: nb.title)
+                }
                 let boxes = result.figures.map(\.box)
+                page.writing = Completeness.amount(gray, figures: boxes)
                 if let fixed = PaperLines.apply(result.markdown, gray: gray, figures: boxes) { result.markdown = fixed }
                 // and the list marks, should the model have left them all out
                 if let fixed = ListMarks.fromPaper(result.markdown, gray: gray, figures: boxes) { result.markdown = fixed }
@@ -346,11 +361,7 @@ public actor SyncEngine {
             // keep manual corrections: merge them onto the new reading
             if let user = page.userText, let base = page.ocrText {
                 // same blank-line rules as everywhere else (one blank line, none at the ends)
-                var merged = MarkdownBlocks.normalizedText(Merge.threeWay(base: base, ours: user, theirs: result.markdown))
-                // safety net: new lines at the end of the reading must never get lost in the merge
-                if let restored = Merge.restoreDroppedEnding(corrected: merged, reading: result.markdown) {
-                    merged = MarkdownBlocks.normalizedText(restored)
-                }
+                let merged = MarkdownBlocks.normalizedText(Merge.threeWay(base: base, ours: user, theirs: result.markdown))
                 page.userText = merged == result.markdown ? nil : merged
                 log.log(.sync, L("„%@“ Seite %ld: manuelle Korrekturen übernommen", nb.title, page.index + 1))
             }
@@ -368,6 +379,7 @@ public actor SyncEngine {
                 return f
             }
             page.status = .recognized
+            page.incomplete = nil
             page.error = nil
             page.attempts = nil
             page.model = recognizer.modelName
@@ -376,6 +388,12 @@ public actor SyncEngine {
             return true
         } catch is CancellationError {
             return false   // stopped by the user: not the page's fault, try again next time
+        } catch where onlyMissing {
+            // the text there is stays as it is
+            page.attempts = (page.attempts ?? 0) + 1
+            nb.pages[pi] = page
+            log.log(.model, L("„%@“ Seite %ld: %@", nb.title, page.index + 1, error.localizedDescription), level: .error)
+            return false
         } catch {
             page.status = .failed
             page.error = error.localizedDescription
@@ -384,6 +402,86 @@ public actor SyncEngine {
             log.log(.model, L("„%@“ Seite %ld: %@", nb.title, page.index + 1, error.localizedDescription), level: .error)
             return false
         }
+    }
+
+    /// The page read once more in parts, and the lines missing in the first reading put in their places.
+    private func completed(_ first: RecognitionResult, png: Data, gray: InkDiff.Gray, context: RecognitionContext,
+                           title: String) async throws -> RecognitionResult {
+        let parts = Completeness.parts(gray)
+        guard parts.count > 1 else { return first }
+        log.log(.model, L("„%@“ Seite %ld: Text scheint unvollständig – die Seite wird in Abschnitten gelesen", title, context.pageNumber))
+        var text = "", figures: [Figure] = []
+        var nextID = (first.figures.map(\.id).max() ?? 0) + 1
+        for part in parts {
+            try Task.checkCancellation()
+            guard let strip = images.strip(png, top: part.top, bottom: part.bottom) else { return first }
+            var ctx = context
+            ctx.previousPageTail = ""; ctx.earlierText = nil
+            let r = try await recognizer.recognize(png: strip, context: ctx) { _ in }
+            guard r.markdown != "(leere Seite)" else { continue }
+            var md = r.markdown
+            for f in r.figures.sorted(by: { $0.id > $1.id }) {
+                let height = part.bottom - part.top
+                let box = NormRect(x0: f.box.x0, y0: part.top + f.box.y0 * height, x1: f.box.x1, y1: part.top + f.box.y1 * height)
+                // the sketches of the first reading stay; new ones get numbers of their own
+                let known = first.figures.contains { min($0.box.y1, box.y1) > max($0.box.y0, box.y0) && min($0.box.x1, box.x1) > max($0.box.x0, box.x0) }
+                let keep = !known && box.isUsable
+                md = md.replacingOccurrences(of: "[[Grafik \(f.id)]]", with: keep ? "[[Grafik #\(nextID)]]" : "")
+                if keep { figures.append(Figure(id: nextID, box: box)); nextID += 1 }
+            }
+            text += (text.isEmpty ? "" : part.gap ? "\n\n" : "\n") + md.replacingOccurrences(of: "[[Grafik #", with: "[[Grafik ")
+        }
+        let empty = first.markdown.isEmpty || first.markdown == "(leere Seite)"
+        guard !text.isEmpty, let full = empty ? MarkdownBlocks.normalizedText(text) : Merge.completed(first.markdown, with: text) else {
+            log.log(.model, L("„%@“ Seite %ld: nichts fehlt", title, context.pageNumber))
+            return first
+        }
+        let lines = PaperLines.Transcript(full).lines.count - (empty ? 0 : PaperLines.Transcript(first.markdown).lines.count)
+        log.log(.model, L("„%@“ Seite %ld: %ld fehlende Zeile(n) ergänzt", title, context.pageNumber, lines))
+        return RecognitionResult(markdown: full, figures: first.figures + figures.filter { full.contains("[[Grafik \($0.id)]]") })
+    }
+
+    /// How densely the user writes, from the pages read so far.
+    private func usualDensity() -> Double? {
+        Completeness.usual(store.all().flatMap(\.pages).compactMap { p in
+            guard p.status == .recognized, p.incomplete != true, let w = p.writing, w > 0 else { return nil }
+            return Completeness.characters(p.ocrText ?? "") / w
+        })
+    }
+
+    /// Look for pages already read whose text leaves out a part of the page. What is missing is read in the
+    /// next pass. Returns the number of such pages.
+    @discardableResult
+    public func findIncompletePages() throws -> Int {
+        for var nb in store.all() {
+            for i in nb.pages.indices {
+                let p = nb.pages[i]
+                guard p.status == .recognized, let png = store.readImage(p.imageFile), let g = images.grayscale(png, width: 900) else { continue }
+                nb.pages[i].writing = Completeness.amount(g, figures: p.figures.map(\.box))
+            }
+            try store.save(nb)
+        }
+        let usual = usualDensity()
+        var found = 0
+        for var nb in store.all() {
+            var changed = false
+            for i in nb.pages.indices {
+                let p = nb.pages[i]
+                guard p.status == .recognized, p.incomplete != true, let ocr = p.ocrText,
+                      let png = store.readImage(p.imageFile), let g = images.grayscale(png, width: 900) else { continue }
+                let boxes = p.figures.map(\.box)
+                // a text the user has completed by hand is complete
+                guard Completeness.isDoubtful(ocr, gray: g, figures: boxes, usual: usual),
+                      p.userText.map({ Completeness.isDoubtful($0, gray: g, figures: boxes, usual: usual) }) ?? true else { continue }
+                nb.pages[i].incomplete = true
+                nb.pages[i].attempts = nil
+                changed = true
+                found += 1
+                log.log(.sync, L("„%@“ Seite %ld: Text scheint unvollständig – wird nachgelesen", nb.title, p.index + 1))
+            }
+            if changed { try store.save(nb); onChange(nb) }
+        }
+        return found
     }
 
     // MARK: Apple Notes

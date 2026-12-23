@@ -13,9 +13,176 @@ public enum Merge {
     public static func threeWay(base: String, ours: String, theirs: String) -> String {
         if ours == base { return theirs }
         if theirs == base || theirs == ours { return ours }
+        // Lines written since are set aside, only the lines both readings have are merged word by word:
+        // a word-level merge finds "matching" words all over the new lines and tears them apart.
+        let reading = theirs.components(separatedBy: "\n")
+        let (known, added) = addedLines(in: reading, since: base)
+        guard !added.isEmpty else { return mergeWords(base: base, ours: ours, theirs: theirs) }
+        let rest = known.map { reading[$0] }.joined(separator: "\n")
+        let merged = mergeWords(base: base, ours: ours, theirs: rest)
+        // what the user has typed in the app at the same place, because it was missing, is not added twice
+        let corrected = ours.components(separatedBy: "\n")
+        let mine = addedLines(in: corrected, since: base).added.filter { !isBlank(corrected[$0]) }
+        let above = lineAbove(corrected, base), aboveNew = lineAbove(reading, base)
+        var typed = mine
+        let fresh = added.filter { i in
+            guard !isBlank(reading[i]),
+                  let k = typed.firstIndex(where: { above[$0] == aboveNew[i] && sameLine(corrected[$0], reading[i]) }) else { return true }
+            typed.remove(at: k)
+            return false
+        }
+        return insert(fresh, of: reading, known: known, into: merged)
+    }
+
+    /// For each line the last line of `base` found above it (-1: none).
+    private static func lineAbove(_ lines: [String], _ base: String) -> [Int] {
+        let written = lines.indices.filter { !isBlank(lines[$0]) }
+        let partner = Dictionary(uniqueKeysWithValues: zip(written, counterparts(written.map { lines[$0] }, base.components(separatedBy: "\n").filter { !isBlank($0) })))
+        var last = -1
+        return lines.indices.map { i in
+            defer { if let p = partner[i], let p { last = p } }
+            return last
+        }
+    }
+
+    private static func sameLine(_ a: String, _ b: String) -> Bool {
+        let a = plain(a), b = plain(b)
+        guard min(a.count, b.count) >= 8 else { return false }   // "- Gebet" may well stand there twice
+        return Double(distance(a, b)) <= 0.35 * Double(max(a.count, b.count))
+    }
+
+    /// `text` with the lines only a second reading of the same page has, in their places; nil when there are
+    /// none. Where both have different words for the same spot, `text` stays.
+    public static func completed(_ text: String, with second: String) -> String? {
+        let reading = second.components(separatedBy: "\n"), own = text.components(separatedBy: "\n").filter { !isBlank($0) }
+        var (known, added) = addedLines(in: reading, since: text)
+        let anchors = known.filter { !isBlank(reading[$0]) }
+        let partner = counterparts(anchors.map { reading[$0] }, own)
+        // between two lines both have: as many of the new lines as `text` has others there are the same lines
+        var drop = Set<Int>()
+        for k in -1..<anchors.count {
+            let from = k < 0 ? -1 : anchors[k], to = k + 1 < anchors.count ? anchors[k + 1] : reading.count
+            let a = k < 0 ? -1 : (partner[k] ?? -1), b = k + 1 < anchors.count ? (partner[k + 1] ?? own.count) : own.count
+            let there = added.filter { $0 > from && $0 < to && !isBlank(reading[$0]) }
+            guard !there.isEmpty, b - a > 1 else { continue }
+            for line in own[(a + 1)..<b] where !line.contains("[[Grafik ") {
+                let l = plain(line)
+                if let same = there.filter({ !drop.contains($0) }).max(by: { likeness(plain(reading[$0]), l) < likeness(plain(reading[$1]), l) }) {
+                    drop.insert(same)
+                }
+            }
+        }
+        added.removeAll { drop.contains($0) }
+        guard added.contains(where: { !isBlank(reading[$0]) }) else { return nil }
+        return MarkdownBlocks.normalizedText(insert(added, of: reading, known: known, into: text))
+    }
+
+    private static func mergeWords(base: String, ours: String, theirs: String) -> String {
+        if theirs == base || theirs == ours { return ours }
         let b = tokenize(base), a = tokenize(ours), t = tokenize(theirs)
-        let ha = hunks(from: b, to: a), ht = hunks(from: b, to: t)
-        return merge(base: b, ours: ha, theirs: ht).joined()
+        return merge(base: b, ours: hunks(from: b, to: a), theirs: hunks(from: b, to: t)).joined()
+    }
+
+    // MARK: lines written since
+
+    /// The lines of a reading that the earlier text does not have in any form (with the blank lines in
+    /// front of them), and the others.
+    static func addedLines(in reading: [String], since base: String) -> (known: [Int], added: [Int]) {
+        let old = base.components(separatedBy: "\n").filter { !isBlank($0) }
+        let written = reading.indices.filter { !isBlank(reading[$0]) }
+        let partner = counterparts(written.map { reading[$0] }, old)
+        let new = Set(zip(written, partner).filter { $0.1 == nil }.map(\.0))
+        var known: [Int] = [], added: [Int] = [], blanks: [Int] = []
+        for i in reading.indices {
+            if isBlank(reading[i]) { blanks.append(i); continue }
+            if new.contains(i) { added += blanks + [i] } else { known += blanks + [i] }
+            blanks = []
+        }
+        return (known + blanks, added)
+    }
+
+    private static func insert(_ added: [Int], of reading: [String], known: [Int], into merged: String) -> String {
+        var lines = merged.components(separatedBy: "\n")
+        let written = lines.indices.filter { !isBlank(lines[$0]) }
+        let anchors = known.filter { !isBlank(reading[$0]) }
+        let partner = counterparts(anchors.map { reading[$0] }, written.map { lines[$0] })
+        var blocks: [Int: [String]] = [:]   // behind which line of the merged text (-1: at the top)
+        for i in added {
+            var at = -1
+            for (k, a) in anchors.enumerated() where a < i { if let p = partner[k] { at = written[p] } }
+            // everything known stands above, but the last lines were changed beyond recognition or added
+            // by the user: new writing at the end of the page belongs at the end
+            if i > (anchors.last ?? -1) { at = written.last ?? -1 }
+            blocks[at, default: []].append(reading[i])
+        }
+        if let last = blocks[-1], !last.isEmpty, let next = anchors.first(where: { $0 > added[0] }), next > 0, isBlank(reading[next - 1]) {
+            blocks[-1]!.append("")   // a free line between the new top of the page and the old one
+        }
+        for at in blocks.keys.sorted(by: >) {
+            // blank lines the editor left at the very end are not between the text and what follows
+            if at == written.last, blocks[at]!.isEmpty == false { lines.removeSubrange((at + 1)...) }
+            lines.insert(contentsOf: blocks[at]!, at: at + 1)
+        }
+        return lines.joined(separator: "\n")
+    }
+
+    private static func isBlank(_ s: String) -> Bool { s.allSatisfy(\.isWhitespace) }
+
+    /// For each line of `new` the line of `old` it is a (different) reading of, in order; nil: a line of its own.
+    static func counterparts(_ new: [String], _ old: [String]) -> [Int?] {
+        let a = new.map(plain), b = old.map(plain), n = a.count, m = b.count
+        guard n > 0, m > 0 else { return Array(repeating: nil, count: n) }
+        var alike = [Double](repeating: 0, count: n * m)
+        for i in 0..<n { for j in 0..<m { alike[i * m + j] = likeness(a[i], b[j]) } }
+        var best = [Double](repeating: 0, count: (n + 1) * (m + 1))
+        for i in stride(from: n - 1, through: 0, by: -1) {
+            for j in stride(from: m - 1, through: 0, by: -1) {
+                var v = max(best[(i + 1) * (m + 1) + j], best[i * (m + 1) + j + 1])
+                let s = alike[i * m + j]
+                if s >= 0.45 { v = max(v, s + best[(i + 1) * (m + 1) + j + 1]) }
+                best[i * (m + 1) + j] = v
+            }
+        }
+        var out = [Int?](repeating: nil, count: n)
+        var i = 0, j = 0
+        while i < n, j < m {
+            let s = alike[i * m + j], v = best[i * (m + 1) + j]
+            if s >= 0.45, v == s + best[(i + 1) * (m + 1) + j + 1] { out[i] = j; i += 1; j += 1 }
+            else if v == best[(i + 1) * (m + 1) + j] { i += 1 } else { j += 1 }
+        }
+        return out
+    }
+
+    private static func plain(_ line: String) -> [Character] {
+        Array(line.trimmingCharacters(in: .whitespaces).lowercased()
+            .replacingOccurrences(of: #"^(#+|[-*•]|\d+[.)])\s+(\[[ x]\]\s+)?|\*\*"#, with: "", options: .regularExpression))
+    }
+
+    /// How much two lines are the same writing: 1 equal … 0 nothing in common.
+    static func likeness(_ a: [Character], _ b: [Character]) -> Double {
+        if a == b { return 1 }
+        if a.starts(with: "[[grafik") || b.starts(with: "[[grafik") { return 0 }
+        guard !a.isEmpty, !b.isEmpty else { return 0 }
+        let whole = 1 - Double(distance(a, b)) / Double(max(a.count, b.count))
+        let (short, long) = a.count <= b.count ? (a, b) : (b, a)
+        guard whole < 0.8, short.count >= 4, long.count > short.count else { return whole }
+        // the line was written on
+        let start = 1 - Double(distance(short, Array(long.prefix(short.count)))) / Double(short.count)
+        return start >= 0.75 ? max(whole, 0.8 * start) : whole
+    }
+
+    private static func distance(_ a: [Character], _ b: [Character]) -> Int {
+        var row = Array(0...b.count)
+        for i in 1...a.count {
+            var diagonal = row[0]
+            row[0] = i
+            for j in 1...b.count {
+                let v = min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] == b[j - 1] ? 0 : 1))
+                diagonal = row[j]
+                row[j] = v
+            }
+        }
+        return row[b.count]
     }
 
     /// The model sometimes writes new text straight onto the end of a line it was shown
@@ -187,6 +354,8 @@ public enum Merge {
                     groupA.append(ours[ia]); hi = max(hi, ours[ia].hi); ia += 1; grew = true
                 }
             }
+            // an insertion right where the group before began belongs behind it
+            lo = max(lo, pos); hi = max(hi, lo)
             out.append(contentsOf: base[pos..<lo])
             let versionA = apply(groupA, base: base, lo: lo, hi: hi)
             let versionT = apply(groupT, base: base, lo: lo, hi: hi)

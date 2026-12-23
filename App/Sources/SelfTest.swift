@@ -57,6 +57,14 @@ enum SelfTest {
         check("pixel-hash-stable", h1 != nil && h1 == h2, h1 ?? "nil")
         let size = tools.pixelSize(page)
         check("pixel-size", size?.width == 1240 && size?.height == 1754, "\(size.map { "\($0.width)x\($0.height)" } ?? "nil")")
+        // a part of the page is exactly that part, counted from the top
+        if let part = tools.strip(page, top: 0.25, bottom: 0.75), let cut = tools.grayscale(part, width: 1240), let whole = tools.grayscale(page, width: 1240) {
+            let first = Int(0.25 * 1754.0), same = first + cut.height <= whole.height
+                && Array(whole.pixels[(first * 1240)..<((first + cut.height) * 1240)]) == cut.pixels
+            check("page-part", cut.width == 1240 && abs(cut.height - 877) <= 1 && same, "\(cut.width)x\(cut.height), same pixels: \(same)")
+        } else {
+            check("page-part", false, "nil")
+        }
         if let crop = tools.cropFigure(page, box: NormRect(x0: 0.50, y0: 0.55, x1: 0.95, y1: 0.85)) {
             let cs = tools.pixelSize(crop.png)
             check("figure-crop", (cs?.width ?? 0) > 100 && crop.box.x0 > 0.45,

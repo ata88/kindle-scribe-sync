@@ -125,7 +125,7 @@ public enum RecognitionPrompt {
         var s = raw.replacingOccurrences(of: #"<think>[\s\S]*?</think>"#, with: "", options: .regularExpression)
         s = s.trimmingCharacters(in: .whitespacesAndNewlines)
 
-        var text = between(s, "<text>", "</text>") ?? s
+        var text = blocks(s).isEmpty ? s : blocks(s).map { $0.trimmingCharacters(in: .newlines) }.joined(separator: "\n")
         if let figStart = text.range(of: "<grafiken>") { text = String(text[..<figStart.lowerBound]) }
         text = cleanUp(stripFences(text))
 
@@ -165,6 +165,19 @@ public enum RecognitionPrompt {
         }
     }
 
+    /// All <text> blocks: now and then the model closes one in the middle of the page and opens another.
+    private static func blocks(_ s: String) -> [String] {
+        var out: [String] = [], rest = s[...]
+        while let a = rest.range(of: "<text>") {
+            rest = rest[a.upperBound...]
+            let end = rest.range(of: "</text>")
+            out.append(String(rest[..<(end?.lowerBound ?? rest.endIndex)]))
+            guard let end else { break }
+            rest = rest[end.upperBound...]
+        }
+        return out
+    }
+
     private static func between(_ s: String, _ open: String, _ close: String) -> String? {
         guard let a = s.range(of: open) else { return nil }
         let rest = s[a.upperBound...]
@@ -176,7 +189,7 @@ public enum RecognitionPrompt {
     /// over (seen in the lab on mind maps). None of that belongs in the transcript.
     static func cleanUp(_ s: String) -> String {
         var t = s.replacingOccurrences(of: #"(?i)<br\s*/?>"#, with: "\n", options: .regularExpression)
-            .replacingOccurrences(of: #"(?i)</?(p|div|span)[^>]*>"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)</?(p|div|span)(\s[^<>\n]*)?/?>"#, with: "", options: .regularExpression)
         // the same line again right after itself (ignoring blank lines) is a generation loop: keep it once
         var lines: [String] = []
         var lastText = ""

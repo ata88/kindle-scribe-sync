@@ -3,6 +3,15 @@ import Testing
 @testable import KSSCore
 
 @Suite struct ParseTests {
+    @Test func nothingWrittenIsDroppedByTheParser() {
+        // the model closed the text in the middle of the page and opened it again
+        #expect(RecognitionPrompt.parse("<text>\nOben\n</text>\n<text>\nAnwendung\n- Punkt\n</text>\n<grafiken>[]</grafiken>").markdown
+                == "Oben\nAnwendung\n- Punkt")
+        // "<p" is no HTML when it is written like this
+        #expect(RecognitionPrompt.parse("<text>\nMose <Prophet\n- Punkt\n- a -> b\n</text>").markdown == "Mose <Prophet\n- Punkt\n- a -> b")
+        #expect(RecognitionPrompt.parse("<text><p>Eins</p><div class=\"x\">Zwei</div></text>").markdown == "EinsZwei")
+    }
+
     @Test func parsesTextAndFigures() {
         let r = RecognitionPrompt.parse("""
         <think>hmm</think>

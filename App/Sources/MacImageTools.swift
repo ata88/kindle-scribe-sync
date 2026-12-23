@@ -54,6 +54,17 @@ struct MacImageTools: ImageTools {
         return ok ? InkDiff.Gray(width: w, height: h, pixels: pixels) : nil
     }
 
+    /// A horizontal part of the page, on white.
+    func strip(_ png: Data, top: Double, bottom: Double) -> Data? {
+        guard let img = decode(png) else { return nil }
+        let h = Double(img.height), y0 = Int(max(0, top) * h), y1 = Int(min(1, bottom) * h)
+        guard y1 - y0 > 16, let part = img.cropping(to: CGRect(x: 0, y: y0, width: img.width, height: y1 - y0)) else { return nil }
+        let out = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(out as CFMutableData, UTType.png.identifier as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, part, nil)
+        return CGImageDestinationFinalize(dest) ? out as Data : nil
+    }
+
     func pixelSize(_ png: Data) -> (width: Int, height: Int)? {
         guard let img = decode(png) else { return nil }
         return (img.width, img.height)
