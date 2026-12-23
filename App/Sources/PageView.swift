@@ -100,7 +100,8 @@ enum PageLooks {
         let unknown = await SpellService.misspelled(in: text)
         guard !Task.isCancelled else { return }
         // words from the personal vocabulary are not spelling mistakes
-        let words = unknown.subtracting(profile.vocabulary.map { $0.word.lowercased() })
+        // … and neither are the abbreviations of Bible passages ("Röm 8,28")
+        let words = unknown.subtracting(profile.vocabulary.map { $0.word.lowercased() }).subtracting(BibleRefs.words(in: text))
         let look = PageLook(misspelled: words, suggestions: suggestions(in: text, misspelled: words, profile: profile))
         for part in PageTextStyle.parts(text) {
             switch part {

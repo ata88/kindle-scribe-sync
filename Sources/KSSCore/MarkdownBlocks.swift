@@ -46,7 +46,8 @@ public enum MarkdownBlocks {
             guard let last = out.last, last != .spacer else { return }
             out.append(.spacer)
         }
-        for (lineNo, raw) in md.components(separatedBy: "\n").enumerated() {
+        let all = md.components(separatedBy: "\n")
+        for (lineNo, raw) in all.enumerated() {
             let line = raw.replacingOccurrences(of: "\t", with: "    ")
             let t = line.trimmingCharacters(in: .whitespaces)
             if t.hasPrefix("|") && t.hasSuffix("|") && t.count > 1 {
@@ -73,7 +74,9 @@ public enum MarkdownBlocks {
             if let m = t.firstMatch(of: bullet) {
                 out.append(.item(indent: indent, marker: .bullet, text: String(m.1), line: lineNo)); continue
             }
-            if let m = t.firstMatch(of: number) {
+            // "1. Mose 3,14" is a book of the Bible, not the first point of a list
+            if let m = t.firstMatch(of: number),
+               !BibleRefs.beginsWithNumberedBook(t, above: lineNo > 0 ? all[lineNo - 1] : nil, below: lineNo + 1 < all.count ? all[lineNo + 1] : nil) {
                 out.append(.item(indent: indent, marker: .number(Int(m.1) ?? 1), text: String(m.2), line: lineNo)); continue
             }
             // a sketch inside a text line: split it out
