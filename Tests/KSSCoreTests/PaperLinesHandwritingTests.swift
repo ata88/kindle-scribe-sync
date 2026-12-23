@@ -75,6 +75,46 @@ private struct Handwriting {
         #expect(PaperLines.apply(md, gray: Self.page(UInt64(seed), skip: true), figures: []) == nil)
     }
 
+    // MARK: list marks the model left out
+
+    enum Drawn: CaseIterable { case dot, dash, star, none }
+
+    private static func list(_ seed: UInt64, _ drawn: Drawn) -> InkDiff.Gray {
+        var p = Handwriting(seed: seed)
+        p.pitch = 38 + Double(seed % 4) * 4
+        p.write("11.12.26", row: 0, x: 12)
+        p.write("Psalm 115, 57-64", row: 0, x: 140)
+        p.underline(row: 0)
+        for (i, b) in bullets.enumerated() {
+            let y = p.top + Double(i + 1) * p.pitch - 0.2 * p.pitch
+            switch drawn {
+            case .dot: for a in 0..<7 { p.stroke(160 + Double(a), y - 3, y + 3, slant: 0) }
+            case .dash: for a in 0..<12 { p.stroke(156 + Double(a), y - 1, y + 1, slant: 0) }
+            case .star:
+                for a in -5...5 { p.stroke(162, y + Double(a), y + Double(a), slant: 0); p.stroke(162 + Double(a), y, y, slant: 0) }
+            case .none: break
+            }
+            p.write(b, row: i + 1, x: drawn == .none ? 160 : 182)
+        }
+        p.write("Nach einer freien Zeile", row: bullets.count + 2, x: 140)
+        return p.g
+    }
+
+    @Test(arguments: 1...8, [Drawn.dot, .dash, .star]) func marksOnThePaperComeBack(seed: Int, drawn: Drawn) {
+        let title = "# 11.12.26 Psalm 115, 57-64\n", end = "\n\nNach einer freien Zeile"
+        let md = title + Self.bullets.joined(separator: "\n") + end
+        #expect(ListMarks.fromPaper(md, gray: Self.list(UInt64(seed), drawn), figures: [])
+                == title + Self.bullets.map { "- " + $0 }.joined(separator: "\n") + end)
+    }
+
+    @Test(arguments: 1...12) func noMarkIsMadeUp(seed: Int) {
+        let md = "# 11.12.26 Psalm 115, 57-64\n" + Self.bullets.joined(separator: "\n") + "\n\nNach einer freien Zeile"
+        #expect(ListMarks.fromPaper(md, gray: Self.list(UInt64(seed), .none), figures: []) == nil)
+        // where the model wrote some marks itself, it is believed about the other lines
+        let some = md.replacingOccurrences(of: Self.bullets[0], with: "- " + Self.bullets[0])
+        #expect(ListMarks.fromPaper(some, gray: Self.list(UInt64(seed), .dot), figures: []) == nil)
+    }
+
     // MARK: several entries on one page
 
     enum Style: CaseIterable { case oneLine, twoLines, plainDate }

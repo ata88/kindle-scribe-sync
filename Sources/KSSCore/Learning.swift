@@ -807,6 +807,8 @@ public enum Learning {
     static func styleChangeIsRepeatable(_ a: LineKind, _ b: LineKind) -> Bool {
         guard a != b, a != .plain, b != .number else { return false }
         if a == .check { return false }   // ticking/unticking or dropping a task is a decision, not a style
+        // a list mark stands on the paper: taking it off one line is a decision too, never one for all pages
+        if b == .plain && (a == .bullet || a == .number) { return false }
         return true
     }
 

@@ -157,10 +157,15 @@ public enum PaperLines {
         var sketch: [Bool]
         var height: Int { rows.count }
         var ruledPitch: Double?
+        let width: Int
+        /// The writing itself, pixel by pixel.
+        var written: [Bool]
 
         init?(_ g: InkDiff.Gray, ignoring boxes: [NormRect]) {
             let w = g.width, h = g.height
             guard w > 50, h > 50 else { return nil }
+            width = w
+            written = [Bool](repeating: false, count: w * h)
             var masked = [Bool](repeating: false, count: w * h)
             sketch = [Bool](repeating: false, count: h)
             for b in boxes {
@@ -185,7 +190,10 @@ public enum PaperLines {
                     for x in 0...w {
                         if x < w, px[r + x] < 225 { light += 1 }
                         if x < w, px[r + x] < inkThreshold, !masked[r + x], columns[x] <= h / 2 { run += 1; continue }
-                        if run < long { n += run }   // longer: an underline or a ruled line
+                        if run < long {   // longer: an underline or a ruled line
+                            n += run
+                            for q in (x - run)..<x { written[r + q] = true }
+                        }
                         run = 0
                     }
                     rows[y] = Double(n)
@@ -280,14 +288,26 @@ public enum PaperLines {
     }
 
     /// For every line of the transcript: is there a skipped line in front of it?
-    static func align(_ page: Transcript, _ ink: Ink) -> [Bool]? {
-        var best: (cost: Double, blanks: [Bool])?
+    static func align(_ page: Transcript, _ ink: Ink) -> [Bool]? { place(page, ink)?.blanks }
+
+    /// Where the lines of the transcript are on the page.
+    struct Placement {
+        var cost: Double
+        /// Is there a skipped line in front of it?
+        var blanks: [Bool]
+        /// The pixel row through the middle of the small letters, of the first row each line fills.
+        var rows: [Double]
+        var pitch: Double
+    }
+
+    static func place(_ page: Transcript, _ ink: Ink) -> Placement? {
+        var best: Placement?
         for p in ink.pitches() {
             guard let r = align(page, ink, pitch: p) else { continue }
             if best == nil || r.cost < best!.cost { best = r }
         }
         guard let best, best.cost / Double(page.lines.count) < 5 else { return nil }
-        return best.blanks
+        return best
     }
 
     /// How many characters fill a row of the paper: so many that the text needs the rows written on.
@@ -302,7 +322,7 @@ public enum PaperLines {
         return full
     }
 
-    private static func align(_ page: Transcript, _ ink: Ink, pitch: Double) -> (cost: Double, blanks: [Bool])? {
+    private static func align(_ page: Transcript, _ ink: Ink, pitch: Double) -> Placement? {
         let step = 2, h = ink.height, m = h / step, n = page.lines.count
         // ink per row, averaged over the height of small letters; the root keeps short lines visible
         var sum = [0.0]
@@ -440,8 +460,9 @@ public enum PaperLines {
             }
             return c
         }
-        var blanks = [Bool](repeating: false, count: n)
+        var blanks = [Bool](repeating: false, count: n), rows = [Double](repeating: 0, count: n)
         var k = end
+        rows[n - 1] = middle(k) * Double(step)
         for i in stride(from: n - 1, to: 0, by: -1) {
             // about one and a half lines further down is neither one nor two: the model's reading stands
             let from = Int(above[i - 1][k])
@@ -450,7 +471,8 @@ public enum PaperLines {
             blanks[i] = undecided ? page.lines[i].blankBefore : skipped[i - 1][k]
             k = Int(back[i - 1][k])
             guard k >= 0 else { return nil }
+            rows[i - 1] = middle(k) * Double(step)
         }
-        return (total, blanks)
+        return Placement(cost: total, blanks: blanks, rows: rows, pitch: P * Double(step))
     }
 }

@@ -737,6 +737,7 @@ enum Translations {
         "(keine Schrift erkannt – z. B. eine Markierung)": "(no writing recognized – e.g. a mark)",
         "Als nicht übernommen markieren": "Mark as Not Taken Over",
         "Leerzeilen auf %ld Seite(n) an das Papier angepasst": "Blank lines on %ld page(s) matched to the paper",
+        "Aufzählungspunkte auf %ld Seite(n) wiederhergestellt": "Bullets restored on %ld page(s)",
         "Gesichert · in Notizen aktualisiert": "Saved · updated in Notes",
         "Schnell öffnen …": "Quick Open …",
         "Aufgeräumt": "Cleaned up",
