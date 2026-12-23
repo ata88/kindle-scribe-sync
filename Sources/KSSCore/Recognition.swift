@@ -188,7 +188,7 @@ public enum RecognitionPrompt {
         }
         t = lines.joined(separator: "\n")
         // separator lines ("---") become the blank line they stand for; runs of blank lines become one
-        return MarkdownBlocks.normalizedText(t).trimmingCharacters(in: .whitespacesAndNewlines)
+        return ListMarks.normalized(MarkdownBlocks.normalizedText(t)).trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func stripFences(_ s: String) -> String {

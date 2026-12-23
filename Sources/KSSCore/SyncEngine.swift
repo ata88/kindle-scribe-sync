@@ -324,9 +324,11 @@ public actor SyncEngine {
             var result = try await recognizer.recognize(png: png, context: ctx) { text in partial(nbID, pageIdx, text) }
             result.markdown = Merge.separateGluedContinuation(result.markdown, earlier: [page.ocrText, page.userText])
             // blank lines as on the paper (the model likes to add one under a title)
-            if let gray = images.grayscale(png, width: 900),
-               let fixed = PaperLines.apply(result.markdown, gray: gray, figures: result.figures.map(\.box)) {
-                result.markdown = fixed
+            if let gray = images.grayscale(png, width: 900) {
+                let boxes = result.figures.map(\.box)
+                if let fixed = PaperLines.apply(result.markdown, gray: gray, figures: boxes) { result.markdown = fixed }
+                // and the list marks, should the model have left them all out
+                if let fixed = ListMarks.fromPaper(result.markdown, gray: gray, figures: boxes) { result.markdown = fixed }
             }
             // learned corrections: the raw reading is kept, so learning keeps seeing the model's mistakes
             page.rawText = nil
@@ -669,6 +671,43 @@ public actor SyncEngine {
             }
         }
         if changed > 0 { log.log(.sync, L("Leerzeilen auf %ld Seite(n) an das Papier angepasst", changed)) }
+        return changed
+    }
+
+    /// Give pages already read the bullets back that the model had written as full stops or left out.
+    /// Returns the number of pages changed.
+    @discardableResult
+    public func applyListMarks() async throws -> Int {
+        var changed = 0
+        for var nb in store.all() {
+            var touched = false
+            for i in nb.pages.indices {
+                let p = nb.pages[i]
+                let texts = [p.ocrText, p.userText, p.rawText]
+                var fixed = texts.map { $0.map(ListMarks.normalized) }
+                // the reading decides whether marks were lost: a list the user took apart stays as it is
+                if p.status == .recognized, let ocr = fixed[0], let png = store.readImage(p.imageFile),
+                   let gray = images.grayscale(png, width: 900) {
+                    let boxes = p.figures.map(\.box)
+                    if let found = ListMarks.fromPaper(ocr, gray: gray, figures: boxes) {
+                        fixed[0] = found
+                        for t in 1...2 { fixed[t] = fixed[t].map { ListMarks.fromPaper($0, gray: gray, figures: boxes) ?? $0 } }
+                    }
+                }
+                guard fixed != texts else { continue }
+                (nb.pages[i].ocrText, nb.pages[i].userText, nb.pages[i].rawText) = (fixed[0], fixed[1], fixed[2])
+                if fixed[1] == fixed[0] { nb.pages[i].userText = nil }   // the bullets were all the user had corrected
+                touched = true
+                changed += 1
+            }
+            if touched {
+                try store.save(nb)
+                onChange(nb)
+                var report = SyncReport()
+                _ = try await publishIfNeeded(nb.id, report: &report)
+            }
+        }
+        if changed > 0 { log.log(.sync, L("Aufzählungspunkte auf %ld Seite(n) wiederhergestellt", changed)) }
         return changed
     }
 

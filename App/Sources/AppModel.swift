@@ -236,6 +236,7 @@ final class AppModel {
             await loading.value
             await self.recropFiguresAfterUpdate()
             await self.repairDroppedAdditionsOnce()
+            await self.applyListMarksOnce()
             await self.cleanUpLearningOnce()
             await self.applyPaperLinesOnce()
             await moving.value
@@ -309,6 +310,19 @@ final class AppModel {
         }
     }
 
+    /// 1.6.3: bullets the model had written as full stops.
+    private func applyListMarksOnce() async {
+        let key = "listMarksRevision"
+        guard UserDefaults.standard.integer(forKey: key) < 1 else { return }
+        do {
+            try await makeEngine(offline: true).applyListMarks()
+            UserDefaults.standard.set(1, forKey: key)
+            reloadNotebooks()
+        } catch {
+            log.log(.sync, error.localizedDescription, level: .warning)
+        }
+    }
+
     private func repairDroppedAdditionsOnce() async {
         let key = "repairedDroppedAdditions"
         guard !UserDefaults.standard.bool(forKey: key) else { return }
@@ -323,13 +337,14 @@ final class AppModel {
 
     /// 1.3.1: rules learned from merge artifacts and valid-word rules applied everywhere –
     /// take their automatic fixes back on pages the user did not correct.
+    /// 1.6.3: again, a learned preference no longer takes bullets away.
     private func cleanUpLearningOnce() async {
         let key = "learningRevision"
-        guard UserDefaults.standard.integer(forKey: key) < 2 else { return }
+        guard UserDefaults.standard.integer(forKey: key) < 3 else { return }
         do {
             let r = try await makeEngine(offline: true).applyLearning()
             if r.pages > 0 { log.log(.sync, L("Gelernte Korrekturen überprüft: %ld Seite(n) angepasst", r.pages)) }
-            UserDefaults.standard.set(2, forKey: key)
+            UserDefaults.standard.set(3, forKey: key)
             reloadNotebooks()
             refreshLearning()
         } catch {

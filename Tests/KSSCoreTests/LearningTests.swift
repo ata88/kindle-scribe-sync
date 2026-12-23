@@ -151,6 +151,9 @@ private func sample(_ raw: String, _ final: String, edited: Bool = true, daysAgo
         #expect(LearningProfile.build(samples: ticks, overrides: .init(), now: now).styles.isEmpty)
         let heads = (1...4).map { _ in sample("Titel\nText", "# Titel\nText", now: now) }
         #expect(LearningProfile.build(samples: heads, overrides: .init(), now: now).styles.isEmpty)
+        // neither is taking a bullet off a line: it stands on the paper
+        let plain = (1...4).map { _ in sample("Titel\n- Text", "Titel\nText", now: now) }
+        #expect(LearningProfile.build(samples: plain, overrides: .init(), now: now).styles.isEmpty)
     }
 
     @Test func statistics() {
