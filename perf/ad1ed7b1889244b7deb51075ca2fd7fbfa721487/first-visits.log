@@ -1,0 +1,7 @@
+perf library: 113 notebooks, 1050 pages
+perf speed at the start: 29 ms
+perf reader: (569.0, 0.0, 439.0, 661.0) in (1008.0, 661.0), insets 52.0, layout (0.0, 0.0, 1008.0, 609.0)
+perf first visit of tasks: worst 185 ms (computing 163 ms) at 0.0 s, blocked 185 ms
+perf first visit of learning: worst 173 ms (computing 150 ms) at 0.1 s, blocked 248 ms
+perf first visit of reading: worst 216 ms (computing 184 ms) at 0.0 s, blocked 216 ms
+perf first visit of kindle: worst 479 ms (computing 156 ms) at 0.8 s, blocked 657 ms
