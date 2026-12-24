@@ -239,6 +239,7 @@ final class AppModel {
             await self.applyListMarksOnce()
             await self.cleanUpLearningOnce()
             await self.applyPaperLinesOnce()
+            await self.findIncompletePagesOnce()
             await moving.value
             try? await Task.sleep(for: .seconds(1.5))
             self.syncNow(reason: L("Programmstart"))
@@ -316,6 +317,19 @@ final class AppModel {
         guard UserDefaults.standard.integer(forKey: key) < 1 else { return }
         do {
             try await makeEngine(offline: true).applyListMarks()
+            UserDefaults.standard.set(1, forKey: key)
+            reloadNotebooks()
+        } catch {
+            log.log(.sync, error.localizedDescription, level: .warning)
+        }
+    }
+
+    /// 1.6.4: pages of which the model had left out a part; the next pass reads what is missing.
+    private func findIncompletePagesOnce() async {
+        let key = "completenessRevision"
+        guard UserDefaults.standard.integer(forKey: key) < 1 else { return }
+        do {
+            try await makeEngine(offline: true).findIncompletePages()
             UserDefaults.standard.set(1, forKey: key)
             reloadNotebooks()
         } catch {

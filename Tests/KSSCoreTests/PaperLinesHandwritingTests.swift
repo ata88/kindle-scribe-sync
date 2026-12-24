@@ -5,7 +5,7 @@ import Testing
 /// Writing as it really looks: every letter is a stroke, tall letters reach up into the line above,
 /// tails reach down into the line below, lines drift and sit unevenly on the paper. No empty pixel
 /// rows separate the lines, so counting bands of ink fails here.
-private struct Handwriting {
+struct Handwriting {
     var g = InkDiff.Gray(width: 900, height: 1200)
     var pitch = 44.0, top = 110.0, drift = 0.008
     var seed: UInt64
