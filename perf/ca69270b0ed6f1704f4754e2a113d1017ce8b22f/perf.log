@@ -1,0 +1,65 @@
+perf library: 113 notebooks, 1050 pages
+perf speed at the start: 38 ms
+perf reader: (569.0, 0.0, 439.0, 661.0) in (1008.0, 661.0), insets 52.0, layout (0.0, 0.0, 1008.0, 609.0)
+perf idle: worst 0 ms (computing 0 ms) at 1.0 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf open-short: worst 50 ms (computing 50 ms) at 0.0 s, >50 ms 1x, >100 ms 0x, >250 ms 0x, blocked 50 ms
+perf open-long: worst 60 ms (computing 56 ms) at 3.4 s, >50 ms 2x, >100 ms 0x, >250 ms 0x, blocked 117 ms
+perf open-long-again: worst 54 ms (computing 54 ms) at 1.3 s, >50 ms 1x, >100 ms 0x, >250 ms 0x, blocked 54 ms
+perf switch-fast: worst 61 ms (computing 60 ms) at 0.0 s, >50 ms 2x, >100 ms 0x, >250 ms 0x, blocked 116 ms
+     tasks: 199 ms
+     review: 113 ms
+     learning: 235 ms
+     all: 167 ms
+     kindleLibrary: 290 ms
+     readingList: 227 ms
+     folder("Arbeit"): 106 ms
+perf sidebar: worst 290 ms (computing 213 ms) at 2.6 s, >50 ms 7x, >100 ms 7x, >250 ms 1x, blocked 1340 ms  OVER LIMIT 250 ms
+     tasks: 126 ms
+     review: 93 ms
+     learning: 118 ms
+     all: 149 ms
+     kindleLibrary: 163 ms
+     readingList: 137 ms
+     folder("Arbeit"): 108 ms
+perf sidebar-again: worst 163 ms (computing 162 ms) at 2.4 s, >50 ms 7x, >100 ms 6x, >250 ms 0x, blocked 897 ms
+     build: 16 ms
+     build: 20 ms
+     build: 18 ms
+     build: 24 ms
+     build: 23 ms
+     build: 17 ms
+perf scroll-long: worst 27 ms (computing 26 ms) at 5.7 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     build: 22 ms
+     build: 17 ms
+perf scroll-fast: worst 38 ms (computing 31 ms) at 5.3 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf reading-in-sight: worst 28 ms (computing 20 ms) at 0.0 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf scroll-during-sync: worst 21 ms (computing 20 ms) at 3.9 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf reading-in-sight-again: worst 18 ms (computing 14 ms) at 1.7 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     build: 17 ms
+perf scroll-during-sync-again: worst 27 ms (computing 26 ms) at 10.2 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf jump: worst 29 ms (computing 29 ms) at 0.0 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     show: 137 ms
+     show: 58 ms
+     hide: 94 ms
+     hide: 54 ms
+perf inspector: worst 137 ms (computing 117 ms) at 0.0 s, >50 ms 5x, >100 ms 1x, >250 ms 0x, blocked 410 ms
+perf resize: worst 35 ms (computing 34 ms) at 1.8 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf speed in the middle: 28 ms
+perf search: worst 47 ms (computing 46 ms) at 1.5 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+perf reload+learning: worst 46 ms (computing 41 ms) at 0.0 s, >50 ms 0x, >100 ms 0x, >250 ms 0x, blocked 0 ms
+     build: 19 ms
+     build: 17 ms
+     build: 17 ms
+     build: 17 ms
+     build: 17 ms
+     build: 21 ms
+     build: 19 ms
+     build: 17 ms
+     build: 19 ms
+     build: 17 ms
+     build: 19 ms
+     build: 18 ms
+     build: 16 ms
+perf speed at the end: 49 ms
+perf done, limits broken
+exit=0
